@@ -1,7 +1,7 @@
-const cacheName='lidl-store-2.7-3245c2b320c5';
+const cacheName='lidl-store-2.8-5e44b58307e8';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
-const assets=['index.html','manifest.webmanifest','icon.png','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-lstm.wasm.js','ocr/eng.traineddata'].map(p=>new URL(p,scope).href);
+const assets=['index.html','manifest.webmanifest','icon.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys()){
-   if(name!==cacheName&&(name==='lidl-store-2.5'||name.startsWith('lidl-store-2.6-')||name.startsWith('lidl-store-2.7-')))await caches.delete(name);
+   if(name!==cacheName&&(name==='lidl-store-2.5'||name.startsWith('lidl-store-2.6-')||name.startsWith('lidl-store-2.7-')||name.startsWith('lidl-store-2.8-')))await caches.delete(name);
   }
   await clients.claim();
  })());
