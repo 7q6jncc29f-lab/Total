@@ -1,9 +1,127 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#102746"><meta name="apple-mobile-web-app-title" content="Lidl"><title>Lidl</title><link rel=manifest href="manifest.webmanifest"><link rel=apple-touch-icon href="icon.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#102746;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:680px;margin:auto;padding:0 17px 42px}header{display:flex;align-items:center;justify-content:space-between;padding:calc(23px + env(safe-area-inset-top)) 0 20px}button,a,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:13px;background:white;min-height:44px;padding:11px;text-decoration:none;cursor:pointer;font-weight:600}button:active,a:active{transform:scale(.97)}input,textarea{cursor:text;font-weight:400;width:100%;border:1px solid #dae2ee}textarea{line-height:1.5}small,footer{color:#52647b;font-size:13px;line-height:1.5;font-weight:500}footer{text-align:center;margin:24px auto}h2{font-size:19px;margin:24px 0 13px}h1{font-size:26px;margin:0}svg{width:26px;height:26px;vertical-align:middle}.brand{background:none;font-size:23px;font-weight:900;letter-spacing:2px;padding:0}.brand b{display:inline-grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#102746;color:#ffda54;margin-right:9px}.hero{background:linear-gradient(115deg,#102746,#18477e);color:white;border-radius:23px;padding:21px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left}.hero small{color:#c7deff}.hero strong{display:block;font-size:23px;margin:6px 0}.ring{flex:none;width:79px;height:79px;background:conic-gradient(#ffda54 var(--p),#ffffff29 0);border-radius:50%;display:grid;place-items:center}.ring b{background:#194273;border-radius:50%;width:67px;line-height:67px;text-align:center;font-size:19px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{padding:16px;display:flex;flex-direction:column;align-items:start;gap:9px;position:relative;box-shadow:0 3px 8px #12345b08;border:1px solid #e4eaf3;text-align:left}.tile i{display:grid;place-items:center;border-radius:15px;width:47px;height:47px;background:var(--c);color:white}.tile em{position:absolute;right:15px;top:14px;color:#708099;font-style:normal}.tile:last-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}.row{display:flex;align-items:center;gap:8px;margin:10px 0}.row>*{min-width:0}.spread{justify-content:space-between}.primary{background:#1559ce;color:white}.row select{flex:1}.item{padding:7px;background:white;border-radius:15px;touch-action:pan-y;gap:2px}.item button{padding:8px}.item button:first-child{width:44px;color:#1560cd;background:#eaf2ff}.item button:nth-child(2){text-align:left;flex:1;overflow-wrap:anywhere}.done,.done button,.done button:first-child{background:#dcf6ea;color:#076644}.done button:nth-child(2){text-decoration:line-through}.plain{background:none;color:#1857aa}.warn{color:#aa2637}dialog{width:min(92%,430px);border:0;border-radius:20px;color:inherit;padding:20px}dialog::backdrop{background:#10274688}#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#102746;color:white;padding:14px;border-radius:14px;width:max-content;max-width:90%}label{display:block;margin:15px 0 5px;font-weight:600}progress{width:100%;accent-color:#07865d} @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:360px){.tile{padding:11px;font-size:14px}.hero{padding:14px}.hero strong{font-size:19px}}
-</style>
-<main><header><button class=brand onclick="go('')"><b>L</b>Lidl</button><button id=store onclick="storeEdit()"></button></header><section id=app></section><footer>Lidl · v2.1 · Saved on this device</footer></main>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#102746;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:680px;margin:auto;padding:0 17px 42px}header{display:flex;align-items:center;justify-content:space-between;padding:calc(23px + env(safe-area-inset-top)) 0 20px}button,a,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:13px;background:white;min-height:44px;padding:11px;text-decoration:none;cursor:pointer;font-weight:600}button:active,a:active{transform:scale(.97)}input,textarea{cursor:text;font-weight:400;width:100%;border:1px solid #dae2ee}textarea{line-height:1.5}small,footer{color:#52647b;font-size:13px;line-height:1.5;font-weight:500}footer{text-align:center;margin:24px auto}h2{font-size:19px;margin:24px 0 13px}h1{font-size:26px;margin:0}svg{width:26px;height:26px;vertical-align:middle}.brand{background:none;font-size:23px;font-weight:900;letter-spacing:2px;padding:0}.brand b{display:inline-grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#102746;color:#ffda54;margin-right:9px}.hero{background:linear-gradient(115deg,#102746,#18477e);color:white;border-radius:23px;padding:21px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left}.hero small{color:#c7deff}.hero strong{display:block;font-size:23px;margin:6px 0}.ring{flex:none;width:79px;height:79px;background:conic-gradient(#ffda54 var(--p),#ffffff29 0);border-radius:50%;display:grid;place-items:center}.ring b{background:#194273;border-radius:50%;width:67px;line-height:67px;text-align:center;font-size:19px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{padding:16px;display:flex;flex-direction:column;align-items:start;gap:9px;position:relative;box-shadow:0 3px 8px #12345b08;border:1px solid #e4eaf3;text-align:left}.tile i{display:grid;place-items:center;border-radius:15px;width:47px;height:47px;background:var(--c);color:white}.tile em{position:absolute;right:15px;top:14px;color:#708099;font-style:normal}.tile.settings-tile{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}.row{display:flex;align-items:center;gap:8px;margin:10px 0}.row>*{min-width:0}.spread{justify-content:space-between}.primary{background:#1559ce;color:white}.row select{flex:1}.item{padding:7px;background:white;border-radius:15px;touch-action:pan-y;gap:2px}.item button{padding:8px}.item button:first-child{width:44px;color:#1560cd;background:#eaf2ff}.item button:nth-child(2){text-align:left;flex:1;overflow-wrap:anywhere}.done,.done button,.done button:first-child{background:#dcf6ea;color:#076644}.done button:nth-child(2){text-decoration:line-through}.plain{background:none;color:#1857aa}.warn{color:#aa2637}dialog{width:min(92%,430px);border:0;border-radius:20px;color:inherit;padding:20px}dialog::backdrop{background:#10274688}#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#102746;color:white;padding:14px;border-radius:14px;width:max-content;max-width:90%}label{display:block;margin:15px 0 5px;font-weight:600}progress{width:100%;accent-color:#07865d} @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:360px){.tile{padding:11px;font-size:14px}.hero{padding:14px}.hero strong{font-size:19px}}
+header{position:sticky;top:0;z-index:5;background:#f1f5fa}.tool-view{position:fixed;inset:0;z-index:10;background:#f1f5fa;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.tool-bar{display:flex;gap:12px;align-items:center;padding:12px 16px;flex:none}.tool-bar strong{flex:1}.tool-frame{border:0;width:100%;flex:1;min-height:0;background:white}.tool-view[hidden]{display:none}body.tool-open{overflow:hidden}body{padding-top:calc(70px + env(safe-area-inset-top));padding-bottom:80px}header{position:fixed;top:0;left:0;right:0;height:calc(70px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;z-index:30}.brand{font-size:21px}.tool-view{top:calc(70px + env(safe-area-inset-top));bottom:calc(70px + env(safe-area-inset-bottom));padding-top:0}.app-dock{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;background:#102746;z-index:30}.app-dock button{flex:1}.app-card{position:relative}.app-card>a{min-height:130px;height:100%;padding-right:44px}.pin{position:absolute;right:5px;top:5px;background:transparent;color:#52647b}.pin[aria-pressed=true]{color:#1559ce;background:#eaf2ff}.sheet-list{display:grid;gap:8px}.sheet-list button{text-align:left;background:#f1f5fa}.note-card{background:white;padding:16px;border-radius:16px;margin:12px 0}.note-text{white-space:pre-wrap;overflow-wrap:anywhere}.small-actions{display:flex;flex-wrap:wrap;gap:6px}.small-actions button{font-size:14px;background:#edf3fc}dialog textarea{min-height:160px}dialog{max-height:85dvh;overflow:auto}button:focus-visible,a:focus-visible{outline:3px solid #1559ce}#notice{z-index:60;bottom:85px}.tile i{font-style:normal}.app-card .tile{grid-column:auto;flex-direction:column;align-items:flex-start}dialog select{width:100%;border:1px solid #dae2ee}</style>
+<main><header><button aria-label="Settings" onclick="go('settings')">⚙</button><button class=brand onclick="go('menu')"><b>L</b>Lidl</button><button aria-label="Create quick note" onclick="openQuickNote()">↗</button></header><div class="row spread"><button id=store onclick="storeEdit()"></button><small>Store tools</small></div><section id=app></section><footer>Lidl · v2.5 · Saved on this device</footer></main>
 <dialog id=dlg><form id=editor><h2 id=title></h2><input id=entry required maxlength=300><div class="row spread"><button type=button class=warn id=remove>Delete</button><button type=button onclick="dlg.close()">Cancel</button><button class=primary>Save</button></div></form></dialog><div hidden id=notice role=status></div>
+<script>
+const reminderKey='lidl.reminders.v2';
+const reminderApps=[
+{id:'kpi',name:'KPI',start:'08:00',end:'09:00'},
+{id:'availability',name:'Availability',start:'10:30',end:'11:30'},
+{id:'training',name:'Training',start:'08:00',end:'09:00'},
+{id:'writeoffs',name:'Write-off analysis',start:'08:00',end:'09:00'},
+{id:'tasks',name:'To-do list',start:'08:00',end:'09:00'},
+{id:'handover',name:'Handover',start:'08:00',end:'09:00'},
+{id:'plu',name:'Easy PLU',start:'08:00',end:'09:00'},
+{id:'mylidl',name:'MyLidl',start:'08:00',end:'09:00'},
+{id:'internal',name:'Internal vacancies',start:'08:00',end:'09:00'},
+{id:'dayforce',name:'DayForce',start:'08:00',end:'09:00'},
+{id:'external',name:'External vacancies',start:'08:00',end:'09:00'}];
+function readReminders(){try{return JSON.parse(localStorage.getItem(reminderKey))||{}}catch{return {}}}
+function renderNotifications(container){
+ const saved=readReminders();
+ container.innerHTML='<div class="row spread"><h1>Notifications</h1><button id="reminder-menu">Menu</button></div><p>Choose reminders for each app. Enabled schedules repeat daily in London time.</p><p>Start sends a reminder to begin. End sends a deadline reminder. These are separate notifications, without a live countdown or automatic dismissal.</p><label for="reminder-mute">Mute all notifications</label><select id="reminder-mute" style="width:100%"><option value="keep">Keep current setting</option><option value="0">Not muted</option><option value="hour">For 1 hour</option><option value="tomorrow">Until tomorrow</option><option value="-1">Until switched back on</option></select><p id="reminder-mute-status"></p><div id="reminder-apps"></div><p id="reminder-status" role="status"></p><details id="reminder-connection"><summary>Notification service</summary><label for="reminder-server">Service address</label><input id="reminder-server" type="url" placeholder="https://your-service.workers.dev"><small>Requires the notification service to be deployed first.</small></details><div class=row><button class=primary id="reminder-save">Save settings</button><button id="reminder-disable">Turn off all</button></div><small>Internet access and permission are required. Focus settings and network conditions can delay delivery. Turning off a reminder keeps its chosen times. All other apps start switched off.</small>';
+ const get=id=>document.getElementById('reminder-'+id);
+ get('mute-status').textContent=saved.muteUntil===-1?'Muted until switched back on.':saved.muteUntil>Date.now()?'Muted until '+new Date(saved.muteUntil).toLocaleString('en-GB',{timeZone:'Europe/London'})+' London time.':'Not muted.';
+ get('menu').onclick=()=>go('menu');
+ get('server').value=saved.server||'';
+ get('connection').open=!saved.id;
+ for(const app of reminderApps){
+ const pref=saved.preferences?.[app.id]||{enabled:['kpi','availability'].includes(app.id),mode:'time',start:app.start,end:app.end};
+ const section=document.createElement('section');section.style.cssText='background:white;padding:16px;border-radius:16px;margin:12px 0';
+ section.innerHTML='<div class="row spread"><h2 style="margin:0">'+app.name+'</h2><label style="margin:0"><input type="checkbox" id="reminder-'+app.id+'-enabled" style="width:24px;min-height:24px;vertical-align:middle" aria-label="'+app.name+' notifications"> On</label></div><div id="reminder-'+app.id+'-controls"><label for="reminder-'+app.id+'-mode">Notification type</label><select style="width:100%;border:1px solid #dae2ee" id="reminder-'+app.id+'-mode"><option value="time">Time based</option></select><div class=row><div style="flex:1"><label for="reminder-'+app.id+'-start">Starts</label><input type=time required id="reminder-'+app.id+'-start"></div><div style="flex:1"><label for="reminder-'+app.id+'-end">Ends</label><input type=time required id="reminder-'+app.id+'-end"></div></div><small id="reminder-'+app.id+'-hint"></small></div>';
+ get('apps').append(section);
+ get(app.id+'-enabled').checked=pref.enabled;
+ get(app.id+'-start').value=pref.start;get(app.id+'-end').value=pref.end;
+ const update=()=>{
+ get(app.id+'-controls').hidden=!get(app.id+'-enabled').checked;
+ const start=get(app.id+'-start').value,end=get(app.id+'-end').value;
+ get(app.id+'-hint').textContent=end<start?'Ends the following day.':'London time · Every day';
+ get('status').textContent='Changes not saved. Tap Save settings to apply.';
+ };
+ get(app.id+'-controls').hidden=!pref.enabled;
+ for(const suffix of ['enabled','start','end'])get(app.id+'-'+suffix).onchange=update;
+ }
+ get('status').textContent=saved.id?'Schedules registered on this device.':'Not enabled. Choose apps and connect the notification service.';
+ const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ if(!supported){get('status').textContent='On iPhone, add Lidl to your Home Screen and open it there to enable notifications.';}
+ async function api(server,path,body,token,method='POST'){
+ const response=await fetch(server+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+ const data=await response.json();if(!response.ok)throw Error(data.error||'Service unavailable');return data;
+ }
+ get('save').onclick=async()=>{
+ get('save').disabled=true;
+ try{
+ const preferences={};
+ for(const app of reminderApps){
+ const start=get(app.id+'-start').value,end=get(app.id+'-end').value,enabled=get(app.id+'-enabled').checked;
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(end))throw Error('Choose both times for '+app.name+'.');
+ if(enabled&&start===end)throw Error(app.name+' start and end times must differ.');
+ preferences[app.id]={enabled,mode:'time',start,end};
+ }
+ const old=readReminders();
+ let muteUntil=old.muteUntil||0;
+ const choice=get('mute').value;
+ if(choice==='0'||choice==='-1')muteUntil=Number(choice);
+ if(choice==='hour')muteUntil=Date.now()+3600000;
+ if(choice==='tomorrow'){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+ const next=Date.UTC(+parts.year,+parts.month-1,+parts.day+1);
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',hourCycle:'h23'}).format(new Date(next)));
+ muteUntil=next-hour*3600000;
+ }
+ if(!get('server').value.trim()){
+ if(old.id)throw Error('Turn off the existing service before removing its address.');
+ localStorage.setItem(reminderKey,JSON.stringify({...old,preferences,muteUntil}));
+ get('status').textContent='Settings saved on this device. Notifications are not active until a service is connected.';return;
+ }
+ if(!supported)throw Error('Saved schedules require a supported Home Screen web app to activate notifications.');
+ const url=new URL(get('server').value.trim());
+ if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw Error('Enter the HTTPS service address without a path.');
+ const server=url.origin;
+ if(old.id&&old.server!==server)throw Error('Turn off the existing service before changing its address.');
+ const permission=await Notification.requestPermission();
+ if(permission!=='granted')throw Error('Allow notifications in iPhone Settings to continue.');
+ const registration=await navigator.serviceWorker.ready;
+ if(old.id){
+ await api(server,'/preferences',{id:old.id,preferences,muteUntil},old.token);
+ localStorage.setItem(reminderKey,JSON.stringify({...old,preferences,muteUntil}));
+ }else{
+ const configResponse=await fetch(server+'/config');
+ const config=await configResponse.json();if(!configResponse.ok)throw Error(config.error||'Service unavailable');
+ let subscription=await registration.pushManager.getSubscription();
+ if(subscription)await subscription.unsubscribe();
+ const base64=config.publicKey.replace(/-/g,'+').replace(/_/g,'/');
+ const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+ subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+ let result;
+ try{result=await api(server,'/subscribe',{subscription:subscription.toJSON(),preferences,muteUntil})}catch(error){await subscription.unsubscribe();throw error}
+ localStorage.setItem(reminderKey,JSON.stringify({server,...result,preferences,muteUntil}));
+ }
+ get('status').textContent='Saved. Enabled schedules repeat daily in London time.';
+ }catch(error){get('status').textContent=error.message||'Unable to enable reminders.'}
+ finally{get('save').disabled=false}
+ };
+ get('disable').onclick=async()=>{
+ get('disable').disabled=true;
+ try{
+ const old=readReminders();
+ if(old.id)await api(old.server,'/subscribe',{id:old.id},old.token,'DELETE');
+ if(supported){
+ const registration=await navigator.serviceWorker.ready;
+ const subscription=await registration.pushManager.getSubscription();if(subscription)await subscription.unsubscribe();
+ }
+ const preferences=old.preferences||{};
+ for(const pref of Object.values(preferences))pref.enabled=false;
+ localStorage.setItem(reminderKey,JSON.stringify({server:old.server||'',preferences}));
+ renderNotifications(container);get('status').textContent='All reminders turned off.';
+ }catch(error){get('status').textContent='Could not turn off reminders. '+error.message}
+ finally{get('disable').disabled=false}
+ };
+}
+
+</script>
 <script>
 const $=s=>document.getElementById(s),app=$('app'),dlg=$('dlg'),key='total.store.v2',days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],today=()=> (new Date().getDay()+6)%7
 let day=today(),shift=new Date().getHours()<14?'Morning':'Close',db={store:'',lists:{},training:[]},timer,failed=false
@@ -13,17 +131,58 @@ function save(){try{if(failed)throw Error();localStorage.setItem(key,JSON.string
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const current=()=>db.lists[day+shift]??={r:[],a:[],note:''},all=()=>[...current().r,...current().a],openTasks=()=>all().filter(x=>!x.done)
 const paths=['M4 20V12M11 20V8M18 20V4','M3 4h18v16H3zM3 12h18M8 4v8m7 0v8','M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v8','M4 4h16v16H4zM8 9h8M8 15h8m-4-3v6','M3 6l2 2 4-5M3 16l2 2 4-5M13 6h8M13 16h8','M3 7h17l-5-5M21 17H4l5 5','M3 3v18M7 4v12M11 4v12M14 4v16M18 4v12M21 3v18']
-const base='https://7q6jncc29f-lab.github.io/',tiles=[['KPI','#225cdb',base+'KPI-APP/'],['Availability','#008373',base+'Availability-app/'],['Training','#7852be','training'],['Write-off analysis','#c95125',base+'Write-off-analysis/'],['To-do list','#1077ad','tasks'],['Handover','#384f89','handover'],['Easy PLU','#ad3570','https://easy-plu.knowledge-hero.com/login']]
-function go(p){if(location.hash.slice(1)==p)render();else location.hash=p}
+const base='https://7q6jncc29f-lab.github.io/',tiles=[['KPI','#225cdb',base+'KPI-APP/'],['Availability','#008373',base+'Availability-app/'],['Training','#7852be','training'],['Write-off analysis','#c95125',base+'Write-off-analysis/'],['To-do list','#1077ad','tasks'],['Handover','#384f89','handover'],['Easy PLU','#ad3570','https://easy-plu.knowledge-hero.com/login'],
+['MyLidl','#225cdb','https://federation.auth.lidl.com/nidp/saml2/sso?id=AAFDYNAMICLIDL&sid=0&option=credential&sid=0'],
+['Internal vacancies','#008373','https://careers.lidl.co.uk/mylidlcareer'],
+['DayForce','#7852be','https://lidl.dayforcehcm.com/MyDayforce/u/HYGJ49C5qk6AWM1TTRkRug/Common/#RVNTfEVTU015Q2FsZW5kYXI%3D'],
+['External vacancies','#c95125','https://careers.lidl.co.uk/jobsearch']]
+const appIds=['kpi','availability','training','writeoffs','tasks','handover','plu','mylidl','internal','dayforce','external'];
+if(!db.hiddenApps||typeof db.hiddenApps!=='object'||Array.isArray(db.hiddenApps))db.hiddenApps={};
+const enabled=i=>db.hiddenApps[appIds[i]]!==true;
+function setApp(i,show){db.hiddenApps[appIds[i]]=!show;save();render()}
+function setAllApps(show){appIds.forEach(id=>db.hiddenApps[id]=!show);save();render()}
+function settingsPage(page){
+app.innerHTML='<div class="row spread"><h1>Settings</h1><button onclick="go(&quot;menu&quot;)">‹ Menu</button></div>';
+if(page==='settings'){
+const link=document.createElement('a');link.className='tile';link.href='#add-remove';link.innerHTML='<strong>Add / Remove</strong><small>Choose the apps on your home screen</small>';app.append(link);
+const reminders=document.createElement('a');reminders.className='tile';reminders.style.marginTop='12px';reminders.href='#notifications';reminders.innerHTML='<strong>Notifications</strong><small>App reminders and times</small>';app.append(reminders);return;
+}
+app.innerHTML+='<h2>Add / Remove</h2><p>Choose which apps appear on your home screen. Removing an app keeps its saved data.</p><div class=row><button onclick="setAllApps(true)">Add all</button><button onclick="setAllApps(false)">Remove all</button></div>';
+tiles.forEach(([name],i)=>{
+const row=document.createElement('div');row.className='row spread';row.style.cssText='background:white;padding:12px;border-radius:14px';
+const label=document.createElement('strong');label.textContent=name;
+const button=document.createElement('button');button.className=enabled(i)?'':'primary';button.textContent=enabled(i)?'Remove':'Add';button.setAttribute('aria-label',button.textContent+' '+name);button.onclick=()=>setApp(i,!enabled(i));row.append(label,button);app.append(row);
+});
+}
+function go(p){history.replaceState(null,'','#'+(p||'menu'));render();window.scrollTo(0,0)}
+const toolViews=new Map();
+function showTool(i){
+ const [name,,url]=tiles[i];
+ let view=toolViews.get(i);
+ if(!view){
+ view=document.createElement('section');view.className='tool-view';
+ const bar=document.createElement('div');bar.className='tool-bar';
+ const menu=document.createElement('button');menu.className='primary';menu.textContent='‹ Menu';menu.onclick=()=>go('menu');
+ const title=document.createElement('strong');title.textContent=name;
+ const frame=document.createElement('iframe');frame.className='tool-frame';frame.title=name;frame.src=url;frame.allow='web-share; clipboard-write';
+ bar.append(menu,title);view.append(bar,frame);document.body.append(view);toolViews.set(i,view);
+ }
+ view.hidden=false;document.body.classList.add('tool-open');
+}
 function edit(label,val,cb,del){$('title').textContent=label;$('entry').value=val;$('remove').hidden=!del;$('remove').onclick=()=>{if(confirm('Delete this task?')){del();dlg.close();save();render()}};$('editor').onsubmit=e=>{e.preventDefault();let v=$('entry').value.trim();if(!v)return;cb(v);dlg.close();save();render()};dlg.showModal();$('entry').focus()}
 function storeEdit(){edit('Store number',db.store,v=>db.store=v)}
 function render(){
+toolViews.forEach(v=>v.hidden=true);document.body.classList.remove('tool-open');
 $('store').textContent=db.store?'Store '+db.store:'+ Store'
 let page=location.hash.slice(1),n=all().length,k=n-openTasks().length,pct=n?Math.round(k/n*100):0,head=days[day]+' · '+shift
+if(page==='plu'){app.innerHTML='<div class="row spread"><h1>Easy PLU</h1><button onclick="go(&quot;menu&quot;)">Menu</button></div><a class=tile href="https://easy-plu.knowledge-hero.com/login" target="_blank" rel="noopener">Open Easy PLU</a>';return}
+if(page==='notifications'){renderNotifications(app);return}
+if(page==='settings'||page==='add-remove'){settingsPage(page);return}
+if(/^tool-[013]$/.test(page)){showTool(Number(page.slice(5)));return}
 if(!['tasks','training','handover'].includes(page)){
-app.innerHTML=`<button class=hero onclick="go('tasks')"><div><small>SHIFT CHECKLIST</small><strong>${head}</strong><small>${n?k+' of '+n+' complete':'Set up your checklist'} &nbsp; →</small></div><span class=ring style="--p:${pct}%"><b>${pct}%</b></span></button><h2>Store tools</h2><div class=grid>${tiles.map(([name,c,url],i)=>{let ext=url.startsWith('https');return `<a class=tile href="${ext?url:'#'+url}" ${ext?'target="_blank" rel="noopener"':''}><i style="--c:${c}"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linejoin=round stroke-linecap=round><path d="${paths[i]}"/></svg></i>${name}<em>${ext?'↗':'›'}</em></a>`}).join('')}</div>`;return}
+app.innerHTML=`${enabled(4)?`<button class=hero onclick="go('tasks')"><div><small>SHIFT CHECKLIST</small><strong>${head}</strong><small>${n?k+' of '+n+' complete':'Set up your checklist'} &nbsp; →</small></div><span class=ring style="--p:${pct}%"><b>${pct}%</b></span></button>`:''}<h2>Store tools</h2><div class=grid>${tiles.map(([name,c,url],i)=>{if(!enabled(i))return '';let ext=url.startsWith('https'),embedded=[0,1,3].includes(i);return `<a class=tile href="${embedded?'#tool-'+i:ext?url:'#'+url}" ${ext&&!embedded?'target="_blank" rel="noopener"':''}><i style="--c:${c}"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linejoin=round stroke-linecap=round><path d="${paths[i]}"/></svg></i>${name}<em>${ext?'↗':'›'}</em></a>`}).join('')}<a class="tile settings-tile" href="#settings"><i style="--c:#52647b;font-style:normal;font-size:28px" aria-hidden="true">⚙</i>Settings<em>›</em></a></div>`;return}
 let training=page=='training',handover=page=='handover'
-app.innerHTML=`<div class="row spread"><h1>${training?'Training':handover?'Handover':'To-do list'}</h1><button onclick="go('')">‹ Home</button></div>`+(training?'':`<div class=row><select aria-label="Day" onchange="day=+this.value;render()">${days.map((d,i)=>`<option value=${i} ${day==i?'selected':''}>${d}</option>`).join('')}</select><select aria-label="Shift" onchange="shift=this.value;render()"><option>Morning</option><option ${shift=='Close'?'selected':''}>Close</option></select></div>`)
+app.innerHTML=`<div class="row spread"><h1>${training?'Training':handover?'Handover':'To-do list'}</h1><button onclick="go('')">‹ Menu</button></div>`+(training?'':`<div class=row><select aria-label="Day" onchange="day=+this.value;render()">${days.map((d,i)=>`<option value=${i} ${day==i?'selected':''}>${d}</option>`).join('')}</select><select aria-label="Shift" onchange="shift=this.value;render()"><option>Morning</option><option ${shift=='Close'?'selected':''}>Close</option></select></div>`)
 if(handover){app.innerHTML+=`<small>${current().draft!=null?'Edited draft saved. Refresh to include later task or note changes.':'Includes outstanding tasks from this shift.'}</small><label for=note>Shift notes</label><textarea id=note rows=3 placeholder="Delivery, gaps, follow-ups…" oninput="current().note=this.value;save()">${esc(current().note)}</textarea><div class="row spread"><b>Message</b><button class=plain onclick="refreshDraft()">Refresh from shift</button></div><textarea id=draft rows=10 oninput="current().draft=this.value;this.parentNode.querySelector('small').textContent='Edited draft saved. Refresh to include later task or note changes.';save()">${esc(current().draft??message())}</textarea><div class=row><button class=primary onclick="send(true)">Share</button><button onclick="send(false)">Copy</button><button onclick="go('tasks')">Tasks</button></div>`;$('note').oninput=e=>{current().note=e.target.value;if(current().draft==null)$('draft').value=message();save()};return}
 if(!training)app.innerHTML+=`<div class="row spread"><b>${k} of ${n} done · ${pct}%</b><button onclick="resetRoutine()">Reset routine</button></div><progress value=${pct} max=100></progress><small>Swipe right to move a routine to the end or an additional task down five places. Tap text to edit.</small>`
 else app.innerHTML+='<small>Track courses and follow-ups for your team across shifts.</small>'
@@ -48,4 +207,93 @@ function refreshDraft(){if(current().draft!=null&&!confirm('Replace your edited 
 async function send(share){let text=$('draft').value;try{if(share&&navigator.share)return await navigator.share({text});await navigator.clipboard.writeText(text);msg('Copied')}catch(e){if(e.name!='AbortError'){$('draft').select();msg('Select Copy from the text menu')}}}
 window.onhashchange=()=>{render();window.scrollTo(0,0)};render();if(failed)msg('Storage unavailable')
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('./sw.js').catch(()=>msg('Offline setup unavailable'))
+</script><script>
+if(!Array.isArray(db.pinnedApps))db.pinnedApps=[];
+if(!Array.isArray(db.notes))db.notes=[];
+const oldRender=render;
+const oldSettings=settingsPage;
+const visibleApps=()=>tiles.map((t,i)=>i).filter(enabled).sort((a,b)=>Number(db.pinnedApps.includes(appIds[b]))-Number(db.pinnedApps.includes(appIds[a]))||a-b);
+function pinApp(i){
+ const id=appIds[i];db.pinnedApps=db.pinnedApps.includes(id)?db.pinnedApps.filter(x=>x!==id):[...db.pinnedApps,id];save();render();
+}
+function appRoute(i){return [0,1,3].includes(i)?'tool-'+i:tiles[i][2].startsWith('https')?'external-'+i:tiles[i][2]}
+function appIcon(i){return i<paths.length?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+paths[i]+'"/></svg>':['L','↗','D','↗'][i-7]}
+function home(){
+ const list=visibleApps();
+ app.innerHTML=(enabled(4)?'<button class="hero" onclick="go(\'tasks\')"><div><small>SHIFT CHECKLIST</small><strong>'+days[day]+' · '+shift+'</strong><small>'+ (all().length-openTasks().length)+' of '+all().length+' complete</small></div></button>':'')+
+ '<h2>Your apps</h2><div class="grid">'+list.map(i=>'<div class="app-card"><a class="tile" href="#'+appRoute(i)+'"><i style="--c:'+tiles[i][1]+'">'+appIcon(i)+'</i>'+esc(tiles[i][0])+'</a><button class="pin" aria-label="'+(db.pinnedApps.includes(appIds[i])?'Unpin ':'Pin ')+esc(tiles[i][0])+'" aria-pressed="'+db.pinnedApps.includes(appIds[i])+'" onclick="pinApp('+i+')">★</button></div>').join('')+'</div>'+
+ (list.length?'':'<p>No apps selected. Open Settings → Add / Remove to add them.</p>');
+}
+settingsPage=function(page){
+ oldSettings(page);
+ if(page==='settings'){
+ const a=document.createElement('a');a.href='#notes';a.className='tile';a.style.marginTop='12px';a.innerHTML='<strong>Quick Notes</strong><small>Saved notes and handover actions</small>';app.append(a);
+ }
+};
+render=function(){
+ const page=location.hash.slice(1);
+ if(page==='notes'){toolViews.forEach(v=>v.hidden=true);document.body.classList.remove('tool-open');renderNotes();return}
+ if(/^external-\d+$/.test(page)){
+ toolViews.forEach(v=>v.hidden=true);document.body.classList.remove('tool-open');
+ const i=Number(page.slice(9));if(i<tiles.length&&i>=0&&tiles[i][2].startsWith('https')){
+ app.innerHTML='<div class="row spread"><h1>'+esc(tiles[i][0])+'</h1><button onclick="go(\'menu\')">Menu</button></div><p>This website opens separately. Return to Lidl to switch apps.</p><a class="tile primary" href="'+esc(tiles[i][2])+'" target="_blank" rel="noopener">Open '+esc(tiles[i][0])+'</a>';return;
+ }
+ }
+ oldRender();
+ if(!page||page==='menu')home();
+};
+const dock=document.createElement('nav');dock.className='app-dock';dock.setAttribute('aria-label','App navigation');dock.innerHTML='<button onclick="go(\'menu\')">Menu</button><button onclick="openApps()">▦ Apps</button><button onclick="go(\'notes\')">Notes</button>';document.body.append(dock);
+const switcher=document.createElement('dialog');document.body.append(switcher);
+function openApps(){
+ switcher.innerHTML='<div class="row spread"><h2>Switch app</h2><button id="close-switcher">Close</button></div><div class="sheet-list"></div>';
+ switcher.querySelector('#close-switcher').onclick=()=>switcher.close();
+ for(const i of visibleApps()){
+ const b=document.createElement('button');b.textContent=(db.pinnedApps.includes(appIds[i])?'★ ':'')+tiles[i][0];b.onclick=()=>{switcher.close();go(appRoute(i))};switcher.querySelector('.sheet-list').append(b);
+ }
+ if(!visibleApps().length)switcher.querySelector('.sheet-list').textContent='Add apps in Settings.';
+ switcher.showModal();
+}
+const noteDialog=document.createElement('dialog');document.body.append(noteDialog);
+function openQuickNote(id){
+ const existing=id?db.notes.find(n=>n.id===id):null;
+ const draft=existing||db.noteDraft||{type:'General note',text:''};
+ noteDialog.innerHTML='<h2>'+(existing?'Edit note':'Quick Note')+'</h2><label for="note-type">What is it?</label><select id="note-type"><option>General note</option></select><small>Your note types can be added in the next update.</small><label for="quick-note-text">Note</label><textarea id="quick-note-text" maxlength="4000" placeholder="Type or use keyboard dictation"></textarea><div class="row spread"><button id="note-cancel">Close</button><button class="primary" id="note-save">Save note</button></div><p id="note-error" role="status"></p>';
+ const input=noteDialog.querySelector('textarea');input.value=draft.text;
+ input.oninput=()=>{if(!existing){db.noteDraft={type:'General note',text:input.value};save()}};
+ noteDialog.querySelector('#note-cancel').onclick=()=>noteDialog.close();
+ noteDialog.querySelector('#note-save').onclick=()=>{
+ const text=input.value.trim();if(!text){noteDialog.querySelector('#note-error').textContent='Enter a note first.';return}
+ if(existing){existing.text=text;existing.updatedAt=new Date().toISOString()}
+ else{db.notes.unshift({id:crypto.randomUUID(),type:'General note',text,createdAt:new Date().toISOString()});delete db.noteDraft}
+ save();noteDialog.close();if(location.hash==='#notes')renderNotes();msg('Note saved');
+ };
+ noteDialog.showModal();
+}
+function renderNotes(){
+ app.innerHTML='<div class="row spread"><h1>Quick Notes</h1><button onclick="openQuickNote()">New note ↗</button></div>';
+ if(!db.notes.length){app.innerHTML+='<p>No saved notes yet. Tap the arrow at the top right to create one.</p>';return}
+ for(const note of db.notes){
+ const card=document.createElement('article');card.className='note-card';
+ const meta=document.createElement('small');meta.textContent=note.type+' · '+new Date(note.createdAt).toLocaleString('en-GB');
+ const text=document.createElement('p');text.className='note-text';text.textContent=note.text;
+ const actions=document.createElement('div');actions.className='small-actions';
+ for(const [label,handler] of [['Edit',()=>openQuickNote(note.id)],['Add to handover',()=>chooseNoteDestination(note,'handover')],['Turn into task',()=>chooseNoteDestination(note,'task')],['Delete',()=>{if(confirm('Delete this note?')){db.notes=db.notes.filter(n=>n.id!==note.id);save();renderNotes()}}]]){
+ const b=document.createElement('button');b.textContent=label;b.onclick=handler;actions.append(b);
+ }card.append(meta,text,actions);app.append(card);
+ }
+}
+function chooseNoteDestination(note,kind){
+ const d=document.createElement('dialog');document.body.append(d);
+ d.innerHTML='<h2>'+(kind==='task'?'Create task':'Add to handover')+'</h2><label>Day<select id="dest-day">'+days.map((name,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>'+name+'</option>').join('')+'</select></label><label>Shift<select id="dest-shift"><option>Morning</option><option '+(shift==='Close'?'selected':'')+'>Close</option></select></label><div class=row><button id="dest-cancel">Cancel</button><button class=primary id="dest-save">Add</button></div>';
+ d.onclose=()=>d.remove();d.querySelector('#dest-cancel').onclick=()=>d.close();
+ d.querySelector('#dest-save').onclick=()=>{
+ const destination=d.querySelector('#dest-day').value+d.querySelector('#dest-shift').value;
+ const list=db.lists[destination]??={r:[],a:[],note:''};
+ if(kind==='task'){list.a.push({text:note.text,done:false});list.a.sort((a,b)=>Number(a.done)-Number(b.done))}
+ else{list.note=[list.note,note.text].filter(Boolean).join('\n');if(list.draft!=null)list.draft+='\n'+note.text}
+ save();d.close();msg(kind==='task'?'Task added. Original note kept.':'Added to handover. Original note kept.');
+ };d.showModal();
+}
+render();
+
 </script></html>
