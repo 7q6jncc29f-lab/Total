@@ -456,12 +456,31 @@
       for(let x=0;x<9;x++){
         row.push(isolate(image,[prev[x],prev[x+1],next[x],next[x+1]],pitch,x===0?'name':x===8?'hours':'shift'));
       }
+      // Relative coordinates allow the review screen to zoom in on this
+      // printed row while the original photo is still in memory.
+      row.boxes=prev.slice(0,9).map((pt,x)=>{
+        const corners=[pt,prev[x+1],next[x],next[x+1]];
+        const xs=corners.map(v=>v.x/image.w),ys=corners.map(v=>v.y/image.h);
+        return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+      });
       if(row.some(Boolean))cells.push(row);
     }
     if(!cells.length||cells.length>60)throw Error(retry);
     progress('Reading the week and names…');
     result.monday=await readDate(worker,image,table);
     await recognize(worker,cells.map(r=>r[0]).filter(Boolean));
+    const weakNames=cells.map(r=>r[0]).filter(c=>c&&(c.confidence<82||/[^a-z .'-]/i.test(c.text)||!c.text));
+    if(weakNames.length){
+      const retryNames=weakNames.map(c=>({...c,text:'',confidence:0}));
+      await recognize(worker,retryNames,'',1);
+      retryNames.forEach((c,i)=>{
+        const old=weakNames[i];
+        if(!c.text||c.text===old.text)return;
+        if(!old.text||c.confidence>old.confidence+15&&/^[a-z .'-]+$/i.test(c.text)){
+          old.alternative=old.text;old.text=c.text;old.confidence=c.confidence;
+        }else old.alternative=c.text;
+      });
+    }
     progress('Reading weekly hours…');
     const digits='0123456789.,';
     await recognize(worker,cells.map(r=>r[8]).filter(Boolean),digits);
@@ -523,28 +542,35 @@
       await recognize(worker,copies,'',1);
       copies.forEach((item,i)=>{if(duty(item.text))missed[i].text=item.text});
     }
-    const unclear=[];
+
     for(const row of body){
       const name=(row[0]?.text||'').trim().replace(/^[|]+|[|]+$/g,'').trim();
       const weekly=hours(row[8]?.text||'');
-      let uncertainRow=!name || row[0].confidence<50 || weekly==null || weekly>168 || row[8].confidence<35;
+
       const days=row.slice(1,8).map(item=>{
         if(!item)return '';
         const shift=time(item.text);
-        if(!shift){uncertainRow=true;return item.text||'?'}
+        if(!shift)return item.text||'?'
         return shift;
       });
       if(!days.some(t=>t.includes('-'))&&(!name&&days.some(Boolean)||days.filter(t=>/^\d{1,2}$/.test(t)).length>=2))continue;
       const duties=row.slice(1,8).map(item=>duty(item?.label?.text||''));
-      if(row.slice(1,8).some((item,i)=>item?.label&&!duties[i]))uncertainRow=true;
-      if(uncertainRow)unclear.push(result.rows.length+1);
-      result.rows.push({name,days,duties,hours:weekly>168?null:weekly});
+      const labelsToCheck=days.map((s,i)=>!!(s.includes('-')&&row[i+1]?.label&&!duties[i]));
+      result.rows.push({name,days,duties,hours:weekly>168?null:weekly,boxes:row.boxes,
+        alternative:row[0]?.alternative||'',faintName:!name||row[0].confidence<48,labelsToCheck});
     }
     if(footer.length){
       progress('Reading daily totals…');
       const first=footer[0],last=footer.at(-1);
       await recognize(worker,footer.flatMap(r=>r.slice(1,8)).filter(Boolean),digits);
       if(footer.length>=3||/units|forecast/i.test(first[0]?.text||'')){
+        // A solitary zero between long unit figures can vanish in a batch.
+        for(const cell of first.slice(1,8)){
+          if(!cell||units(cell.text)!=null)continue;
+          const retry={...cell,text:'',confidence:0};
+          await recognize(worker,[retry],digits,1);
+          if(units(retry.text)!=null)cell.text=retry.text;
+        }
         result.units=first.slice(1,8).map(cell=>units(cell?.text||''));
       }
       if(footer.length>=3||/total|hours/i.test(last[0]?.text||'')){
@@ -552,7 +578,6 @@
       }
     }
     if(!result.monday)result.warnings.push('Check the week start. The printed date range was not read.');
-    if(unclear.length)result.warnings.push('Check the entries on '+(unclear.length===1?'row ':'rows ')+unclear.join(', ')+' of this photo.');
     return result;
   }
 
