@@ -1,0 +1,7 @@
+The following files are redistributed under the Apache License 2.0 (see LICENSE):
+* tesseract.min.js, worker.min.js: Tesseract.js 6.0.1, https://github.com/naptha/tesseract.js
+  See the two accompanying *.LICENSE.txt files for bundled notices.
+* tesseract-core-lstm.wasm.js: Tesseract.js-core 6.0.0, https://github.com/naptha/tesseract.js-core
+* eng.traineddata: English model from Debian tesseract-ocr-eng (tessdata_fast),
+  https://github.com/tesseract-ocr/tessdata_fast
+  Copyright 1988–1995 Hewlett Packard Company and 2006–2022 Google Inc.

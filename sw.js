@@ -1,7 +1,7 @@
-const cacheName='lidl-store-2.6-5779b8b88f3b';
+const cacheName='lidl-store-2.7-3245c2b320c5';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
-const assets=['index.html','manifest.webmanifest','icon.png'].map(p=>new URL(p,scope).href);
+const assets=['index.html','manifest.webmanifest','icon.png','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-lstm.wasm.js','ocr/eng.traineddata'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys()){
-   if(name!==cacheName&&(name==='lidl-store-2.5'||name.startsWith('lidl-store-2.6-')))await caches.delete(name);
+   if(name!==cacheName&&(name==='lidl-store-2.5'||name.startsWith('lidl-store-2.6-')||name.startsWith('lidl-store-2.7-')))await caches.delete(name);
   }
   await clients.claim();
  })());
@@ -39,7 +39,7 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('push',event=>{
  let data={};try{data=event.data.json()}catch{}
  let route='';try{route=new URL(data.url,scope).hash}catch{}
- if(!/^#(menu|tool-[013]|training|tasks|handover|external-(6|7|8|9|10))$/.test(route))route='#menu';
+ if(!/^#(menu|rota|tool-[013]|training|tasks|handover|external-(6|7|8|9|10))$/.test(route))route='#menu';
  event.waitUntil(self.registration.showNotification(data.title||'Lidl reminder',{
   body:data.body||'Open Lidl to check your shift.',icon:new URL('icon.png',scope).href,
   tag:data.tag||'lidl-reminder',data:{route}
