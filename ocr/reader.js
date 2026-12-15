@@ -482,11 +482,37 @@
     const shiftChars='0123456789:-.Away';
     progress('Reading shifts and days away…');
     await recognize(worker,shifts,shiftChars,0,progress);
-    const uncertain=shifts.filter(item=>!time(item.text));
+    const regular=t=>/^\d\d:(00|15|30|45)-\d\d:(00|15|30|45)$/.test(t);
+    const uncertain=shifts.filter(item=>!time(item.text)||time(item.text)!=='Away'&&!regular(time(item.text)));
     if(uncertain.length){
       const copies=uncertain.map(item=>({...item,text:''}));
       await recognize(worker,copies,shiftChars,1);
-      copies.forEach((item,i)=>{if(time(item.text))uncertain[i].text=item.text});
+      copies.forEach((item,i)=>{if(time(item.text)&&(!time(uncertain[i].text)||regular(time(item.text))&&item.confidence>uncertain[i].confidence))uncertain[i].text=item.text});
+    }
+    // A plausible time can still be a digit error. Retry a whole row when
+    // the shifts cannot cover the paid hours. Never invent a start time.
+    function deficit(texts,paid){
+      let total=0;
+      for(const text of texts){
+        const t=time(text);
+        if(!t)return Infinity;
+        if(t==='Away')continue;
+        const [a,b,c,d]=t.split(/[-:]/).map(Number);
+        total+=((c-a)*60+d-b+1440)%1440;
+      }
+      return paid*60-total;
+    }
+    for(const row of body){
+      const paid=hours(row[8]?.text||'');
+      const entries=row.slice(1,8).filter(Boolean);
+      if(!paid||!entries.length||!(deficit(entries.map(t=>t.text),paid)>0))continue;
+      const retryCells=entries.map(item=>({...item,text:''}));
+      await recognize(worker,retryCells,shiftChars,1);
+      const delta=deficit(retryCells.map(t=>t.text),paid);
+      if(delta<=0&&delta>=-90*entries.length&&retryCells.every((v,i)=>(time(v.text)==='Away')===(time(entries[i].text)==='Away'))){
+        entries.forEach((t,i)=>t.text=retryCells[i].text);
+        row[0]&&(row[0].confidence=0);
+      }
     }
     const labels=shifts.filter(item=>item.label&&time(item.text).includes('-')).map(item=>item.label);
     if(labels.length){
@@ -508,6 +534,7 @@
         if(!shift){uncertainRow=true;return item.text||'?'}
         return shift;
       });
+      if(!days.some(t=>t.includes('-'))&&(!name&&days.some(Boolean)||days.filter(t=>/^\d{1,2}$/.test(t)).length>=2))continue;
       const duties=row.slice(1,8).map(item=>duty(item?.label?.text||''));
       if(row.slice(1,8).some((item,i)=>item?.label&&!duties[i]))uncertainRow=true;
       if(uncertainRow)unclear.push(result.rows.length+1);

@@ -790,6 +790,30 @@ body:has(.reminders .rm-pending) #notice {
  .rt-group{padding:.44rem .7rem;font-size:.69rem}
  .rt-result .btn{font-size:.84rem}
 }
+.rt-table .rt-suspect th:first-child{border-left:4px solid var(--bad)}
+.rt-table .rt-suspect th span{color:var(--bad)}
+.rt-suspect{scroll-margin-top:55px}
+@media(max-width:760px){
+ .rt-table.reviewing{background:none;border:none;box-shadow:none;max-height:55dvh;margin-top:.7rem}
+ .reviewing table,.reviewing tbody{display:block;width:100%}
+ .reviewing thead{display:none}
+ .reviewing tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:.8rem;padding:.6rem;gap:.45rem}
+ .rt-table.reviewing tr th:first-child,.rt-table.reviewing tr td:last-child,.rt-table.reviewing tr td{position:static;max-width:none;min-width:0;padding:0;border:0;text-align:left}
+ .rt-table.reviewing tr th:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.25rem}
+ .reviewing th input{grid-column:1/-1}
+ .rt-table.reviewing tr input{min-width:0;min-height:40px;font-size:16px}
+ .reviewing td:before{display:block;color:var(--muted);font-size:.76rem;margin-bottom:.18rem}
+ .reviewing td:nth-child(2):before{content:"Monday"}
+ .reviewing td:nth-child(3):before{content:"Tuesday"}
+ .reviewing td:nth-child(4):before{content:"Wednesday"}
+ .reviewing td:nth-child(5):before{content:"Thursday"}
+ .reviewing td:nth-child(6):before{content:"Friday"}
+ .reviewing td:nth-child(7):before{content:"Saturday"}
+ .reviewing td:nth-child(8):before{content:"Sunday"}
+ .reviewing td:nth-child(9):not(:empty):before{content:"Weekly hours";color:var(--blue)}
+ .reviewing tr.rt-suspect{border-color:var(--bad)}
+ .reviewing tr{scroll-margin-top:0}
+}
 
 </style>
 </head>
@@ -1219,7 +1243,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.8 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.9 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2270,12 +2294,48 @@ const rota=(()=>{
  const shifts=r=>r.days.filter(s=>shiftFormat.test(s));
  const rows=(w=week())=>w?.rows.map((r,index)=>({...staff().find(p=>p.id===r.id),...r,index}))||[];
  // A photo creates a separate draft, so a second scan never silently overwrites a saved week.
+ function suspect(r){
+  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  const times=shifts(r);
+  const duration=times.reduce((n,t)=>n+(minutes(t.slice(-5))-minutes(t)+1440)%1440,0);
+  return !normal(r.name)||r.hours==null||r.days.some(s=>!validShift(s))||
+    times.some(t=>minutes(t)%15||minutes(t.slice(-5))%15)||
+    r.hours*60>duration+1||duration-r.hours*60>times.length*90;
+ }
+ function cleanScan(d){
+  if(d.cleaned)return;
+  d.cleaned=true;
+  const before=d.rows.length;
+  d.rows=d.rows.filter(r=>{
+   if(shifts(r).length)return true;
+   const letters=normal(r.name).replace(/[0-9]/g,'');
+   const dates=r.days.filter(t=>/^\d{1,2}$/.test(t));
+   if(dates.length>=2)return false;
+   const noise=r.days.some(t=>t&&!validShift(t));
+   if(!letters&&noise)return false;
+   if(r.hours==null&&(letters.length<2||noise&&r.days.every(t=>!t||/^[awy?]+$/i.test(t))))return false;
+   return true;
+  });
+  d.removed=before-d.rows.length;
+  for(const r of d.rows){
+   r.name=r.name.replace(/^[_|\s]+|[|_\s-]+$/g,'').replace(/\s+[68]$/,' B');
+   const exact=match(r.name,staff());
+   if(exact){r.name=exact.name;continue}
+   const first=normal(r.name.split(/\s+/)[0]);
+   const candidates=staff().filter(p=>[p.name,...p.aliases].some(a=>{
+    const n=normal(a.split(/\s+/)[0]);
+    return first.length>=4&&n===first;
+   }));
+   if(candidates.length===1&&/^\S+\s+[^a-z]$/i.test(r.name))r.name=candidates[0].name;
+  }
+  if(d.removed)d.warnings=d.warnings.filter(t=>!t.includes('entries on'));
+ }
  const draftKey='lidl.rota.draft.v1';
  let draftSaved=true;
  try{
   const draft=JSON.parse(localStorage.getItem(draftKey));
   if(draft?.photo&&draft.plans?.length===7){
-   review=draft;review.preview=true;
+   review=draft;review.preview=true;if(!draft.cleaned){cleanScan(draft);rebuildDraft()}
    selectedDay=firstDay(draft,draft.monday);
   }
  }catch{}
@@ -2300,7 +2360,7 @@ const rota=(()=>{
   }catch{draftSaved=false}
  }
  function clearDraft(){
-  if(review?.photo)try{localStorage.removeItem(draftKey)}catch{}
+  try{localStorage.removeItem(draftKey)}catch{}
   review=null;release();
  }
  function preview(on){
@@ -2455,7 +2515,7 @@ const rota=(()=>{
     else reject(Error('Could not load the photo reader. Check your internet connection and try again.'));
    };
    const timer=setTimeout(finish,20000);
-   script.src='./ocr/reader.js?v=082db3baa981';
+   script.src='./ocr/reader.js?v=ec89e9c53cb0';
    script.onload=script.onerror=finish;document.head.append(script);
   });
  }
@@ -2497,6 +2557,7 @@ const rota=(()=>{
       duties:dayArray(i=>String(r.duties?.[i]||'').trim().slice(0,90))});
     }
    }
+   if(!isFile)cleanScan(d);
    if(!d.rows.length&&!isFile)throw Error(d.warnings.join(' ')||'No shifts were readable. Try a straight, well-lit photo of the full rota page.');
    d.mode=isFile||files.length>1&&!d.partial?'replace':'';
    d.updateProfiles=true;
@@ -2521,7 +2582,7 @@ const rota=(()=>{
   const team=[...staff(),...review.profiles];
   const table=review.rows.map((r,i)=>{
    const matched=match(r.name,team);
-   return `<tr><th><input aria-label="Name row ${i+1}" data-row="${i}" data-field="name" maxlength="70" list="rtNames" value="${esc(r.name)}"><span>${matched?esc(matched.name):'New profile'}</span>${btn('Remove','removeRow('+i+')','plain danger')}</th>
+   return `<tr class="${review.photo&&suspect(r)?'rt-suspect':''}"><th><input aria-label="Name row ${i+1}" data-row="${i}" data-field="name" maxlength="70" list="rtNames" value="${esc(r.name)}"><span>${review.photo&&suspect(r)?'Check times and hours':matched?esc(matched.name):'New profile'}</span>${btn('Remove','removeRow('+i+')','plain danger')}</th>
     ${r.days.map((s,j)=>`<td><input aria-label="${esc(r.name)} ${days[j]}" data-row="${i}" data-field="${j}" value="${esc(s)}" class="${validShift(s)?'':'invalid'}" placeholder="Off" maxlength="30"></td>`).join('')}
     <td><input inputmode="decimal" aria-label="Weekly hours row ${i+1}" class="${r.hours==null||!validHours(r.hours)?'invalid':''}" data-row="${i}" data-field="hours" value="${Number.isFinite(r.hours)?r.hours.toFixed(2):''}" placeholder="?"></td></tr>`;
   }).join('');
@@ -2531,7 +2592,8 @@ const rota=(()=>{
   <label class="field">Week starting Monday<input id="rt-date" type="date" value="${esc(review.monday)}"></label>
   ${review.warnings.length?`<div class="rt-errors">${review.warnings.map(esc).join('<br>')}</div>`:''}
   ${photos.length?`<details class="panel rt-photos"><summary>Compare with photos (${photos.length})</summary>${photos.map(p=>`<img alt="Source rota" src="${p}">`).join('')}</details>`:''}
-  <p>Check each name, shift and paid weekly total. Swipe across for all seven days. Enter times like 05:00-14:00, Away or leave blank for a day off.</p>
+  <p>Check each name, shift and paid weekly total. Enter times like 05:00-14:00, Away or leave blank for a day off.</p>
+  ${review.photo&&review.rows.some(suspect)?btn('Next row to check','nextCheck()','btn primary'):''}
   <datalist id="rtNames">${[...new Set(team.map(p=>p.name))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="rt-table reviewing"><table>${heading()}<tbody>${table}
    ${['units','scheduled'].map(k=>`<tr><th>${k==='units'?'Forecast units':'Daily hours'}</th>${review[k].map((n,i)=>`<td><input aria-label="${days[i]} ${k}" value="${Number.isFinite(n)?n:''}" data-field="${k}" data-idx="${i}" inputmode="decimal"></td>`).join('')}<td></td></tr>`).join('')}
@@ -2748,6 +2810,9 @@ const rota=(()=>{
   const bad=d.rows.filter(r=>!normal(r.name)||r.days.some(s=>!validShift(s))).length;
   const missingHours=d.rows.some(r=>r.hours==null);
   const messages=[];
+  if(d.removed)messages.push('Skipped '+d.removed+' non-shift rows. Check the colleague count.');
+  const flagged=d.rows.filter(suspect).length;
+  if(flagged)messages.push('Check times and hours for '+flagged+' rows.');
   if(!draftSaved)messages.push('Could not store this draft. Keep this screen open until you save.');
   if(d.unknownDate)messages.push('Week not recognised. Check the Monday date.');
   if(!total)messages.push('No shift times recognised. Check the scan before saving.');
@@ -2760,6 +2825,7 @@ const rota=(()=>{
     <div class="row">${icon('check')}<div><strong>Floor plans ready</strong><small>${total} shifts · ${d.rows.length} rows · ${esc(weekTitle(d.monday))}</small></div></div>
     ${messages.length?`<small class="danger">${messages.map(esc).join(' ')}</small>`:''}
     <div class="row">${btn('Check scan','preview(false)','btn')}${btn(old?'Update week':'Save floor plans','accept()','btn primary')}</div></div>
+    ${btn('Load corrected rota file','select("file")','plain','file')}
     ${floor(d,d.monday,draftList())}
     <div class="rt-foot">${btn('Discard scan','cancel()','plain danger')}<small>${draftSaved?'Draft available offline':''}</small></div>`;
  }
@@ -2828,7 +2894,12 @@ const rota=(()=>{
    else{await navigator.clipboard.writeText(t.value);dlg.close();msg('Rota copied')}
   }catch(error){if(error.name!=='AbortError'){t.select();t.focus()}}
  }
- return {render:draw,choose,select,duty,preview,blank,pick,badge,edit,share,copy,forecast,choosePerson,backup,removeWeek,accept,
+ return {render:draw,nextCheck(){
+   const items=[...app.querySelectorAll('.rt-suspect')];
+   if(!items.length)return;
+   const row=items.find(e=>e.getBoundingClientRect().top>app.querySelector('.reviewing').getBoundingClientRect().top+60)||items[0];
+   const box=app.querySelector('.reviewing');box.scrollTop+=row.getBoundingClientRect().top-box.getBoundingClientRect().top;
+  },choose,select,duty,preview,blank,pick,badge,edit,share,copy,forecast,choosePerson,backup,removeWeek,accept,
   addRow(){review.rows.push({name:'',days:dayArray(()=>''),hours:null});draw();app.querySelectorAll('[data-field="name"]')[review.rows.length-1].focus()},
   removeRow(i){review.rows.splice(i,1);draw()},
   cancel(){
