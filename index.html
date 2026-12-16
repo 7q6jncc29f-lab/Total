@@ -782,6 +782,8 @@ body:has(.reminders .rm-pending) #notice {
 .rt-group{padding:.5rem 1.15rem;font-size:.75rem;letter-spacing:.05em;font-weight:650;text-transform:uppercase;color:var(--muted);background:var(--base);border-block:1px solid var(--line)}
 .rt-hint{text-align:center;margin:.65rem auto}
 .rt-foot{align-items:center}
+.rt-foot.rt-week-actions{margin:.1rem 0 .45rem}
+.rt-week-actions button{min-height:44px}
 .rt .empty progress{margin-top:1rem;accent-color:var(--blue)}
 .rt .empty progress+p{margin-bottom:.4rem}
 #rt-error:not(:empty){margin:.7rem 0}
@@ -1053,7 +1055,7 @@ function msg(text,undo){
  const n=$('notice');n.textContent=text;n.hidden=false;clearTimeout(timer);
  if(undo){
   const b=document.createElement('button');b.textContent='Undo';
-  b.onclick=()=>{n.hidden=true;undo();save();render();msg('Restored')};n.append(b);
+  b.onclick=()=>{n.hidden=true;if(undo()===false)return;save();render();msg('Restored')};n.append(b);
  }
  timer=setTimeout(()=>n.hidden=true,undo?9000:3200);
 }
@@ -1263,7 +1265,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.10 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.11 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2062,6 +2064,9 @@ function renderNotifications(container) {
     nightLead: 'Night lead', nonFood: 'Non-food', limitedOffer: 'Limited offer'
   };
   window.rotaSkills = Object.freeze(skills);
+  // Older team files identified the dedicated cleaner by a single, top-priority skill.
+  const cleaningOnly = window.cleaningOnly = p => p?.cleaningOnly === true ||
+    (p?.role === 'CA' && p.skills?.length === 1 && p.skills[0] === 'cleaning' && p.priority?.cleaning === 1);
   const groups = ['Morning', 'Mid', 'Close', 'Night'];
   const rank = { SM: 0, DSM: 10, ShM: 20, CA: 30 };
   // Preserve the exact printed or edited text. Match known labels only when
@@ -2075,8 +2080,8 @@ function renderNotifications(container) {
   ]);
   function generalDuty(p) {
     if (p.group === 'Night') return 'Overnight stock';
-    if (p.group === 'Close') return p.start >= 1020 ? 'Closing tidy' : 'Replenishment';
-    return p.start < 480 ? 'Replenishment' : 'Shop floor';
+    if (p.group === 'Close') return p.start >= 1020 ? 'Closing tidy' : 'Unassigned';
+    return p.start < 480 ? 'Unassigned' : 'Shop floor';
   }
   function mins(time) {
     const match = /^(\d{1,2}):([0-5]\d)$/.exec(time);
@@ -2167,6 +2172,10 @@ function renderNotifications(container) {
       } else if (closed) {
         p.task = 'Closed · check shift';
         warnings.push(person.name + ' is scheduled on a closed day.');
+      } else if (cleaningOnly(person)) {
+        p.task = skills.cleaning;
+        p.reserved = 'cleaning';
+        if (p.group === 'Morning') active.push(p);
       } else {
         const conflict = (person.groups?.length && !person.groups.includes(p.group)) ||
           (person.earliest && start < mins(person.earliest)) ||
@@ -2288,9 +2297,36 @@ function renderNotifications(container) {
 // Resolve only unambiguous report names. Fuzzy results are choices, never identity changes.
 window.rotaReaderChecks=(()=>{
  const key=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
- const names=p=>[p.name,...p.aliases];
+ const names=p=>[p.name,...(p.aliases||[])];
  const tidy=value=>String(value||'').replace(/^[|_\s]+|[|_\s-]+$/g,'').trim();
- const first=value=>key(value.replace(/\s+[a-z0-9]$/i,''));
+ const given=value=>tidy(value).split(/[\s–—-]+/)[0].replace(/[^\p{L}\p{M}'’]+$/gu,'');
+ const first=value=>key(given(value));
+ const distinct=p=>!!p.distinct||/\s(?:DSM|ShM|SM|CA)$/i.test(p.name);
+ const pretty=name=>name===name.toUpperCase()?name.toLowerCase().replace(/(^|[ -])([a-z])/g,(_,a,b)=>a+b.toUpperCase()):name;
+ function display(p){
+  // Keep a role qualifier for shared first names and a saved compound given name.
+  if(distinct(p))return pretty(p.name);
+  if(p.aliases?.some(a=>!/\s/.test(a)&&key(a)===key(p.name)))return pretty(p.name);
+  return pretty(given(p.name)||p.name);
+ }
+ function resolve(raw,team){
+  const q=key(raw),f=first(raw);
+  if(!q)return {};
+  const exact=team.filter(p=>names(p).some(a=>key(a)===q));
+  // A bare alias saved before two colleagues were distinguished cannot pick one.
+  if(exact.length===1&&(q!==f||!distinct(exact[0])))return {match:exact[0]};
+  if(!f)return {};
+  const alike=team.filter(p=>names(p).some(a=>first(a)===f));
+  if(alike.length===1&&!distinct(alike[0]))return {match:alike[0]};
+  if(!alike.length)return {};
+  // A compound given name can still distinguish someone when the final initial varies.
+  const stem=key(tidy(raw).replace(/\s+[a-z0-9]\.?$/i,''));
+  if(stem!==f){
+   const specific=alike.filter(p=>names(p).some(a=>key(a)===stem));
+   if(specific.length===1)return {match:specific[0]};
+  }
+  return {options:alike};
+ }
  function distance(a,b){
   let prev=Array.from({length:b.length+1},(_,i)=>i);
   for(const ch of a){
@@ -2303,14 +2339,9 @@ window.rotaReaderChecks=(()=>{
  function identify(raw,alternative,team){
   const value=tidy(raw),q=key(value);
   if(!q)return {};
-  const exact=team.filter(p=>names(p).some(a=>key(a)===q));
-  if(exact.length===1)return {match:exact[0]};
-  const f=first(value);
-  if(f.length<3||q.length>72)return {};
-  const alike=team.filter(p=>names(p).some(a=>first(a)===f));
-  if(alike.length>1)return {options:alike};
-  if(alike.length===1&&f.length>=4&&/\s+[68]$/.test(value)&&
-     names(alike[0]).some(a=>key(a)===q.slice(0,-1)+'b'))return {match:alike[0]};
+  const resolved=resolve(value,team);
+  if(resolved.match||resolved.options)return resolved;
+  if(first(value).length<3||q.length>72)return {};
   const score=p=>Math.min(...names(p).map(n=>{
    const a=key(n);
    if(Math.abs(a.length-q.length)>2)return Infinity;
@@ -2321,7 +2352,6 @@ window.rotaReaderChecks=(()=>{
   if(alt&&best.length&&best[0].n===1&&q.length>=5&&best[1]?.n!==1&&names(best[0].p).some(a=>key(a)===alt)){
    return {match:best[0].p};
   }
-  if(alike.length===1)return {options:alike};
   return {options:best.filter(x=>x.n===best[0].n).map(x=>x.p).slice(0,3)};
  }
  const clock=t=>+t.slice(0,2)*60 + +t.slice(3,5);
@@ -2352,7 +2382,7 @@ window.rotaReaderChecks=(()=>{
   }
   return {reasons,fields};
  }
- return {identify,tidy,inspect};
+ return {identify,resolve,first,distinct,display,tidy,inspect};
 })();
 
 ;
@@ -2383,7 +2413,47 @@ const rota=(()=>{
   const d=date(value,3),jan=new Date(d.getFullYear(),0,1,12),n=1+Math.floor(Math.round((d-jan)/86400000)/7);
   return 'Week '+n+' · '+dateLabel(date(value),{day:'numeric',month:'short'})+' – '+dateLabel(date(value,6),{day:'numeric',month:'short',year:'numeric'});
  }
- const match=(name,list)=>list.find(p=>[p.name,...p.aliases].some(alias=>normal(alias)===normal(name)));
+ const checks=window.rotaReaderChecks;
+ const match=(name,list)=>checks.resolve(name,list).match;
+ function formatProfile(p){
+  const name=checks.display(p);
+  const aliases=new Set(p.aliases||[]);
+  if(normal(p.name)!==normal(name))aliases.add(p.name);
+  return {...p,name,aliases:[...aliases],cleaningOnly:window.cleaningOnly(p)};
+ }
+ function formatTeam(list){
+  return list.map(p=>{
+   const shared=list.some(o=>o!==p&&checks.first(o.name)===checks.first(p.name));
+   return formatProfile(shared?{...p,distinct:true}:p);
+  });
+ }
+ function profileMatches(p,list){
+  const labels=[p.name,...p.aliases],keys=new Set(labels.map(normal).filter(Boolean));
+  const matches=new Set(list.filter(o=>[o.name,...o.aliases].some(n=>keys.has(normal(n)))));
+  if(!checks.distinct(p))for(const label of labels){
+   const person=match(label,list);
+   if(person)matches.add(person);
+  }
+  return [...matches];
+ }
+ // Earlier scans could create another unverified record for a changed surname initial.
+ // Reuse a single verified profile only if no week contains both sets of shifts.
+ function reconcileScans(){
+  const known=staff().filter(p=>!p.unverified);
+  if(!known.length)return;
+  state.profiles=staff().filter(p=>{
+   if(!p.unverified||p.required||p.leaving||p.minimum!=null||p.skills?.length)return true;
+   const owner=match(p.name,known);
+   if(!owner)return true;
+   const weeks=Object.values(state.weeks).filter(w=>w.rows.some(r=>r.id===p.id));
+   if(weeks.some(w=>w.rows.some(r=>r.id===owner.id)))return true;
+   for(const w of weeks)w.rows.find(r=>r.id===p.id).id=owner.id;
+   owner.aliases=[...new Set([...(owner.aliases||[]),p.name,...(p.aliases||[])])];
+   return false;
+  });
+ }
+ reconcileScans();
+ state.profiles=formatTeam(staff());
  const shiftFormat=/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/;
  function cleanShift(value){
   const t=String(value??'').trim().replace(/[—–−]/g,'-').replaceAll(' ','').replace(/^(\d{1,2})(\d\d)-(\d{1,2})(\d\d)$/,'$1:$2-$3:$4').replace(/(^|-)(\d):/g,'$10$2:');
@@ -2394,23 +2464,23 @@ const rota=(()=>{
  const shifts=r=>r.days.filter(s=>shiftFormat.test(s));
  const rows=(w=week())=>w?.rows.map((r,index)=>({...staff().find(p=>p.id===r.id),...r,index}))||[];
  // A photo creates a separate draft, so a second scan never silently overwrites a saved week.
- const checks=window.rotaReaderChecks;
  function assessment(r){
   const {reasons,fields}=checks.inspect(r,days);
   const exact=match(r.name,staff());
-  const options=!exact&&!r.nameConfirmed?checks.identify(r.name,r.alternative,staff()).options||[]:[];
-  if(!r.nameConfirmed&&!exact&&normal(r.name)&&(options.length||r.faintName)){
-   reasons.unshift(options.length?'Choose a saved colleague or keep the name as read.':'The name was hard to read.');
+  const ambiguous=!exact&&checks.resolve(r.name,staff()).options;
+  const options=ambiguous||(!exact&&!r.nameConfirmed?checks.identify(r.name,r.alternative,staff()).options||[]:[]);
+  if(ambiguous||!r.nameConfirmed&&!exact&&normal(r.name)&&(options.length||r.faintName)){
+   reasons.unshift(ambiguous?'Choose which colleague is on this row.':options.length?'Choose a saved colleague or keep the name as read.':'The name was hard to read.');
    fields.push('name');
   }
-  if(!r.checked&&r.labelsToCheck?.some(Boolean)){
+  if(!r.checked&&!window.cleaningOnly(exact)&&r.labelsToCheck?.some(Boolean)){
    const which=days.filter((_,i)=>r.labelsToCheck[i]&&shifts(r).includes(r.days[i])&&!r.duties?.[i]);
    if(which.length)reasons.push('Faint duty label on '+which.join(', ')+'. Tap the floor plan to edit.');
   }
   const duplicate=normal(r.name)&&review?.rows.some(o=>o!==r&&
-   (normal(o.name)===normal(r.name)||exact&&[exact.name,...exact.aliases].some(a=>normal(a)===normal(o.name))));
+   (normal(o.name)===normal(r.name)||exact&&match(o.name,staff())===exact));
   if(duplicate){reasons.unshift('Two rows match this colleague. Check both names.');fields.push('name')}
-  return {reasons,fields,options,exact,duplicate};
+  return {reasons,fields,options,exact,duplicate,ambiguous};
  }
  function assignNames(d){
   const assigned=new Set(d.rows.map(r=>match(r.name,staff())?.id).filter(Boolean));
@@ -2425,12 +2495,12 @@ const rota=(()=>{
   }
  }
  function rowNote(r,i,info=assessment(r)){
-  const {reasons,options,exact,duplicate}=info;
+  const {reasons,options,exact,duplicate,ambiguous}=info;
   const photo=review.photo;
   const note=photo&&reasons.length?reasons.map(esc).join(' '):exact?esc(exact.name):'New profile';
   const picks=options.map(p=>btn('Use '+esc(p.name),'chooseMatch('+i+','+staff().indexOf(p)+')','plain')).join('');
-  const ok=photo&&reasons.length&&!duplicate&&normal(r.name)&&r.days.every(validShift)&&r.hours!=null&&validHours(r.hours);
-  const original=r.originalName&&r.originalName!==r.name?'<small>Read as '+esc(r.originalName)+'</small>':'';
+  const ok=photo&&reasons.length&&!duplicate&&!ambiguous&&normal(r.name)&&r.days.every(validShift)&&r.hours!=null&&validHours(r.hours);
+  const original=r.originalName&&r.originalName!==r.name&&!match(r.originalName,staff())?'<small>Read as '+esc(r.originalName)+'</small>':'';
   return `<span>${note}</span>${original}${picks}${ok?btn('Confirm as shown','confirmRow('+i+')','plain'):''}`;
  }
  function refreshChecks(){
@@ -2482,12 +2552,11 @@ const rota=(()=>{
    if(file.size>3000000)throw Error('Choose a Total team or rota file.');
    const data=JSON.parse(await file.text());
    if(!['total-team-v1','total-rota-v1'].includes(data.format)||!data.profiles?.length)throw Error('Choose a Total file with team profiles.');
-   const incoming=data.profiles.map(profileFrom);
+   const incoming=formatTeam(data.profiles.map(profileFrom));
    const merged=[...staff()];
    const touched=new Set();
    for(const p of incoming){
-    const keys=new Set([p.name,...p.aliases].map(normal).filter(Boolean));
-    const matches=merged.filter(o=>[o.name,...o.aliases].some(n=>keys.has(normal(n))));
+    const matches=profileMatches(p,merged);
     if(matches.length>1||matches.some(o=>touched.has(o.id)))throw Error('More than one profile matches '+p.name+'. Check the saved report names in Team.');
     const old=matches[0];
     if(!old){merged.push(p);touched.add(p.id);continue}
@@ -2524,6 +2593,7 @@ const rota=(()=>{
   if(d.removed)d.warnings=d.warnings.filter(t=>!t.includes('entries on'));
  }
  const draftKey='lidl.rota.draft.v1';
+ const currentPlans=new WeakSet();
  let draftSaved=true;
  try{
   const draft=JSON.parse(localStorage.getItem(draftKey));
@@ -2537,12 +2607,18 @@ const rota=(()=>{
   return Math.max(0,w.plans.findIndex(p=>p.assignments.length));
  }
  function createPlans(list,scheduled){
-  return dayArray(i=>window.planDay(list,i,scheduled[i]===0));
+  const plans=dayArray(i=>window.planDay(list,i,scheduled[i]===0));
+  currentPlans.add(plans);
+  return plans;
+ }
+ function sharedReportName(r){
+  return review.rows.some(o=>o!==r&&checks.first(o.name)===checks.first(r.name)&&normal(o.name)!==normal(r.name));
  }
  function draftList(){
   return review.rows.map((r,index)=>{
    const profile=match(r.name,staff());
-   return {...profile,...r,index,unverified:!profile||!!profile.unverified,name:profile?.name||r.name||'Row '+(index+1)};
+   const name=profile?.name||checks.display({name:r.name,distinct:sharedReportName(r)})||'Row '+(index+1);
+   return {...profile,...r,index,unverified:!profile||!!profile.unverified,name};
   });
  }
  function rebuildDraft(){
@@ -2616,7 +2692,7 @@ const rota=(()=>{
   if(page()!=='rota')return;
   app.className='width rt';
   const w=week(),keys=Object.keys(state.weeks).sort().reverse();
-  const head=section('Rota','menu',!processing&&!review?btn('Import','choose()','btn primary','plus'):'');
+  const head=section('Rota','menu',w&&!processing&&!review?btn('Import','choose()','btn primary','plus'):'');
   if(processing){app.innerHTML=head+`<div class="panel empty" role="status"><h2>Analysing rota</h2><progress aria-label="Reading shifts"></progress><p>${esc(processing)}</p><small>Keep the app open. Your photos stay on this device.</small></div>`;return}
   if(review){
    if(review.preview){app.innerHTML=head+draftPage();return}
@@ -2627,15 +2703,16 @@ const rota=(()=>{
     <div class="rt-art">${icon('rota')}</div>
     <h2>Build your floor plans</h2><p>Select all the rota pages together. See who’s working, their times and their responsibilities for each day.</p>
     <div class="row">${btn('Import photos','select("photos")','btn primary','camera')}${btn('Load rota file','select("file")','btn','file')}</div>
-    ${staff().length?'<small>'+staff().length+' team profiles saved</small>':btn('Load team','select("team")','plain','file')}
+    ${staff().length?'<small>'+staff().length+' team profiles saved</small>':''}
+    ${btn('Load team','select("team")','plain','file')}
     ${btn('Start a blank week','blank()','plain')}<small>Import online. View saved floor plans offline.<br>Photos stay on this device.</small></div>`;
    return;
   }
   const options=keys.map(k=>`<option value="${k}" ${k===state.selected?'selected':''}>${weekTitle(k)}</option>`).join('');
   app.innerHTML=head+`<div class="row rt-week"><select aria-label="Saved week" onchange="rota.pick(this.value)">${options}</select>${btn('','blank()','iconbtn','plus').replace('<button','<button aria-label="New week" title="New week"')}</div>
+    <div class="rt-foot rt-week-actions">${btn('Export rota file','backup()','plain','save')}${btn('Delete week','removeWeek()','plain danger','trash')}</div>
     <div class="segments">${Object.entries({daily:'Floor plan',weekly:'Week',team:'Team'}).map(([k,label])=>`<button onclick="rota.view('${k}')" aria-pressed="${tab===k}">${label}</button>`).join('')}</div>
-    ${tab==='daily'?daily():alerts()+(tab==='weekly'?weekly():team())}
-    <div class="rt-foot">${btn('Export rota file','backup()','plain','save')}${btn('Remove week','removeWeek()','plain danger')}</div>`;
+    ${tab==='daily'?daily():alerts()+(tab==='weekly'?weekly():team())}`;
  }
  function pick(value){
   state.selected=value;selectedDay=value===thisWeek()?today():0;expanded=true;persist();draw();
@@ -2648,10 +2725,20 @@ const rota=(()=>{
   });
  }
  function removeWeek(){
-  modal('Remove week?',`<p>${weekTitle(state.selected)} will be removed from this device. Your staff profiles will stay.</p>${btn('Download a copy','backup()','plain','save')}`+actions('Remove'),()=>{
-   const old=week(),key=state.selected;delete state.weeks[key];
-   dlg.close();pick(Object.keys(state.weeks).sort().pop()||'');
-   msg('Week removed',()=>{state.weeks[key]=old;pick(key)});
+  const old=week(),key=state.selected;
+  if(!old||review||processing)return;
+  modal('Delete week?',`<p><strong>${weekTitle(key)}</strong></p><p>This deletes this week’s shifts, figures and floor plans from this device. Your team, contract hours and other weeks will stay.</p>${btn('Download a copy','backup()','plain','save')}`+actions('Delete week'),()=>{
+   delete state.weeks[key];
+   state.selected=Object.keys(state.weeks).sort().pop()||'';
+   if(!persist()){state.weeks[key]=old;state.selected=key;dlg.close();return}
+   dlg.close();tab='daily';selectedDay=state.selected===thisWeek()?today():0;expanded=true;draw();
+   msg('Week deleted',()=>{
+    if(state.weeks[key]){msg('A new rota already exists for this week.');return false}
+    const other=state.selected;
+    state.weeks[key]=old;state.selected=key;
+    if(!persist(false,true)){delete state.weeks[key];state.selected=other;return false}
+    selectedDay=firstDay(old,key);
+   });
   });
  }
  function backup(){
@@ -2666,6 +2753,7 @@ const rota=(()=>{
   const priority=Object.fromEntries(Object.entries(p.priority||{}).filter(([k,v])=>/^[a-zA-Z]+$/.test(k)&&Number.isFinite(v)));
   if(!validHours(num(p.minimum)))throw Error('Check minimum hours for '+name+'.');
   return {id:uid(),name,aliases:(p.aliases||[]).map(String),role:['SM','DSM','ShM','CA'].includes(p.role)?p.role:'CA',
+   distinct:p.distinct===true,cleaningOnly:p.cleaningOnly===true,
    unverified:!!p.unverified,required:!!p.required,leaving:!!p.leaving,minimum:num(p.minimum),skills:skills(p.skills),emergency:skills(p.emergency),priority,
    groups:Array.isArray(p.groups)?p.groups.filter(g=>groups.includes(g)):undefined,earliest:typeof p.earliest==='string'?p.earliest:undefined};
  }
@@ -2734,7 +2822,7 @@ const rota=(()=>{
      result=JSON.parse(await f.text());
      if(result.format==='total-team-v1'){processing='';draw();await loadTeam(f);return}
      if(result.format!=='total-rota-v1')throw Error('Choose a rota file exported by Total.');
-     d.profiles=(result.profiles||[]).map(profileFrom);
+     d.profiles=formatTeam((result.profiles||[]).map(profileFrom));
      if(result.target>0&&Number.isFinite(result.target))d.target=result.target;
     }else{
      try{result=await window.readRotaPhoto(f,t=>status(`Photo ${index+1} of ${files.length} · ${t}`))}
@@ -2755,6 +2843,7 @@ const rota=(()=>{
     }
    }
    if(!isFile)cleanScan(d);
+   else for(const r of d.rows)r.name=(match(r.name,d.profiles)||match(r.name,staff()))?.name||r.name;
    if(!d.rows.length&&!isFile)throw Error(d.warnings.join(' ')||'No shifts were readable. Try a straight, well-lit photo of the full rota page.');
    d.mode=isFile||files.length>1&&!d.partial?'replace':'';
    d.updateProfiles=true;
@@ -2776,7 +2865,7 @@ const rota=(()=>{
   return `<thead><tr><th>Colleague</th>${days.map(d=>'<th>'+d.slice(0,3)+'</th>').join('')}<th>Hours</th></tr></thead>`;
  }
  function reviewPage(){
-  const team=[...staff(),...review.profiles];
+  const team=review.profiles.length?review.profiles:staff();
   const table=review.rows.map((r,i)=>{
    const matched=match(r.name,team);
    return `<tr id="rt-row-${i}"><th><input aria-label="Name row ${i+1}" data-row="${i}" data-field="name" maxlength="70" list="rtNames" value="${esc(r.name)}"><div class="rt-note"><span>${matched?esc(matched.name):'New profile'}</span></div>${btn('Remove','removeRow('+i+')','plain danger')}<div class="rt-crop" id="rt-crop-${i}"></div></th>
@@ -2836,7 +2925,7 @@ const rota=(()=>{
     else if(field==='name'){
      const r=review.rows[row];
      r.originalName??=r.name;r.name=input.value;r.nameConfirmed=true;
-     if(!review.photo)input.nextElementSibling.textContent=match(input.value,[...staff(),...review.profiles])?.name||'New profile';
+     if(!review.photo)input.nextElementSibling.textContent=(match(input.value,review.profiles)||match(input.value,staff()))?.name||'New profile';
     }else if(field==='hours')review.rows[row].hours=num(input.value);
     else review.rows[row].days[+field]=cleanShift(input.value);
     input.classList.remove('invalid');balance();refreshChecks();
@@ -2860,23 +2949,26 @@ const rota=(()=>{
   if(!review.rows.length&&!review.profiles.length)return problem('Add at least one colleague.');
   const list=[...staff()];
   for(const p of review.profiles){
-   const prev=match(p.name,list)||p.aliases.map(a=>match(a,list)).find(Boolean);
+   const matches=profileMatches(p,list);
+   if(matches.length>1)return problem('More than one profile matches '+p.name+'. Check the report names in Team first.');
+   const prev=matches[0];
    if(!prev){list.push(p);continue}
    const combined=[prev.name,...prev.aliases,p.name,...p.aliases];
-   const others=list.filter(o=>o!==prev);
-   if(combined.some(name=>match(name,others)))return problem('More than one profile matches '+p.name+'. Check the report names in Team first.');
    const updated=review.updateProfiles?p:prev;
    const aliases=[...new Set(combined)].filter(n=>normal(n)!==normal(updated.name));
-   list[list.indexOf(prev)]={...updated,id:prev.id,aliases,minimum:prev.minimum??p.minimum};
+   list[list.indexOf(prev)]={...updated,id:prev.id,aliases,minimum:prev.minimum??p.minimum,cleaningOnly:prev.cleaningOnly||updated.cleaningOnly};
   }
   const seen=new Set(),roster=[];
   for(const [i,r] of review.rows.entries()){
    const name=r.name.trim();
    const locate=field=>`[data-row="${i}"][data-field="${field}"]`;
    if(!normal(name))return problem('Check the name on row '+(i+1)+'.',locate('name'));
-   let p=match(name,list);
+   const resolved=checks.resolve(name,list);
+   let p=resolved.match;
    if(!p){
-    p=profileFrom({name,aliases:[],unverified:!!review.photo});list.push(p);
+    if(resolved.options?.some(o=>staff().includes(o)||!o.unverified))
+     return problem('Choose which colleague is on row '+(i+1)+'.',locate('name'));
+    p=formatProfile(profileFrom({name,aliases:[],distinct:sharedReportName(r),unverified:!!review.photo}));list.push(p);
    }
    if(review.photo&&r.nameConfirmed&&normal(r.originalName).length>=3&&!(checks.identify(r.originalName,'',list).options?.length>1)&&normal(r.originalName)!==normal(name)&&!match(r.originalName,list)&&!review.rows.some(other=>other!==r&&normal(other.name)===normal(r.originalName))){
     const copy={...p,aliases:[...p.aliases,r.originalName]};
@@ -2934,7 +3026,7 @@ const rota=(()=>{
     if(invalid!==-1)return error('Check the shift on '+days[invalid]+'.');
     if(data.has('listed')&&r&&JSON.stringify(values)!==JSON.stringify(times)&&paid===r.hours&&paid!=null&&!confirm('Keep '+fmt(paid)+' scheduled hours despite the changed shifts?'))return;
     if(!data.has('listed')&&r&&!confirm('Remove this person’s row for this week? The team profile stays.'))return;
-    const updated={...(p||profileFrom({name})),name,aliases,unverified:false,role:data.get('role'),required:data.has('requiredShift'),leaving:data.has('leaving'),minimum,skills:data.getAll('skills')};
+    const updated=formatProfile({...(p||profileFrom({name})),name,aliases,unverified:false,role:data.get('role'),required:data.has('requiredShift'),leaving:data.has('leaving'),minimum,skills:data.getAll('skills')});
     const copy=JSON.stringify(state);
     if(p)state.profiles[i]=updated;else state.profiles.push(updated);
     if(data.has('listed')){
@@ -3000,17 +3092,6 @@ const rota=(()=>{
   if(!staff().length)return edit();
   modal('Add or edit shifts',`<label class="field">Colleague<select name="person">${staff().map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}</select></label>`+actions('Next',btn('New colleague','edit()','plain')),data=>edit(+data.get('person'),selectedDay));
  }
- function plan(i){
-  const w=week();
-  if(!w.plans?.[0]?.gaps)w.plans=createPlans(rows(),w.scheduled);
-  return w.plans[i];
- }
- function floorName(r,list){
-  // Printed reports often add a surname initial. Keep it only for ambiguous names.
-  const first=r.name.trim().replace(/\s+[a-z]$/i,'');
-  const name=list.some(o=>o!==r&&normal(o.name.trim().replace(/\s+[a-z]$/i,''))===normal(first))?r.name:first;
-  return name===name.toUpperCase()?name.toLowerCase().replace(/(^|[ -])([a-z])/g,(_,a,b)=>a+b.toUpperCase()):name;
- }
  const dayHeading=(k,i)=>dateLabel(date(k,i));
  function draftPage(){
   const d=review;
@@ -3033,11 +3114,11 @@ const rota=(()=>{
     ${messages.length?`<small class="danger">${messages.map(esc).join(' ')}</small>`:''}
     <div class="row">${btn('Check scan','preview(false)','btn')}${btn(old?'Update week':'Save floor plans','accept()','btn primary')}</div></div>
     <div class="rt-links"><small>${matched} of ${d.rows.length} names matched</small>${btn('Load team','select("team")','plain','file')}</div>
+    <div class="rt-foot">${btn('Discard scan','cancel()','plain danger')}<small>${draftSaved?'Draft available offline':''}</small></div>
     <details class="rt-scan-details"><summary>Scan details</summary>
     <small>${d.removed?'Skipped '+d.removed+' non-shift rows. ':''}${paid!=null?'Weekly total '+fmt(paid)+' h. ':''}${printed!=null?'Daily totals '+fmt(printed)+' h.':''}</small>
     </details>${!staff().length?btn('Load corrected rota file','select("file")','plain','file'):''}
-    ${floor(d,d.monday,draftList())}
-    <div class="rt-foot">${btn('Discard scan','cancel()','plain danger')}<small>${draftSaved?'Draft available offline':''}</small></div>`;
+    ${floor(d,d.monday,draftList())}`;
  }
  function floor(w,key,list){
   const i=selectedDay,report=w.plans[i];
@@ -3048,12 +3129,12 @@ const rota=(()=>{
    return `<div class="rt-group">${['Morning','Mid-shift','Closing','Nights'][group]}</div>`+people.map(a=>{
     const r=list[a.index];
     return `<button class="rt-duty" type="button" onclick="rota.duty(${a.index})">
-     <strong>${esc(floorName(r,list))}</strong><span>${esc(r.days[i].replace('-','–'))}</span><span>${esc(a.task)}</span></button>`;
+     <strong>${esc(r.name)}</strong><span>${esc(r.days[i].replace('-','–'))}</span><span>${esc(a.task)}</span></button>`;
    }).join('');
   }).join('');
   const notices=(title,items,extra='')=>items.length?`<details class="rt-gaps ${extra}"><summary>${title} · ${items.length}</summary><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'';
   const unknown=report.assignments.map(a=>list[a.index]).filter(r=>r.unverified&&!r.leaving);
-  const training=unknown.length?['Add roles and skills in Team for '+unknown.map(r=>floorName(r,list)).join(', ')+'.']: [];
+  const training=unknown.length?['Add roles and skills in Team for '+unknown.map(r=>r.name).join(', ')+'.']: [];
   const warning=notices('Staffing & cover',report.gaps||report.warnings)+
    notices('Team information',[...training,...(report.team||[]).filter(t=>!unknown.some(r=>t.includes(r.name)))],'rt-info')+
    (report.unconfirmed?.length?`<details class="rt-gaps rt-info"><summary>Cover awaiting team details</summary><small>These checks depend on which colleagues are trained.</small><ul>${report.unconfirmed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'');
@@ -3064,7 +3145,8 @@ const rota=(()=>{
  }
  function daily(){
   const w=week(),i=selectedDay;
-  plan(i);
+  // Rebuild older suggestions from saved shifts on first use, even offline.
+  if(!currentPlans.has(w.plans))w.plans=createPlans(rows(),w.scheduled);
   return floor(w,state.selected,rows())+
    `<div class="row spread">${btn('Add shift','choosePerson()','plain','plus')}</div>`+
    alerts()+metrics(w.units[i],w.scheduled[i]);
@@ -3072,8 +3154,9 @@ const rota=(()=>{
  function duty(index){
   const draft=!!review,i=selectedDay,w=draft?review:week(),record=w.rows[index];
   const list=draft?draftList():rows(),r=list[index];
+  if(window.cleaningOnly(r)){msg(r.name+' only does Cleaning.');return}
   const task=w.plans[i].assignments.find(a=>a.index===index)?.task||'';
-  modal(floorName(r,list),`<p>${esc(dayHeading(draft?w.monday:state.selected,i))} · ${esc(r.days[i].replace('-','–'))}</p>
+  modal(r.name,`<p>${esc(dayHeading(draft?w.monday:state.selected,i))} · ${esc(r.days[i].replace('-','–'))}</p>
    <label class="field">Responsibility<input name="responsibility" maxlength="90" value="${esc(task)}" autocomplete="off"></label>
    <small>Clear this field to use the suggested duty.</small>
    ${actions('Save')}`,data=>{
@@ -3095,7 +3178,7 @@ const rota=(()=>{
    $('rotaText').value=(fields.all.checked?dayArray(i=>i):[selectedDay]).map(i=>{
     const assignments=w.plans[i].assignments.filter(a=>!list[a.index].leaving);
     const text=groups.map(g=>assignments.filter(a=>a.group===g).map(a=>{
-     const r=list[a.index];return floorName(r,list)+' - '+r.days[i].replace('-','–')+(fields.duties.checked?' - '+a.task:'');
+     const r=list[a.index];return r.name+' - '+r.days[i].replace('-','–')+(fields.duties.checked?' - '+a.task:'');
     }).join('\n')).filter(Boolean).join('\n\n');
     return dayHeading(key,i)+'\n\n'+(text||(w.scheduled[i]===0?'Closed':'No shifts'));
    }).join('\n\n');
