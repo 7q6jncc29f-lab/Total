@@ -543,6 +543,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
   border-top: 1px solid var(--line);
 }
 .reminders summary {
+  min-height: 44px;
   color: var(--blue);
   cursor: pointer;
   font-weight: 600;
@@ -551,6 +552,9 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
 }
 .reminders details:not([open]) { margin-bottom: -.6rem; }
 .reminders .rm-connection .btn, .reminders .rm-connection .rm-status { margin-top: .9rem; }
+.reminders :is(#reminder-activate, #reminder-discard) { width: 100%; }
+.reminders #reminder-last-test:not(:empty) { margin-top: .5rem; }
+.reminders #reminder-test-status:not(:empty) + #reminder-last-test { display: none; }
 .reminders #reminder-test-hint { margin-top: .5rem; }
 .reminders .rm-connection:has(#reminder-test-status:not(:empty)) #reminder-test-hint { display: none; }
 .reminders .rm-tests, .reminders .rm-calendar {
@@ -578,7 +582,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
 }
 .reminders .rm-app { padding-block: .65rem; }
 .reminders .rm-toggle {
-  min-height: 2.75rem;
+  min-height: max(44px, 2.75rem);
   cursor: pointer;
   display: flex;
   gap: .65rem;
@@ -603,7 +607,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
 }
 .reminders input[role="switch"]::before {
   content: '';
-  background: white;
+  background: var(--surface);
   box-shadow: 0 1px 3px #18253b26;
   border-radius: 50%;
   width: 1.25rem;
@@ -637,7 +641,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
   background-color: var(--base);
   width: 100%;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: max(44px, 2.75rem);
   margin: .35rem 0 0;
   padding: .5rem .75rem;
 }
@@ -653,7 +657,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
   flex-wrap: wrap;
   gap: .5rem .85rem;
 }
-.reminders .btn { min-height: 2.75rem; }
+.reminders .btn { min-height: max(44px, 2.75rem); }
 .reminders #reminder-disable { color: var(--bad); }
 .reminders .rm-savebar {
   display: flex;
@@ -693,6 +697,30 @@ body:has(.reminders .rm-pending) #notice {
   .reminders .rm-app .rm-fields { grid-template-columns: minmax(0,1fr); }
   .reminders .rm-savebar { padding: .55rem; gap: .45rem; }
   .reminders .rm-savebar .btn { padding-inline: .6rem; }
+}
+/* In landscape keep the active time and overnight note between the fixed bars. */
+@media (max-height: 430px) {
+  .reminders .rm-savebar { padding-block: 4px; }
+  .reminders .rm-app .rm-fields { margin-block: 0 .3rem; }
+  .reminders .rm-fields input[type="time"] { margin-top: .15rem; }
+  .reminders .rm-app p { margin-bottom: 0; }
+}
+@media (max-height: 430px) and (min-width: 530px) {
+  .reminders #reminder-apps { grid-template-columns: minmax(0,1fr); }
+  .reminders .rm-app .rm-toggle { min-height: 44px; }
+  .reminders .rm-app .rm-fields label {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: .5rem;
+  }
+  .reminders .rm-fields input[type="time"] {
+    margin-top: 0;
+    min-height: 44px;
+    padding-block: .35rem;
+    flex: 1;
+  }
+  .reminders .rm-fields input[type="time"]:focus-visible { outline-offset: 0; }
 }
 
 /* Planner */
@@ -1251,6 +1279,7 @@ function section(title,back='menu',right=''){
  return '<div class="page-heading"><div class="row"><button aria-label="Back" class="iconbtn" onclick="goBack(\''+back+'\')">'+icon('back')+'</button><h1>'+title+'</h1></div>'+right+'</div>';
 }
 function render(nav=false){
+ window.renderNotifications?.dispose?.();
  syncShift();
  let p=page();
  const tool=builtin.find(t=>t.route===p);
@@ -1377,7 +1406,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.12 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.13 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -1628,7 +1657,74 @@ function renderMatches(){
 }
 
 ;
+// Only scroll as far as needed. In landscape the whole schedule card can be
+// taller than the space left between the sticky header and the Save button.
+function revealReminderField(field, savebar) {
+  if (!field?.offsetWidth) return;
+  const top = document.querySelector('header').getBoundingClientRect().bottom + 4;
+  const bottom = savebar.getBoundingClientRect().top - 4;
+  const card = field.closest('.rm-app');
+  let area = field.getBoundingClientRect();
+  function include(element) {
+    if (!element?.offsetWidth) return;
+    const rect = element.getBoundingClientRect();
+    const start = Math.min(area.top, rect.top);
+    const end = Math.max(area.bottom, rect.bottom);
+    if (end - start <= bottom - top) area = {top:start, bottom:end};
+  }
+  if (card) {
+    include(card.querySelector('.rm-fields'));
+    include(card.querySelector('p'));
+    include(card.querySelector('input[role="switch"]'));
+    include(card.querySelector('.rm-toggle'));
+  }
+  if (area.top < top) window.scrollBy(0, Math.floor(area.top - top));
+  else if (area.bottom > bottom) window.scrollBy(0, Math.ceil(area.bottom - bottom));
+}
+
+;
+// Find the next real London minute, including on UK clock-change days.
+// Try BST first so the repeated autumn hour counts only once.
+function nextReminder(settings, names, now = Date.now()) {
+  if (settings.muteUntil === -1) return '';
+  const earliest = Math.max(now, settings.muteUntil || 0);
+  const zone = 'Europe/London';
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+  const parts = time => Object.fromEntries(formatter.formatToParts(time).map(x => [x.type, x.value]));
+  const date = t => Date.UTC(+t.year, +t.month - 1, +t.day);
+  const firstDay = date(parts(earliest)), today = date(parts(now));
+  const candidates = [];
+  for (let day = firstDay; day <= firstDay + 2 * 86400000 && !candidates.length; day += 86400000) {
+    for (const [id, name] of Object.entries(names)) {
+      const entry = settings.preferences?.[id];
+      if (!entry?.enabled || entry.start === entry.end) continue;
+      for (const kind of ['start', 'end']) {
+        const time = entry[kind];
+        if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) continue;
+        const wall = day + (Number(time.slice(0,2)) * 60 + Number(time.slice(3))) * 60000;
+        for (const instant of [wall - 3600000, wall]) {
+          const local = parts(instant);
+          if (date(local) !== day || local.hour + ':' + local.minute !== time) continue;
+          if (instant > now && instant >= earliest) {
+            candidates.push({ instant, day, time, name: name + (kind === 'start' ? ' starts' : ' deadline') });
+          }
+          break;
+        }
+      }
+    }
+  }
+  if (!candidates.length) return '';
+  const next = candidates.sort((a,b) => a.instant - b.instant)[0];
+  const extra = candidates.filter(item => item.instant === next.instant).length - 1;
+  const when = next.day === today ? 'today' : next.day === today + 86400000 ? 'tomorrow'
+    : new Date(next.instant).toLocaleDateString('en-GB', { timeZone: zone, day:'numeric', month:'short' });
+  return 'Next · ' + next.name + (extra ? ' (+' + extra + ')' : '') + ' ' + when + ' at ' + next.time + ' (London)';
+}
+
 function renderNotifications(container) {
+  renderNotifications.dispose?.();
   const key = 'lidl.reminders.v2';
   const apps = {
     kpi: 'KPI', availability: 'Availability', training: 'Training', writeoffs: 'Write-off analysis',
@@ -1661,12 +1757,16 @@ function renderNotifications(container) {
           </span>
           <div><h2 id="reminder-state"></h2><p id="reminder-summary"></p></div>
         </div>
+        <div class="rm-status" id="reminder-next" role="status"></div>
+        <button type="button" class="btn primary" id="reminder-activate" hidden>Save and activate</button>
+        <button type="button" class="btn" id="reminder-discard" hidden>Discard changes</button>
         <div class="rm-tests">
           <button type="button" class="btn" id="reminder-local-test">Test on this device</button>
           <button type="button" class="btn" id="reminder-test">Test push service</button>
         </div>
         <p id="reminder-test-hint"></p>
         <div class="rm-status" id="reminder-test-status" role="status"></div>
+        <p id="reminder-last-test"></p>
         <details id="reminder-setup">
           <summary>Notification service</summary>
           <p id="reminder-help"></p>
@@ -1692,6 +1792,13 @@ function renderNotifications(container) {
           <option value="-1">Until switched back on</option>
         </select>
       </div>
+      <section class="rm-panel">
+        <label class="rm-toggle">
+          <span>Rota checks</span>
+          <input type="checkbox" role="switch" id="reminder-rota-enabled" aria-label="Rota notifications">
+        </label>
+        <p>Alert this device if a saved rota needs review. Weekly checks stay visible in Rota.</p>
+      </section>
       <div class="rm-schedule">
         <h2>Daily reminders</h2>
         <p>Choose a start and a deadline for each app. Both times repeat daily in London time.</p>
@@ -1729,7 +1836,7 @@ function renderNotifications(container) {
     el('apps').append(card);
     const pref = saved.preferences?.[id];
     const toggle = el(id + '-enabled'), start = el(id + '-start'), end = el(id + '-end');
-    toggle.checked = pref?.enabled ?? ['kpi', 'availability'].includes(id);
+    toggle.checked = Boolean(pref?.enabled);
     start.defaultValue = pref?.start || (id === 'availability' ? '10:30' : '08:00');
     end.defaultValue = pref?.end || (id === 'availability' ? '11:30' : '09:00');
     const update = () => {
@@ -1744,40 +1851,102 @@ function renderNotifications(container) {
     update();
   }
 
-  function describeDelivery() {
-    const active = connected();
-    const allowed = canNotify && Notification.permission === 'granted';
-    const count = Object.values(saved.preferences || {}).filter(pref => pref?.enabled).length;
-    const current = !saved.preferences ? 'Save a schedule to start.'
-      : isMuted() ? 'Scheduled reminders are muted.'
-      : count ? `Daily schedules saved for ${count} ${count === 1 ? 'app' : 'apps'}.` : 'No reminders scheduled.';
-    el('state').textContent = active ? (allowed ? 'Service connected' : 'Permission needed') : 'In-app reminders';
-    const delivery = active
-      ? (allowed ? 'Push reminders need internet access.' : 'Allow notifications to receive push alerts.')
-      : 'Scheduled alerts run only while Lidl is open and visible.';
-    el('summary').textContent = current + ' ' + delivery;
-    el('disable-hint').textContent = active
-      ? 'Disconnects this device and keeps your saved times.'
-      : 'Keeps your saved times. Calendar events stay active.';
-    el('test').hidden = !active;
-    el('test').disabled = !allowed;
-    el('test-hint').textContent = !canNotify ? phoneHelp
-      : Notification.permission === 'denied' ? permissionHelp
-      : active ? 'Tests bypass mute. Allow 30 seconds between push tests.'
-      : 'This checks notification permission on this device.';
+  const hasTimes = prefs => Object.values(prefs || {}).some(pref => pref?.enabled);
+  // Existing users had Rota warnings unless they had already switched everything off.
+  const rotaOn = () => saved.rotaEnabled ?? hasTimes(saved.preferences);
+  el('rota-enabled').checked = rotaOn();
+  const testKey = 'lidl.reminder-test.v1';
+  const draftKey = 'lidl.reminder-draft.v1';
+  const activeFields = [el('mute'),el('rota-enabled'),...root.querySelectorAll('.rm-app input')];
+  const values = () => activeFields.map(f => f.type === 'checkbox' ? f.checked : f.value);
+  let baseline, refreshTimer, generation = 0;
+  let delivery = connected() ? 'checking' : 'local';
+  const managed = new AbortController();
+  renderNotifications.dispose = () => {
+    managed.abort();
+    clearTimeout(refreshTimer);
+    renderNotifications.dispose = null;
+  };
+
+  function showTestResult() {
+    try { el('last-test').textContent = localStorage.getItem(testKey) || ''; } catch {}
+  }
+  function recordTest(id, result, failed) {
+    const label = id === 'test' ? 'Push test' : 'Device test';
+    const outcome = failed ? 'failed' : result.startsWith('In-app') ? 'in-app only'
+      : id === 'test' ? 'accepted by provider' : 'requested';
+    const stamp = new Date().toLocaleString('en-GB', { timeZone: zone, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    const summary = label + ' ' + outcome + ' · ' + stamp + ' (London)';
+    el('last-test').textContent = summary;
+    try { localStorage.setItem(testKey, summary); } catch {}
   }
 
-  function refresh() {
-    describeDelivery();
+  function describeDelivery() {
     const active = connected();
-    el('help').textContent = active
-      ? 'To connect a different service, turn off all reminders first.'
-      : 'For push alerts when Lidl is closed, enter the address and code from your deployed notification service.' +
+    const fresh = !saved.preferences;
+    const dirty = savebar.classList.contains('rm-pending');
+    const muted = isMuted();
+    const none = !hasTimes(saved.preferences) && !rotaOn();
+    const repair = active && delivery === 'expired';
+    const state = {
+      checking: 'Checking phone alerts…', local:'In-app reminders', offline:'Offline · in-app reminders',
+      permission:'Permission needed', expired:'Reconnect phone alerts', push:'Service connected'
+    };
+    const until = !muted ? '' : saved.muteUntil === -1 ? 'Muted until switched back on.'
+      : 'Muted until ' + new Date(saved.muteUntil).toLocaleString('en-GB', { timeZone:zone, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' (London).';
+    const mode = delivery === 'push' ? 'Phone alerts need internet access.'
+      : delivery === 'checking' ? '' : 'Daily alerts run while Lidl is open and visible.';
+    el('state').textContent = fresh ? 'Reminders are off' : state[delivery];
+    el('summary').textContent = [
+      fresh ? (dirty ? 'Save your changes to start.' : 'Start with KPI 08:00–09:00, Availability 10:30–11:30 and Rota checks, or choose below.')
+        : muted ? until : none ? 'All reminders are off.' : !hasTimes(saved.preferences) ? 'Only Rota checks are on.' : '',
+      mode, repair ? 'Reconnect under Notification service.' : ''
+    ].filter(Boolean).join(' ');
+    el('next').textContent = nextReminder(saved, apps);
+    el('activate').hidden = !fresh || dirty;
+    el('discard').hidden = !dirty;
+    el('disable-hint').textContent = (active ? 'Disconnects phone alerts. ' : '') + 'Keeps saved times. Calendar events stay active.';
+    el('test').hidden = !active;
+    el('test').disabled = delivery !== 'push';
+    el('test-hint').textContent = !canNotify ? phoneHelp
+      : Notification.permission === 'denied' ? permissionHelp
+      : delivery === 'push' ? 'Tests bypass mute. Allow 30 seconds between push tests.'
+      : 'This checks notification permission on this device.';
+    el('help').textContent = active && !repair ? 'To change service, turn off all reminders first.'
+      : (repair ? 'The push subscription is missing. Enter the setup code to reconnect.'
+        : 'For alerts when Lidl is closed, enter the address and code from your deployed notification service.') +
         (supported ? '' : ' ' + phoneHelp);
-    el('server').value = saved.server || '';
     el('server').readOnly = active;
-    el('code-label').hidden = el('connect').hidden = active;
+    el('code-label').hidden = el('connect').hidden = active && !repair;
     el('connect').disabled = !supported;
+  }
+  function updateStatus() {
+    if (managed.signal.aborted) return;
+    clearTimeout(refreshTimer);
+    if (!isMuted() && baseline?.[0] === 'keep') {
+      if (el('mute').value === 'keep') el('mute').value = '0';
+      el('mute').options[0].hidden = true;
+      baseline[0] = '0';
+      markChanged();
+    }
+    const check = ++generation;
+    if (!connected()) delivery = 'local';
+    else if (!canNotify || Notification.permission !== 'granted') delivery = 'permission';
+    else if (!window.reminderDelivery) delivery = 'push';
+    else {
+      window.reminderDelivery(saved).then(mode => {
+        if (check !== generation || managed.signal.aborted) return;
+        delivery = mode;
+        describeDelivery();
+      });
+    }
+    describeDelivery();
+    const delay = Math.min(60000 - Date.now() % 60000 + 50,
+      saved.muteUntil > Date.now() ? saved.muteUntil - Date.now() + 5 : Infinity);
+    refreshTimer = setTimeout(updateStatus, Math.max(5, delay));
+  }
+  function refresh() {
+    el('server').value = saved.server || '';
     el('code').value = '';
     const muted = isMuted();
     const keep = el('mute').options[0];
@@ -1786,27 +1955,59 @@ function renderNotifications(container) {
       ? 'Until ' + new Date(saved.muteUntil).toLocaleString('en-GB', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }) + ' (London)' : '';
     el('mute').value = saved.muteUntil === -1 ? '-1' : muted ? 'keep' : '0';
   }
-  refresh();
 
-  // Compare form values, not computed mute deadlines, which change with the clock.
-  const values = () => JSON.stringify([el('mute').value, ...Object.keys(apps).map(id => [
-    el(id + '-enabled').checked, el(id + '-start').value, el(id + '-end').value
-  ])]);
-  let baseline = values();
+  // Keep a per-tab draft of schedule fields only. Never copy service credentials.
+  function rememberDraft(draft) {
+    renderNotifications.draft = draft;
+    try {
+      if (draft) sessionStorage.setItem(draftKey, JSON.stringify(draft));
+      else sessionStorage.removeItem(draftKey);
+    } catch {}
+  }
+  function applyFields(entries) {
+    activeFields.forEach((field, index) => {
+      if (field.type === 'checkbox') field.checked = entries[index];
+      else field.value = entries[index];
+    });
+    root.querySelectorAll('.rm-app').forEach(card => card.oninput());
+  }
   function markChanged(event) {
-    if (event.target.closest('#reminder-setup')) return;
-    const changed = values() !== baseline;
+    if (event?.target.closest('#reminder-setup')) return;
+    const fields = values();
+    const changed = fields.some((value,i) => value !== baseline[i]);
+    const previous = savebar.classList.contains('rm-pending');
     savebar.classList.toggle('rm-pending', changed);
     el('calendar').disabled = changed;
     el('status').classList.remove('rm-error');
     el('status').textContent = changed ? 'Unsaved changes' : '';
-    // Keep newly revealed time pickers clear of the save bar on small screens.
-    const card = event.target.closest('.rm-app') || event.target;
-    if (changed && card.getBoundingClientRect().bottom > savebar.getBoundingClientRect().top - 8) {
-      card.scrollIntoView({ block: 'center' });
-    }
+    rememberDraft(changed ? { baseline, fields } : null);
+    if (previous !== changed) describeDelivery();
+    if (changed && event) revealReminderField(event.target, savebar);
   }
+  refresh();
+  showTestResult();
+  baseline = values();
+  let draft = renderNotifications.draft;
+  try { draft ||= JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
+  if (Array.isArray(draft?.baseline) && draft.fields?.length === activeFields.length) {
+    if (draft.baseline[0] === 'keep' && !isMuted()) {
+      draft.baseline[0] = '0';
+      if (draft.fields[0] === 'keep') draft.fields[0] = '0';
+    }
+    if (JSON.stringify(draft.baseline) === JSON.stringify(baseline)) {
+      applyFields(draft.fields);
+      markChanged();
+    } else rememberDraft(null);
+  }
+  el('discard').onclick = () => { applyFields(baseline); markChanged(); };
   root.oninput = root.onchange = markChanged;
+  root.addEventListener('focusin', event => {
+    if (savebar.classList.contains('rm-pending') && event.target.matches('.rm-panel input,.rm-panel select'))
+      revealReminderField(event.target, savebar);
+  });
+  for (const type of ['focus','online','offline','pageshow']) window.addEventListener(type, updateStatus, { signal: managed.signal });
+  document.addEventListener('visibilitychange', updateStatus, { signal: managed.signal });
+  updateStatus();
 
   function schedule() {
     const preferences = {};
@@ -1830,9 +2031,12 @@ function renderNotifications(container) {
       const hour = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', hourCycle: 'h23' });
       muteUntil = next - Number(hour.format(next)) * 3600000;
     }
-    return { preferences, muteUntil };
+    return { preferences, muteUntil, rotaEnabled: el('rota-enabled').checked };
   }
   function store(settings, retainEdits = false) {
+    const changed = !saved.preferences || settings.id !== saved.id || settings.muteUntil !== saved.muteUntil
+      || JSON.stringify(settings.preferences) !== JSON.stringify(saved.preferences);
+    if (changed) settings.scheduleSince = Date.now();
     localStorage.setItem(key, JSON.stringify(settings));
     saved = settings;
     const muteChoice = el('mute').value;
@@ -1841,9 +2045,11 @@ function renderNotifications(container) {
       el('mute').value = muteChoice;
     } else {
       baseline = values();
+      rememberDraft(null);
       savebar.classList.remove('rm-pending');
       el('calendar').disabled = false;
     }
+    updateStatus();
     window.dispatchEvent(new Event('lidl-reminders-changed'));
   }
   async function api(origin, path, body, token, method = 'POST') {
@@ -1863,7 +2069,7 @@ function renderNotifications(container) {
       if (token && data?.error && [404, 410].includes(response.status)) {
         // A missing subscription is already removed, which fulfils a disconnect request.
         if (method === 'DELETE') return;
-        store({ server: saved.server, preferences: saved.preferences, muteUntil: saved.muteUntil }, true);
+        store({ server: saved.server, preferences: saved.preferences, muteUntil: saved.muteUntil, rotaEnabled: rotaOn() }, true);
         el('setup').open = true;
         throw Error('This device registration has expired. Connect the notification service again.');
       }
@@ -1937,7 +2143,7 @@ function renderNotifications(container) {
       return fallback(error.name === 'NotAllowedError' ? permissionHelp
         : 'A system notification could not be shown. Reopen Lidl online and try again. ' + phoneHelp);
     } finally {
-      describeDelivery();
+      updateStatus();
     }
   }
 
@@ -1952,13 +2158,15 @@ function renderNotifications(container) {
       status.textContent = pending;
       try {
         status.textContent = await handler();
-        if (root.isConnected && (id === 'save' || id === 'disable')) window.msg?.(status.textContent);
+        if (test) recordTest(id, status.textContent, false);
+        if (root.isConnected && ['save','disable','activate'].includes(id)) window.msg?.(status.textContent);
         if (id === 'connect') el('status').textContent = '';
         if (id === 'disable' || id === 'connect') el('test-status').textContent = '';
       } catch (error) {
         status.classList.add('rm-error');
         status.textContent = error.message || 'Unable to save notification settings.';
-        if (id === 'save') savebar.classList.add('rm-pending');
+        if (test) recordTest(id, '', true);
+        if (id === 'save' || id === 'activate' || id === 'disable') savebar.classList.add('rm-pending');
       } finally {
         editor.disabled = el('save').disabled = false;
       }
@@ -1970,14 +2178,25 @@ function renderNotifications(container) {
     await api(saved.server, '/test', { id: saved.id }, saved.token);
     return 'Test accepted by the push service. Check this device for the reminder.';
   });
-  action('save', 'Saving…', async () => {
+  async function saveSchedule() {
     const settings = schedule();
     const active = connected();
     if (active) await api(saved.server, '/preferences', { id: saved.id, ...settings }, saved.token);
     store({ ...saved, ...settings });
     if (settings.muteUntil === -1 || settings.muteUntil > Date.now()) return 'Saved. Scheduled reminders are muted.';
-    if (!Object.values(settings.preferences).some(pref => pref.enabled)) return 'Saved. No reminders scheduled.';
+    if (!hasTimes(settings.preferences)) return settings.rotaEnabled ? 'Saved. Only Rota checks are on.' : 'Saved. No reminders scheduled.';
     return active ? 'Schedule saved to your notification service.' : 'Saved on this device. Alerts run while Lidl is open.';
+  }
+  action('save', 'Saving…', saveSchedule);
+  action('activate', 'Saving…', async () => {
+    for (const id of ['kpi', 'availability']) {
+      const toggle = el(id + '-enabled');
+      toggle.checked = true;
+      toggle.closest('.rm-app').oninput();
+    }
+    el('rota-enabled').checked = true;
+    markChanged();
+    return saveSchedule();
   });
   action('disable', 'Turning off…', async () => {
     if (connected()) {
@@ -1995,7 +2214,8 @@ function renderNotifications(container) {
       // Reuse the visibility and time validation rules without marking a new edit.
       toggle.closest('.rm-app').oninput();
     }
-    store({ server: saved.server || '', preferences: schedule().preferences, muteUntil: 0 });
+    el('rota-enabled').checked = false;
+    store({ server: saved.server || '', preferences: schedule().preferences, muteUntil: 0, rotaEnabled: false });
     return 'All reminders turned off.';
   });
 }
@@ -2019,6 +2239,32 @@ function renderNotifications(container) {
   function muted(settings) {
     return settings.muteUntil === -1 || settings.muteUntil > Date.now();
   }
+  function rotaEnabled(settings) {
+    // Older saves predate the switch. Preserve it for active users, including
+    // the intent of anyone who had already selected Turn off all.
+    return settings.rotaEnabled ?? Object.values(settings.preferences || {}).some(p => p?.enabled);
+  }
+  // Stored credentials do not guarantee the device can still receive pushes.
+  // This inspects the browser only and never asks for permission or subscribes.
+  window.reminderDelivery = async settings => {
+    if (!(settings.server && settings.id && settings.token)) return 'local';
+    if (window.Notification?.permission !== 'granted') return 'permission';
+    if (!navigator.onLine) return 'offline';
+    let timer;
+    try {
+      const subscription = await Promise.race([
+        (async () => {
+          const worker = await navigator.serviceWorker?.getRegistration();
+          return worker?.active && worker.pushManager?.getSubscription();
+        })(),
+        new Promise(resolve => { timer = setTimeout(resolve, 3000); })
+      ]);
+      if (!subscription || (subscription.expirationTime != null && subscription.expirationTime <= Date.now())) return 'expired';
+      return 'push';
+    } catch {
+      return 'expired';
+    } finally { clearTimeout(timer); }
+  };
   function london(date) {
     const t = Object.fromEntries(clock.formatToParts(date).map(p => [p.type,p.value]));
     return { day: t.year + t.month + t.day, time: t.hour + ':' + t.minute };
@@ -2044,13 +2290,14 @@ function renderNotifications(container) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return false;
     try {
       const registration = await navigator.serviceWorker.getRegistration();
-      if (!registration?.active || muted(read(settingsKey))) return false;
+      const settings = read(settingsKey);
+      if (!registration?.active || muted(settings) || (route === '#rota' && !rotaEnabled(settings))) return false;
       await registration.showNotification(title, {body, tag, icon:'./icon.png', data:{route}});
       return true;
     } catch { return false; }
   }
   window.notifyRotaChange = count => {
-    if (!(count > 0)) return Promise.resolve(false);
+    if (!(count > 0) || !rotaEnabled(read(settingsKey))) return Promise.resolve(false);
     return notify('Rota review', 'Open the rota to review outstanding checks.', 'lidl-rota-review', '#rota');
   };
 
@@ -2088,23 +2335,47 @@ function renderNotifications(container) {
     hide = setTimeout(dismiss,30000);
   }
 
-  let last = {};
-  function check() {
+  const last = {};
+  let revision = 0;
+  async function check() {
+    const current = ++revision;
     if (document.hidden) return;
     const settings = read(settingsKey);
-    if (muted(settings) || (settings.server && settings.id && settings.token)) {
+    const enabled = events(settings);
+    if (muted(settings) || !enabled.length) {
       banner?.remove();
       return;
     }
-    const {day,time} = london(new Date());
-    // The date and wall-clock minute also suppress duplicates in the autumn clock change.
-    const stamp = day + time;
+    // Walk real minutes so a five-minute pause also works over midnight or a
+    // clock change. Never replay minutes that preceded activation or unmute.
+    const minute = Math.floor(Date.now() / 60000) * 60000;
+    const since = Math.max(settings.scheduleSince || 0, settings.muteUntil || 0);
+    const candidates = [];
+    for (let offset = 5; offset >= 0; offset--) {
+      const at = minute - offset * 60000;
+      if (at < since) continue;
+      const {day, time} = london(new Date(at));
+      for (const e of enabled) {
+        if (e.time !== time) continue;
+        // Wall-clock stamps suppress duplicates during the repeated UK hour.
+        const event = {...e, stamp:day + time, missed:offset > 0};
+        if (event.missed) {
+          event.title = 'Missed · ' + e.app.name + (e.key.endsWith('-start') ? ' start' : ' deadline');
+          event.body = time + ' London time.';
+        }
+        candidates.push(event);
+      }
+    }
+    if (!candidates.length) return;
+    const mode = await window.reminderDelivery(settings);
+    if (current !== revision || document.hidden || mode === 'push') return;
     const seen = read(seenKey);
-    const due = events(settings).filter(e => e.time === time && seen[e.key] !== stamp && last[e.key] !== stamp);
+    const due = candidates.filter(e => seen[e.key] !== e.stamp && last[e.key] !== e.stamp);
     if (!due.length) return;
     for (const e of due) {
-      seen[e.key] = last[e.key] = stamp;
-      notify(e.title, e.body, 'lidl-' + e.key, e.route);
+      seen[e.key] = last[e.key] = e.stamp;
+      // A delayed network push can still arrive when a device reconnects.
+      if (!e.missed && mode !== 'offline') notify(e.title, e.body, 'lidl-' + e.key, e.route);
     }
     try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch {}
     showBanner(due);
@@ -2116,8 +2387,15 @@ function renderNotifications(container) {
   nextMinute();
   document.addEventListener('visibilitychange',check);
   window.addEventListener('pageshow',check);
-  window.addEventListener('lidl-reminders-changed',check);
-  window.addEventListener('storage', e => { if (e.key === settingsKey) check(); });
+  window.addEventListener('focus',check);
+  window.addEventListener('online',check);
+  window.addEventListener('offline',check);
+  function settingsChanged() {
+    banner?.remove();
+    check();
+  }
+  window.addEventListener('lidl-reminders-changed',settingsChanged);
+  window.addEventListener('storage', e => { if (e.key === settingsKey || e.key === null) settingsChanged(); });
 
   // Calendar times remain London wall times across BST even on devices in a
   // different time zone. Each alarm gets its own transparent recurring event.
