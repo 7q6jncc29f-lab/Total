@@ -122,7 +122,7 @@
 
   // A short, restricted Hough transform detects sloping table rules. Each
   // rule is fitted independently so keystone distortion is not a global skew.
-  function rules({w,h,ink}, vertical) {
+  function rules({w,h,ink}, vertical, short=false) {
     const n=vertical?h:w, m=vertical?w:h, mid=n/2;
     const step=Math.max(1,Math.floor(n/400));
     const points=[];
@@ -150,7 +150,9 @@
       }
     }
     const peaks=[], found=[];
-    const threshold=Math.max(Math.max(...max)*.32,points.length*(vertical ? .23 : .52));
+    // On short sheets the edge of the paper may score several times higher
+    // than the actual column rules. Only relax this on a failed first pass.
+    const threshold=Math.max(Math.max(...max)*(short ? .15 : .32),points.length*(short ? .13 : vertical ? .23 : .52));
     for(let p=1;p<m-1;p++)if(max[p]>=threshold&&max[p]>=max[p-1]&&max[p]>=max[p+1])peaks.push(p);
     const merge=Math.max(4, w*.006);
     for(const p of peaks.sort((a,b)=>max[b]-max[a]).slice(0,160)){
@@ -184,7 +186,9 @@
 
   function grid(image) {
     const {w}=image;
-    const horizontal=rules(image,false), vertical=rules(image,true);
+    const horizontal=rules(image,false);
+    let vertical=rules(image,true);
+    if(horizontal.length>=3&&vertical.length<7)vertical=rules(image,true,true);
     if(horizontal.length<3||vertical.length<7)throw Error(retry);
     const cy=horizontal[Math.floor(horizontal.length/2)].p;
     vertical.sort((a,b)=>a.at(cy)-b.at(cy));
@@ -208,11 +212,29 @@
         }
         cols.push(pick);score+=quality;
       }
+      // A paper edge can land almost exactly one pitch after Sunday. Do
+      // not shift every day to the left if another rule precedes the name.
+      if(vertical.some(v=>Math.abs(v.at(cy)-(x-pitch))<.1*pitch))score-=2;
       if(cols.filter(Boolean).length<7 || score<=(best?.score||0))continue;
       best={cols,score,pitch};
     }
     if(!best)throw Error(retry);
     const {cols,pitch}=best;
+    const edge=cols[8].at(cy);
+    // Aligned digits may look like a rule on a short page. Only count a
+    // continuous outside edge, or a cut which shortened Sunday's column.
+    const interrupted=vertical.some(v=>{
+      if(v.at(cy)<=edge+.18*pitch||v.at(cy)>=edge+.48*pitch)return false;
+      let hits=0;
+      for(let i=1;i<=100;i++){
+        const y=Math.floor(i*image.h/101),x=Math.round(v.at(y));
+        if([-1,0,1].some(dx=>image.ink[y*w+x+dx]>45))hits++;
+      }
+      return hits>=72;
+    });
+    if(edge+.48*pitch>w||interrupted||cols[7]&&edge-cols[7].at(cy)<.91*pitch){
+      throw new ReaderError('The weekly hours column looks cut off. Include the full right-hand edge of the rota.');
+    }
     for(let j=1;j<8;j++)if(!cols[j]){
       let a=j-1,b=j+1;
       while(!cols[b])b++;
@@ -348,7 +370,7 @@
       const a=Math.min(width-2,Math.floor(x)),b=Math.min(data.length/width-2,Math.floor(yy));
       const u=x-a,v=yy-b,p=b*width+a;
       const gray=(1-v)*((1-u)*data[p]+u*data[p+1])+v*((1-u)*data[p+width]+u*data[p+width+1]);
-      const color=255*(1.27-(gray/peak)*(variant?2.6:1.67));
+      const color=255*(1.27-(gray/peak)*(variant===1?2.6:variant||1.67));
       const k=(j*w+i)*4;
       patch.data[k]=patch.data[k+1]=patch.data[k+2]=color;patch.data[k+3]=255;
     }
@@ -422,10 +444,10 @@
     }
     return '';
   }
-  async function readDate(worker,image,table){
+  async function readDate(worker,image,table,result){
     const {pitch,rows}=table;
     const a=rows[0][0],b=rows[0][4];
-    if(a.y<pitch*.52)return '';
+    if(a.y<pitch*.52)return;
     // Only the upper left carries Date Range. The right carries the run date.
     const line={at:x=>a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x)};
     const fields=[];
@@ -435,10 +457,49 @@
       const cell=isolate(image,box,pitch,'date');
       if(cell)fields.push(cell);
     }
+    // A tall Date Range crop can include two lines, losing the smaller store
+    // number. Read the label and number together. Ignore unrelated ID numbers.
+    for(let y=Math.max(0,a.y-1.7*pitch);y<a.y-.85*pitch;y+=pitch*.125){
+      const l=a.x-.04*pitch,r=a.x+1.12*pitch,off=y-line.at(l);
+      const box=[{x:l,y},{x:r,y:line.at(r)+off},{x:l,y:y+pitch*.27},{x:r,y:line.at(r)+off+pitch*.27}];
+      const cell=isolate(image,box,pitch,'store');
+      if(cell)fields.push(cell);
+    }
     await recognize(worker,fields);
-    return mondayFrom(fields.map(item=>item.text).join(' '));
+    result.monday=mondayFrom(fields.map(item=>item.text).join(' '));
+    const stores=new Set(fields.map(item=>item.text.match(/\bStore\s*[:#]?\s*(\d{3,4})\b/i)?.[1]).filter(Boolean));
+    if(stores.size===1)result.store=[...stores][0];
   }
-  async function scan(worker,image,table,progress){
+  // Continuations have dates over each day but no year. Require a consensus
+  // before returning a month and day. Never invent a year from a heading.
+  async function readHeading(worker,image,table,result){
+    const {pitch,rows}=table;
+    const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+    for(let i=1;i<Math.min(5,rows.length);i++){
+      const a=rows[i-1],b=rows[i],h=(b[4].y-a[4].y)/pitch;
+      if(h<.15||h>.58)continue;
+      const end=h>.34?a.map((p,j)=>({x:(p.x+b[j].x)/2,y:(p.y+b[j].y)/2})):b;
+      const days=blank().map((_,k)=>isolate(image,[a[k+1],a[k+2],end[k+1],end[k+2]],pitch,'date'));
+      if(days.filter(Boolean).length<5)continue;
+      await recognize(worker,days.filter(Boolean));
+      const votes=new Map();
+      days.forEach((cell,k)=>{
+        const m=cell?.text.toLowerCase().match(/\b(\d{1,2})\s*([a-z]{3})/);
+        if(!m)return;
+        const month=months.indexOf(m[2]),day=+m[1];
+        if(month<0||day<1||day>31||month===2&&day<=k)return;
+        const d=new Date(Date.UTC(2000,month,day-k));
+        const key=d.toISOString().slice(5,10);
+        votes.set(key,(votes.get(key)||0)+1);
+      });
+      const [best,next]=[...votes].sort((a,b)=>b[1]-a[1]);
+      if(best&&best[1]>=2&&best[1]>(next?.[1]||0)){
+        result.heading=best[0];
+        return;
+      }
+    }
+  }
+  async function scan(worker,image,table,progress,needsNameCheck){
     const {pitch,rows:rules}=table;
     const result={monday:'',rows:[],units:blank(),scheduled:blank(),warnings:[]};
     const cells=[];
@@ -467,7 +528,8 @@
     }
     if(!cells.length||cells.length>60)throw Error(retry);
     progress('Reading the week and names…');
-    result.monday=await readDate(worker,image,table);
+    await readDate(worker,image,table,result);
+    await readHeading(worker,image,table,result);
     await recognize(worker,cells.map(r=>r[0]).filter(Boolean));
     const weakNames=cells.map(r=>r[0]).filter(c=>c&&(c.confidence<82||/[^a-z .'-]/i.test(c.text)||!c.text));
     if(weakNames.length){
@@ -497,17 +559,28 @@
       body.push(row);
     }
     if(!body.length)throw Error(retry);
+    result.footer=footer.length>0;
+    const unreadable='The text is too unclear. Take a sharper, straight-on photo in good light with the whole table in view.';
+    if(body.length>=4&&body.filter(row=>{
+      const h=hours(row[8]?.text||'');
+      return h!=null&&h<=168;
+    }).length<body.length*.4)throw new ReaderError(unreadable);
+    // The saved team can identify which tokens warrant a second look.
+    // Keep the first reading and give the matcher independent evidence.
+    if(needsNameCheck){
+      const disputed=body.map(row=>row[0]).filter(c=>c&&needsNameCheck(c.text,c.alternative));
+      const copies=disputed.map(c=>({...c,text:'',confidence:0}));
+      await recognize(worker,copies,'',1.4);
+      copies.forEach((c,i)=>{
+        if(c.text&&c.confidence>=50&&c.text!==disputed[i].text)disputed[i].alternative=c.text;
+      });
+    }
     const shifts=body.flatMap(r=>r.slice(1,8)).filter(Boolean);
     const shiftChars='0123456789:-.Away';
     progress('Reading shifts and days away…');
     await recognize(worker,shifts,shiftChars,0,progress);
     const regular=t=>/^\d\d:(00|15|30|45)-\d\d:(00|15|30|45)$/.test(t);
-    const uncertain=shifts.filter(item=>!time(item.text)||time(item.text)!=='Away'&&!regular(time(item.text)));
-    if(uncertain.length){
-      const copies=uncertain.map(item=>({...item,text:''}));
-      await recognize(worker,copies,shiftChars,1);
-      copies.forEach((item,i)=>{if(time(item.text)&&(!time(uncertain[i].text)||regular(time(item.text))&&item.confidence>uncertain[i].confidence))uncertain[i].text=item.text});
-    }
+    const uncertain=new Set(shifts.filter(item=>!time(item.text)||time(item.text)!=='Away'&&!regular(time(item.text))));
     // A plausible time can still be a digit error. Retry a whole row when
     // the shifts cannot cover the paid hours. Never invent a start time.
     function deficit(texts,paid){
@@ -521,18 +594,28 @@
       }
       return paid*60-total;
     }
+    // A small or missing allowance for breaks can signal a shortened
+    // shift. Re-read those cells without assuming any particular break
+    // length, and surface disagreement rather than guessing a time.
     for(const row of body){
       const paid=hours(row[8]?.text||'');
-      const entries=row.slice(1,8).filter(Boolean);
-      if(!paid||!entries.length||!(deficit(entries.map(t=>t.text),paid)>0))continue;
-      const retryCells=entries.map(item=>({...item,text:''}));
-      await recognize(worker,retryCells,shiftChars,1);
-      const delta=deficit(retryCells.map(t=>t.text),paid);
-      if(delta<=0&&delta>=-90*entries.length&&retryCells.every((v,i)=>(time(v.text)==='Away')===(time(entries[i].text)==='Away'))){
-        entries.forEach((t,i)=>t.text=retryCells[i].text);
-        row[0]&&(row[0].confidence=0);
+      const entries=row.slice(1,8).filter(item=>item&&time(item.text)!=='Away');
+      const delta=deficit(entries.map(t=>t.text),paid);
+      if(paid==null||delta>=0||delta<-60*entries.length||entries.some(c=>uncertain.has(c))){
+        entries.forEach(c=>uncertain.add(c));
       }
     }
+    if(uncertain.size){
+      const originals=[...uncertain],copies=originals.map(item=>({...item,text:'',confidence:0}));
+      await recognize(worker,copies,shiftChars,1);
+      copies.forEach((item,i)=>{
+        const old=originals[i],before=time(old.text),after=time(item.text);
+        if(!after||before===after)return;
+        if(before)old.conflict=true;
+        if(!before||!regular(before)&&regular(after))old.text=item.text;
+      });
+    }
+    if(shifts.length>=8&&shifts.filter(item=>time(item.text)).length<shifts.length*.5)throw new ReaderError(unreadable);
     const labels=shifts.filter(item=>item.label&&time(item.text).includes('-')).map(item=>item.label);
     if(labels.length){
       progress('Reading printed responsibilities…');
@@ -556,7 +639,8 @@
       if(!days.some(t=>t.includes('-'))&&(!name&&days.some(Boolean)||days.filter(t=>/^\d{1,2}$/.test(t)).length>=2))continue;
       const duties=row.slice(1,8).map(item=>duty(item?.label?.text||''));
       const labelsToCheck=days.map((s,i)=>!!(s.includes('-')&&row[i+1]?.label&&!duties[i]));
-      result.rows.push({name,days,duties,hours:weekly>168?null:weekly,boxes:row.boxes,
+      const timesToCheck=row.slice(1,8).map(item=>!!item?.conflict);
+      result.rows.push({name,days,duties,hours:weekly>168?null:weekly,boxes:row.boxes,timesToCheck,
         alternative:row[0]?.alternative||'',faintName:!name||row[0].confidence<48,labelsToCheck});
     }
     if(footer.length){
@@ -576,12 +660,32 @@
       if(footer.length>=3||/total|hours/i.test(last[0]?.text||'')){
         result.scheduled=last.slice(1,8).map(cell=>hours(cell?.text||''));
       }
+      // Where the middle line prints productivity to one decimal place,
+      // use it as an independent check. Only accept a second reading of
+      // the printed amount, never a figure calculated from productivity.
+      if(footer.length===3){
+        for(let i=0;i<7;i++){
+          const value=footer[1][i+1]?.text.trim().replace(',','.');
+          if(!/^\d{1,4}\.\d$/.test(value)||+value===0)continue;
+          const u=result.units[i],h=result.scheduled[i];
+          const agrees=(units,hours)=>hours>0&&units>0&&Math.abs(units/hours-Number(value))<=.051;
+          if(agrees(u,h))continue;
+          const cells=[first[i+1],last[i+1]].map(item=>item&&({...item,text:'',confidence:0}));
+          await recognize(worker,cells.filter(Boolean),digits,2);
+          const altUnits=units(cells[0]?.text||''),altHours=hours(cells[1]?.text||'');
+          const changeUnits=agrees(altUnits,h), changeHours=agrees(u,altHours);
+          if(changeUnits&&!changeHours)result.units[i]=altUnits;
+          if(changeHours&&!changeUnits)result.scheduled[i]=altHours;
+        }
+      }
     }
+    result.partial=result.footer&&[...result.units,...result.scheduled].some(v=>v==null);
+    if(result.partial)result.warnings.push('Some printed daily totals are missing. Check the bottom of the page.');
     if(!result.monday)result.warnings.push('Check the week start. The printed date range was not read.');
     return result;
   }
 
-  window.readRotaPhoto=async(file,progress=()=>{})=>{
+  window.readRotaPhoto=async(file,progress=()=>{},needsNameCheck)=>{
     online();
     if(busy)throw new ReaderError('A photo is already being analysed.');
     busy=true;
@@ -594,7 +698,7 @@
       const table=grid(image);
       online();
       const reader=await getReader(progress);
-      const result=await scan(reader,image,table,progress);
+      const result=await scan(reader,image,table,progress,needsNameCheck);
       online();
       return result;
     } catch(e) {

@@ -837,6 +837,7 @@ body:has(.reminders .rm-pending) #notice {
 }
 .rt-result{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:.95rem 1rem;box-shadow:var(--shadow)}
 .rt-result .row:first-child .icon{color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent);width:2.2rem;height:2.2rem;padding:.45rem;border-radius:50%}
+.rt-result.rt-review-needed .row:first-child .icon{color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
 .rt-result small{font-size:.79rem}
 .rt-result > small{margin-top:.45rem}
 .rt-result .row:last-child{margin-top:.8rem}
@@ -908,6 +909,10 @@ body:has(.reminders .rm-pending) #notice {
 @media(max-width:760px){
  .rt-table.reviewing tr th:first-child{grid-template-columns:minmax(0,1fr) auto}
  .rt .rt-note .plain{display:inline-flex;min-height:38px;font-size:.8rem;margin-right:.3rem}
+ /* Place the zoomed detail above its own weekday pair inside the review card. */
+ .rt-table.reviewing tr th:first-child:has(.rt-crop:not(:empty)){display:contents}
+ .reviewing .rt-note{align-self:center}
+ .rt-table.reviewing th>.danger{justify-self:end;align-self:center}
 }
 
 .sales-date,.sales-store{display:flex;align-items:center;gap:.5rem}
@@ -1457,7 +1462,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.18 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.19 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -3007,20 +3012,41 @@ window.rotaReaderChecks=(()=>{
   }
   return prev.at(-1);
  }
+ // OCR can join a single surname initial to a first name. Only apply this
+ // correction to a scanned token, never to saved or hand-entered profiles.
+ function scanned(value,team){
+  const found=resolve(value,team);
+  if(found.match||found.options)return found;
+  const q=key(value);
+  // Never shorten a normal name such as Janet to Jane. An attached
+  // initial needs either a visible case boundary or a trailing digit.
+  if(q.length>=3&&!/[\s–—-]/.test(value)&&/(?:[a-z][A-Z]|\d)$/.test(value)){
+   return resolve(q.slice(0,-1)+' '+q.slice(-1),team);
+  }
+  return {};
+ }
  function identify(raw,alternative,team){
   const value=tidy(raw),q=key(value);
   if(!q)return {};
-  const resolved=resolve(value,team);
+  const resolved=scanned(value,team);
+  const alt=key(alternative);
+  const second=alt&&alt!==q?scanned(tidy(alternative),team).match:null;
+  if(resolved.match&&second&&resolved.match!==second){
+   return {conflict:true,options:[resolved.match,second]};
+  }
   if(resolved.match||resolved.options)return resolved;
-  if(first(value).length<3||q.length>72)return {};
+  if(q.length<3||q.length>72||(q.length<5&&first(value).length<2))return {};
+  // A printed m can be split into rn. Score that as one possible
+  // misread, still requiring a second exact read for automatic matching.
+  const splitM=Array.from(q.matchAll(/rn/g),m=>q.slice(0,m.index)+'m'+q.slice(m.index+2));
   const score=p=>Math.min(...names(p).map(n=>{
    const a=key(n);
    if(Math.abs(a.length-q.length)>2)return Infinity;
+   if(splitM.includes(a))return 1;
    return distance(q,a);
   }));
   const best=team.map(p=>({p,n:score(p)})).filter(x=>x.n<=(q.length>=7?2:1)).sort((a,b)=>a.n-b.n);
-  const alt=key(alternative);
-  if(alt&&best.length&&best[0].n===1&&q.length>=5&&best[1]?.n!==1&&names(best[0].p).some(a=>key(a)===alt)){
+  if(second&&best[0]?.p===second&&best[0].n===1&&best[1]?.n!==1&&names(second).some(a=>key(a)===alt)){
    return {match:best[0].p};
   }
   return {options:best.filter(x=>x.n===best[0].n).map(x=>x.p).slice(0,3)};
@@ -3030,8 +3056,9 @@ window.rotaReaderChecks=(()=>{
   const reasons=[],fields=[];
   const add=(text,k)=>{reasons.push(text);fields.push(String(k))};
   if(!key(row.name))add('The name is unreadable.','name');
-  let elapsed=0,count=0,invalid=false;
+  let elapsed=0,count=0,invalid=false,previousEnd=0,breakAllowance=0;
   row.days.forEach((s,i)=>{
+   if(!row.checked&&row.timesToCheck?.[i])add('The two readings for '+days[i]+' disagree. Check the printed time.',i);
    if(!s||s==='Away')return;
    const start=clock(s),end=clock(s.slice(-5));
    if(!/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(s)||start===end){
@@ -3039,9 +3066,13 @@ window.rotaReaderChecks=(()=>{
    }
    const duration=(end-start+1440)%1440;
    if(!row.checked){
+    if(i*1440+start<previousEnd)add(days[i]+' overlaps the overnight shift from '+days[i-1]+'.',i);
     if(duration>14*60)add(days[i]+' spans more than 14 hours.',i);
     else if(start%15||end%15)add(days[i]+' has an unusual time of '+(start%15?s.slice(0,5):s.slice(-5))+'.',i);
    }
+   previousEnd=i*1440+start+duration;
+   // A review cue only. Keep weekly pay exactly as printed, including breaks.
+   breakAllowance+=duration>600?90:60;
    count++;elapsed+=duration;
   });
   if(row.hours==null||!Number.isFinite(row.hours)||row.hours<0||row.hours>168)add('Check the printed weekly hours.','hours');
@@ -3049,7 +3080,7 @@ window.rotaReaderChecks=(()=>{
    const paid=Math.round(row.hours*60);
    if(paid>elapsed+1)add('Paid hours ('+row.hours+') exceed the shifts ('+ +(elapsed/60).toFixed(2)+' h).','hours');
    else if(count&&paid===0)add('Shifts are shown with zero weekly hours.','hours');
-   else if(elapsed-paid>count*90)add('The shifts total '+ +(elapsed/60).toFixed(2)+' h but paid hours are '+row.hours+'. Check the breaks or a missing time.','hours');
+   else if(elapsed-paid>breakAllowance)add('The shifts total '+ +(elapsed/60).toFixed(2)+' h but paid hours are '+row.hours+'. Check the breaks or a missing time.','hours');
   }
   return {reasons,fields};
  }
@@ -3062,8 +3093,8 @@ window.rotaReaderChecks=(()=>{
 const rota=(()=>{
  const storage='lidl.rota.v1',groups=['Morning','Mid','Close','Night'];
  const empty=()=>({weeks:{},profiles:[],selected:'',target:242});
- let state=empty(),unavailable=false;
- try{state=JSON.parse(localStorage.getItem(storage))||state}catch{unavailable=true}
+ let state=empty(),unavailable=false,storedRota=null;
+ try{storedRota=localStorage.getItem(storage);state=JSON.parse(storedRota)||state}catch{unavailable=true}
  let tab='daily',selectedDay=0,review=null,processing='',photos=[],expanded=true;
  const week=()=>state.weeks[state.selected], staff=()=>state.profiles;
  const num=v=>v==null||String(v).trim()===''?null:Number(String(v).trim().replace(',','.'));
@@ -3137,16 +3168,20 @@ const rota=(()=>{
  // A photo creates a separate draft, so a second scan never silently overwrites a saved week.
  function assessment(r){
   const {reasons,fields}=checks.inspect(r,days);
-  const exact=match(r.name,staff());
-  const ambiguous=!exact&&checks.resolve(r.name,staff()).options;
-  const options=ambiguous||(!exact&&!r.nameConfirmed?checks.identify(r.name,r.alternative,staff()).options||[]:[]);
+  const identified=r.nameConfirmed?checks.resolve(r.name,staff()):checks.identify(r.name,r.alternative,staff());
+  const exact=identified.conflict?null:match(r.name,staff());
+  const ambiguous=identified.conflict?identified.options:!exact&&checks.resolve(r.name,staff()).options;
+  const options=ambiguous||(!exact&&!r.nameConfirmed?(identified.match?[identified.match]:identified.options||[]):[]);
   if(ambiguous||!r.nameConfirmed&&!exact&&normal(r.name)&&(options.length||r.faintName)){
    reasons.unshift(ambiguous?'Choose which colleague is on this row.':options.length?'Choose a saved colleague or keep the name as read.':'The name was hard to read.');
    fields.push('name');
   }
   if(!r.checked&&!window.cleaningOnly(exact)&&r.labelsToCheck?.some(Boolean)){
    const which=days.filter((_,i)=>r.labelsToCheck[i]&&shifts(r).includes(r.days[i])&&!r.duties?.[i]);
-   if(which.length)reasons.push('Faint duty label on '+which.join(', ')+'. Tap the floor plan to edit.');
+   if(which.length){
+    reasons.push('Faint duty label on '+which.join(', ')+'. Tap the floor plan to edit.');
+    fields.push(...which.map(day=>String(days.indexOf(day))));
+   }
   }
   const duplicate=normal(r.name)&&review?.rows.some(o=>o!==r&&
    (normal(o.name)===normal(r.name)||exact&&match(o.name,staff())===exact));
@@ -3157,8 +3192,10 @@ const rota=(()=>{
   const assigned=new Set(d.rows.map(r=>match(r.name,staff())?.id).filter(Boolean));
   for(const r of d.rows){
    if(r.nameConfirmed)continue;
+   const identified=checks.identify(r.name,r.alternative,staff());
+   if(identified.conflict)continue;
    const old=match(r.name,staff());
-   const p=old||checks.identify(r.name,r.alternative,staff()).match;
+   const p=old||identified.match;
    if(!p||!old&&assigned.has(p.id))continue;
    assigned.add(p.id);
    if(r.name!==p.name)r.originalName??=r.name;
@@ -3199,12 +3236,30 @@ const rota=(()=>{
   const r=review.rows[i];r.checked=true;r.nameConfirmed=true;
   refreshChecks();rebuildDraft();
  }
+ function revealCheck(field){
+  const row=field.closest('tr'),box=field.closest('.reviewing');
+  if(!row||!box||!field.isConnected)return;
+  box.scrollIntoView({block:'center',inline:'nearest'});
+  const bounds=box.getBoundingClientRect(),header=box.querySelector('thead').getBoundingClientRect().height;
+  const rect=field.getBoundingClientRect(),area=row.getBoundingClientRect();
+  const available=box.clientHeight-header;
+  // Keep a short row intact. For taller cards bring the crop and input into view together.
+  const top=area.height<=available?area.top:Math.max(area.top,rect.bottom-available+10);
+  box.scrollTop+=top-bounds.top-header-1;
+  if(header&&field.closest('td:not(:last-child)')){
+   const left=row.firstElementChild.getBoundingClientRect().right;
+   const right=row.lastElementChild.getBoundingClientRect().left;
+   box.scrollLeft+=(rect.left+rect.right-left-right)/2;
+  }
+ }
  // Use full-size photo pixels only in this tab. Never save an image with the rota.
  async function showSource(i,field){
   const r=review.rows[i],src=photos[r.photoIndex],box=r.boxes?.[field==='name'?0:field==='hours'?8:Number(field)+1];
   const target=$('rt-crop-'+i);
   if(!src||!box||!target)return;
   target.dataset.field=field;
+  // Keep each pair of weekdays in order, inserting the photo just before the relevant pair.
+  target.style.gridRow=field==='name'?2:field==='hours'?6:3+Math.floor(Number(field)/2);
   const img=new Image();img.src=src;
   try{
    await img.decode();
@@ -3249,7 +3304,7 @@ const rota=(()=>{
   d.cleaned=true;
   const before=d.rows.length;
   d.rows=d.rows.filter(r=>{
-   if(shifts(r).length)return true;
+   if(shifts(r).length||checks.identify(r.name,r.alternative,staff()).match||checks.resolve(r.name,staff()).options?.length)return true;
    const letters=normal(r.name).replace(/[0-9]/g,'');
    const dates=r.days.filter(t=>/^\d{1,2}$/.test(t));
    if(dates.length>=2)return false;
@@ -3261,15 +3316,17 @@ const rota=(()=>{
   d.removed=before-d.rows.length;
   for(const r of d.rows)r.name=checks.tidy(r.name);
   assignNames(d);
-  if(d.removed)d.warnings=d.warnings.filter(t=>!t.includes('entries on'));
+  if(d.removed)d.warnings=(d.warnings||[]).filter(t=>!t.includes('entries on'));
  }
  const draftKey='lidl.rota.draft.v1';
  const currentPlans=new WeakSet();
- let draftSaved=true;
+ let draftSaved=true,storedDraft=null,originalScan=null;
  try{
-  const draft=JSON.parse(localStorage.getItem(draftKey));
+  storedDraft=localStorage.getItem(draftKey);
+  const draft=JSON.parse(storedDraft);
   if(draft?.photo&&draft.plans?.length===7){
-   review=draft;review.preview=true;cleanScan(draft);assignNames(draft);rebuildDraft()
+   if(!draft.monday){draft.unknownDate=true;draft.monday=state.selected||thisWeek()}
+   review=draft;review.preview=true;cleanScan(draft);assignNames(draft);rebuildDraft();
    selectedDay=firstDay(draft,draft.monday);
   }
  }catch{}
@@ -3292,15 +3349,42 @@ const rota=(()=>{
    return {...profile,...r,index,unverified:!profile||!!profile.unverified,name};
   });
  }
- function rebuildDraft(){
+ function rebuildDraft(newScan=false){
   review.plans=createPlans(draftList(),review.scheduled);
+  storeDraft(newScan);
+ }
+ function storeDraft(newScan=false){
+  if(!review?.photo)return;
   try{
    if(unavailable)throw Error();
-   localStorage.setItem(draftKey,JSON.stringify(review));draftSaved=true;
-  }catch{draftSaved=false}
+   // A fresh import in a second tab owns the current offline copy.
+   // An earlier review can still be saved, but must never overwrite that copy.
+   if(!newScan&&localStorage.getItem(draftKey)!==storedDraft){
+    if(draftSaved)msg('Another tab changed the scan. Keep this tab open until you save.');
+    draftSaved=false;return;
+   }
+   const value=JSON.stringify({...review,preview:true});
+   if(storedDraft!==value)localStorage.setItem(draftKey,value);
+   storedDraft=value;draftSaved=true;
+  }catch{
+   if(draftSaved&&!review.preview)msg('Could not store these changes. Keep this tab open until you save.');
+   draftSaved=false;
+  }
  }
+ window.addEventListener?.('storage',e=>{
+  if(e.key!==draftKey||e.newValue===storedDraft||!review?.photo||!draftSaved)return;
+  draftSaved=false;
+  const status=$('rt-draft-status');
+  if(status)status.textContent='Only in this tab. Save before closing.';
+  if(page()==='rota')msg('Another tab changed the scan. Keep this tab open until you save.');
+ });
  function clearDraft(){
-  try{localStorage.removeItem(draftKey)}catch{}
+  try{
+   if((review?.photo||originalScan)&&storedDraft!=null&&localStorage.getItem(draftKey)===storedDraft){
+    localStorage.removeItem(draftKey);storedDraft=null;
+   }
+  }catch{}
+  originalScan=null;
   review=null;release();
  }
  function preview(on){
@@ -3335,10 +3419,35 @@ const rota=(()=>{
   }
   return notices;
  }
+ // A different week can be imported in another tab during photo review.
+ // Use that fresh state before resolving names, preserving both weeks.
+ function refreshImportedState(){
+  try{
+   const value=localStorage.getItem(storage);
+   if(value===storedRota)return true;
+   const latest=JSON.parse(value)||empty(),before=JSON.parse(storedRota)||empty();
+   const key=review.monday;
+   const conflict=JSON.stringify(latest.weeks[key])!==JSON.stringify(before.weeks[key]);
+   const updated=before.profiles.some(p=>JSON.stringify(p)!==JSON.stringify(latest.profiles.find(q=>q.id===p.id)));
+   state=latest;storedRota=value;
+   reconcileScans();state.profiles=formatTeam(staff());
+   if(review.photo){assignNames(review);rebuildDraft()}
+   if(!conflict&&!updated)return true;
+   draw();msg('Another tab changed this week or team. Check the latest details before saving.');
+  }catch{msg('Could not check the latest rota. Keep this tab open and try again.')}
+  return false;
+ }
  function persist(notify=false,changed=false){
   if(changed||notify)for(const w of Object.values(state.weeks))w.plans=createPlans(rows(w),w.scheduled);
   else if(week()&&!week().plans)week().plans=createPlans(rows(),week().scheduled);
-  try{if(unavailable)throw Error();localStorage.setItem(storage,JSON.stringify(state))}
+  try{
+   if(unavailable)throw Error();
+   if(localStorage.getItem(storage)!==storedRota){
+    msg('Another tab changed the rota. Reload to see the latest saved week.');return false;
+   }
+   const value=JSON.stringify(state);
+   localStorage.setItem(storage,value);storedRota=value;
+  }
   catch{msg('Could not save the rota. Check available storage.');return false}
   if(notify){
    const count=issues().length;
@@ -3470,14 +3579,16 @@ const rota=(()=>{
     else reject(Error('Could not load the photo reader. Check your internet connection and try again.'));
    };
    const timer=setTimeout(finish,20000);
-   script.src='./ocr/reader.js?v=e5022bba504e';
+   script.src='./ocr/reader.js?v=5be778a40d79';
    script.onload=script.onerror=finish;document.head.append(script);
   });
  }
  async function load(files,isFile){
   if(dlg.open)dlg.close();
   if(!navigator.onLine)return offlineMessage();
-  release();window.scrollTo(0,0);
+  const previous=isFile&&review?.photo?review:null;
+  if(!previous)release();
+  window.scrollTo(0,0);
   const d={monday:'',profiles:[],rows:[],units:dayArray(()=>null),scheduled:dayArray(()=>null),warnings:[],photo:!isFile};
   function status(t){processing=t;draw()}
   try{
@@ -3486,6 +3597,8 @@ const rota=(()=>{
     photos=files.map(f=>URL.createObjectURL(f));
     await reader();
    }
+   const headings=new Set(),stores=new Set(),pagesRead=new Set();
+   let sawFooter=false,expectsFooter=false;
    for(const [index,f] of files.entries()){
     let result;
     if(isFile){
@@ -3496,40 +3609,78 @@ const rota=(()=>{
      d.profiles=formatTeam((result.profiles||[]).map(profileFrom));
      if(result.target>0&&Number.isFinite(result.target))d.target=result.target;
     }else{
-     try{result=await window.readRotaPhoto(f,t=>status(`Photo ${index+1} of ${files.length} · ${t}`))}
+     try{
+      result=await window.readRotaPhoto(f,t=>status(`Photo ${index+1} of ${files.length} · ${t}`),(name,alternative)=>{
+       const id=checks.identify(name,alternative,staff());
+       return !id.conflict&&!id.match&&id.options?.length===1;
+      });
+     }
      catch(e){d.partial=true;d.warnings.push(`Photo ${index+1} could not be read. ${e.message||'Check the image.'}`);continue}
+    }
+    if(!isFile){
+     pagesRead.add(index);
+     if(result.store)stores.add(String(result.store));
+     if(stores.size>1)throw Error('These photos show different stores. Select pages from one store.');
+     if(result.heading)headings.add(result.heading);
+     if(result.footer!==undefined)expectsFooter=true;
+     if(result.footer)sawFooter=true;
+     if(result.partial)d.partial=true;
     }
     if(result.monday&&monday(result.monday)){
      if(d.monday&&d.monday!==monday(result.monday))throw Error('These reports have different dates. Import one week at a time.');
      d.monday=monday(result.monday);
+     headings.add(d.monday.slice(5));
     }
+    if(headings.size>1)throw Error('These pages show different dates. Import one week at a time.');
     for(const warning of result.warnings||[]){
      if(!isFile&&String(warning).includes('week start'))continue;
      d.warnings.push((isFile?'':'Photo '+(index+1)+' · ')+String(warning));
     }
-    for(const key of ['units','scheduled'])d[key]=d[key].map((v,i)=>num(result[key]?.[i])??v);
+    for(const key of ['units','scheduled'])d[key]=d[key].map((v,i)=>{
+     const next=num(result[key]?.[i]);
+     if(next==null)return v;
+     if(!isFile&&(v!=null&&v!==next||d.conflicts?.some(c=>c.key===key&&c.i===i))){
+      d.conflicts??=[];
+      let c=d.conflicts.find(c=>c.key===key&&c.i===i);
+      if(!c){c={key,i,values:[v]};d.conflicts.push(c)}
+      if(!c.values.includes(next))c.values.push(next);
+      return null;
+     }
+     return next;
+    });
     for(const r of result.rows||[]){
-     d.rows.push({...(isFile?{}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:num(r.hours),
+     d.rows.push({...(isFile?{}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:num(r.hours),
       duties:dayArray(i=>String(r.duties?.[i]||'').trim().slice(0,90))});
     }
    }
-   if(!isFile)cleanScan(d);
+   if(!isFile){
+    cleanScan(d);
+    for(const index of pagesRead){
+     if(d.rows.some(r=>r.photoIndex===index))continue;
+     d.partial=true;
+     d.warnings.push('No colleagues could be read on photo '+(index+1)+'.');
+    }
+    if(expectsFooter&&!sawFooter)d.noFooter=true;
+   }
    else for(const r of d.rows)r.name=(match(r.name,d.profiles)||match(r.name,staff()))?.name||r.name;
    if(!d.rows.length&&!isFile)throw Error(d.warnings.join(' ')||'No shifts were readable. Try a straight, well-lit photo of the full rota page.');
    d.mode=isFile||files.length>1&&!d.partial?'replace':'';
    d.updateProfiles=true;
    if(!d.monday){d.unknownDate=true;d.monday=state.selected||thisWeek()}
-   review=d;
+   originalScan=previous;review=d;
    if(d.photo){
     status('Building seven daily floor plans…');
     d.preview=true;
-    rebuildDraft();
+    // Distinguish two imports of identical pages, even across tabs.
+    d.scanId=uid();storedDraft=null;
+    rebuildDraft(true);
     selectedDay=firstDay(d,d.monday);
    }
    processing='';draw();
   }catch(e){
-   release();processing='';review=null;draw();
-   modal('Could not read rota','<p>'+esc(e.message)+'</p>'+btn('Try again','choose()','btn primary'));
+   if(!previous)release();
+   processing='';review=previous;originalScan=null;draw();
+   modal('Could not read rota','<p>'+esc(e.message)+'</p>'+btn('Try again',previous?'select("file")':'choose()','btn primary'));
   }finally{window.releaseRotaReader?.()}
  }
  function heading(){
@@ -3568,6 +3719,27 @@ const rota=(()=>{
   ${review.profiles.length&&staff().length?`<label class="option"><input type="checkbox" id="rt-update-team" ${review.updateProfiles?'checked':''}>Use roles, skills and shift rules from the file for matching colleagues. Keep saved contract minimums.</label>`:''}
   <div class="actions wrap">${review.photo?btn('Floor plan','preview(true)'):btn('Cancel','cancel()')}${btn('Save rota','accept()','btn primary','check')}</div>`;
  }
+ function footerProblem(c){
+  const label=c.key==='units'?'forecast units':'daily hours';
+  return days[c.i]+' '+label+' differ between pages ('+c.values.map(fmt).join(' or ')+'). Enter the correct value.';
+ }
+ function unresolved(d){
+  return (d.conflicts||[]).filter(c=>d[c.key][c.i]==null);
+ }
+ function scanWarnings(d){
+  const warnings=[];
+  if(d.partial)warnings.push('A page could not be read fully. This plan is incomplete.');
+  if(d.noFooter&&d.scheduled.some(n=>n==null))warnings.push('No totals page found. Check for a missing page.');
+  const paid=sum(d.rows.map(r=>r.hours)),printed=sum(d.scheduled);
+  if(paid!=null&&printed!=null&&Math.abs(paid-printed)>.01)
+   warnings.push('The weekly hours differ from the daily totals by '+fmt(Math.abs(paid-printed))+' h. Check for a missing page.');
+  const mismatch=days.filter((_,i)=>{
+   const worked=d.rows.some(r=>shiftFormat.test(r.days[i]));
+   return d.scheduled[i]!=null&&worked!==(d.scheduled[i]>0);
+  });
+  if(mismatch.length)warnings.push('Shifts and daily hours disagree on '+mismatch.join(', ')+'.');
+  return warnings;
+ }
  function balance(){
   const sumRows=sum(review.rows.map(r=>r.hours)),total=sum(review.scheduled);
   const message=$('rt-balance');
@@ -3576,18 +3748,19 @@ const rota=(()=>{
    message.textContent+=' · '+fmt(total)+' h in daily totals';
    if(sumRows!=null&&Math.abs(sumRows-total)>.01)message.textContent+=' · Check the difference or add any missing pages.';
   }
+  for(const conflict of unresolved(review))message.textContent+=' · '+footerProblem(conflict);
   $('rt-existing').hidden=!state.weeks[review.monday]?.rows.length;
  }
  function attachReview(){
   const mode=$('rt-mode'),update=$('rt-update-team');
-  mode.value=review.mode;mode.onchange=()=>review.mode=mode.value;
+  mode.value=review.mode;mode.onchange=()=>{review.mode=mode.value;storeDraft()};
   if(update)update.onchange=()=>review.updateProfiles=update.checked;
   const dateInput=$('rt-date');
-  dateInput.onchange=()=>{review.monday=monday(dateInput.value);review.unknownDate=false;dateInput.value=review.monday;balance()};
+  dateInput.onchange=()=>{review.monday=monday(dateInput.value);review.unknownDate=!review.monday;dateInput.value=review.monday;balance();storeDraft()};
   app.querySelectorAll('[data-field]').forEach(input=>{
    const {row,field,idx}=input.dataset;
-   if(row!==undefined&&review.photo){
-    input.onfocus=()=>showSource(+row,field);
+   if(review.photo){
+    if(row!==undefined)input.onfocus=()=>showSource(+row,field);
     input.onchange=()=>rebuildDraft();
    }
    input.oninput=()=>{
@@ -3598,14 +3771,28 @@ const rota=(()=>{
      r.originalName??=r.name;r.name=input.value;r.nameConfirmed=true;
      if(!review.photo)input.nextElementSibling.textContent=(match(input.value,review.profiles)||match(input.value,staff()))?.name||'New profile';
     }else if(field==='hours')review.rows[row].hours=num(input.value);
-    else review.rows[row].days[+field]=cleanShift(input.value);
-    input.classList.remove('invalid');balance();refreshChecks();
+    else{
+     const r=review.rows[row];
+     r.days[+field]=cleanShift(input.value);
+     if(r.timesToCheck)r.timesToCheck[+field]=false;
+    }
+    input.classList.remove('invalid');balance();refreshChecks();storeDraft();
    };
   });
   balance();refreshChecks();
  }
- function accept(){
+ // Build a candidate in memory only. Save and Publish both use the same checks.
+ function validateImport(publishing){
+  if(!refreshImportedState())return;
   const problem=(text,selector)=>{
+   if(publishing){
+    const error=$('rt-share-error');
+    if(error){
+     error.className='danger';error.hidden=false;error.textContent=text+' Tap Check scan to correct it.';
+     error.scrollIntoView({block:'center'});
+    }else msg(text);
+    return;
+   }
    if(review.preview)preview(false);
    const field=selector&&app.querySelector(selector);
    $('rt-error').textContent=text;
@@ -3616,7 +3803,7 @@ const rota=(()=>{
   };
   const key=review.monday;
   if(!key||key!==monday(key))return problem('Choose a Monday.','#rt-date');
-  if(review.unknownDate&&review.preview)return problem('Confirm the Monday date and tap Save rota.','#rt-date');
+  if(review.unknownDate&&(review.preview||publishing))return problem('Confirm the Monday date and tap Save rota.','#rt-date');
   if(!review.rows.length&&!review.profiles.length)return problem('Add at least one colleague.');
   const list=[...staff()];
   for(const p of review.profiles){
@@ -3650,25 +3837,57 @@ const rota=(()=>{
    if(!validHours(r.hours))return problem('Check weekly hours for '+name+'.',locate('hours'));
    const invalid=r.days.findIndex(t=>!validShift(t));
    if(invalid!==-1)return problem('Check '+name+' on '+days[invalid]+'. Use 05:00-14:00, Away or blank.',locate(invalid));
+   if(review.photo){
+    const info=assessment(r);
+    if(info.reasons.length)return problem(name+' · '+info.reasons[0],locate(info.fields[0]||'name'));
+   }
    roster.push({id:p.id,days:r.days,hours:r.hours,duties:dayArray(j=>shiftFormat.test(r.days[j])?r.duties?.[j]||'':'')});
   }
+  const conflict=unresolved(review)[0];
+  if(conflict)return problem(footerProblem(conflict),'[data-field="'+conflict.key+'"][data-idx="'+conflict.i+'"]');
   for(const k of ['units','scheduled']){
    if(review[k].some(n=>n!=null&&(!Number.isFinite(n)||n<0)))return problem('Check the forecast and daily hours.');
   }
+  if(publishing){
+   if(state.weeks[key]?.rows.length&&review.mode!=='replace')
+    return problem('Save the updated week before publishing so the other shifts are included.');
+   const warnings=scanWarnings(review);
+   if(warnings.length&&!confirm(warnings.join('\n')+'\nPreview only the shifts shown?'))return;
+  }
+  return {key,list,seen,roster};
+ }
+ function accept(){
+  const candidate=validateImport(false);
+  if(!candidate)return;
+  const {key,list,seen,roster}=candidate;
   const prior=state.weeks[key];
-  if(prior?.rows.length&&!review.mode)return problem('Choose whether to replace this week or add a page.','#rt-mode');
-  if(review.partial&&!confirm('One or more photos could not be read. Save only the pages shown?'))return;
+  if(prior?.rows.length&&!review.mode){
+   if(review.preview)preview(false);
+   $('rt-error').textContent='Choose whether to replace this week or add a page.';
+   $('rt-mode').focus();$('rt-mode').scrollIntoView({block:'center'});return;
+  }
   const merge=review.mode==='merge',unmatched=(prior?.rows||[]).filter(r=>!seen.has(r.id));
   const updateText=merge?'Matching shifts will change. Other rows will stay.':'The new report will replace all shifts. '+unmatched.length+' old rows will be removed. Team profiles will stay.';
-  if(prior?.rows.length&&!confirm('Update '+weekTitle(key)+'? '+updateText))return;
-  const previous=JSON.parse(JSON.stringify(state));
   const w={rows:merge?[...roster,...unmatched]:roster};
   for(const k of ['units','scheduled'])w[k]=review[k].map((n,i)=>n??(merge?prior?.[k]?.[i]:null)??null);
+  const warnings=review.photo?scanWarnings({...review,...w,noFooter:review.noFooter&&!merge}):[];
+  if(review.unknownDate)warnings.push('The date was not clear. Use Monday '+dateLabel(date(key))+'?');
+  if(prior?.rows.length){
+   warnings.push('Update '+weekTitle(key)+'? '+updateText);
+   if(!merge&&['units','scheduled'].some(k=>prior[k]?.some((n,i)=>n!=null&&w[k][i]==null)))
+    warnings.push('Missing forecast units or daily hours will clear the previous figures.');
+  }
+  if(warnings.length&&!confirm(warnings.join('\n')+'\nSave this rota?'))return;
+  const previous=JSON.parse(JSON.stringify(state));
   state={...state,profiles:list,selected:key,weeks:{...state.weeks,[key]:w},target:!staff().length&&review.target?review.target:state.target};
   if(!persist(true)){state=previous;return}
   selectedDay=review.photo?selectedDay:firstDay(w,key);
   clearDraft();tab='daily';expanded=true;draw();window.scrollTo(0,0);
-  msg('Rota saved',()=>{state=previous;persist(false,true);tab='daily';selectedDay=0});
+  msg('Rota saved',()=>{
+   const saved=state;state=previous;
+   if(!persist(false,true)){state=saved;return false}
+   tab='daily';selectedDay=0;
+  });
  }
  function edit(i=-1,focusDay=-1){
   const p=staff()[i],w=week(),r=w.rows.find(r=>r.id===p?.id);
@@ -3769,24 +3988,26 @@ const rota=(()=>{
   const d=review;
   const total=d.plans.reduce((sum,p)=>sum+p.assignments.length,0);
 
-  const messages=[];
+  const messages=[...unresolved(d).map(footerProblem),...scanWarnings(d)];
   const flagged=d.rows.map((r,i)=>({r,i,...assessment(r)})).filter(a=>a.reasons.length);
   const paid=sum(d.rows.map(r=>r.hours)),printed=sum(d.scheduled);
   const matched=d.rows.filter(r=>match(r.name,staff())).length;
-  if(paid!=null&&printed!=null&&Math.abs(paid-printed)>.01)messages.push('The weekly hours differ from the daily totals by '+fmt(Math.abs(paid-printed))+' h. Check for a missing page.');
 
   if(!draftSaved)messages.push('Could not store this draft. Keep this screen open until you save.');
   if(d.unknownDate)messages.push('Week not recognised. Check the Monday date.');
   if(!total)messages.push('No shift times recognised. Check the scan before saving.');
-  if(d.partial)messages.push('A page could not be read. This plan is incomplete.');
+  const needsReview=flagged.length>0||messages.length>0;
+  if(flagged.length>=5&&flagged.length>d.rows.length/3)
+   messages.push('For fewer corrections, try a sharper photo of the full page in good light.');
   const old=!!state.weeks[d.monday]?.rows.length;
-  return `<div class="rt-result" role="status">
-    <div class="row">${icon('check')}<div><strong>Floor plans ready</strong><small>${total} shifts · ${d.rows.length} rows · ${esc(weekTitle(d.monday))}</small></div></div>
+  return `<div class="rt-result${needsReview?' rt-review-needed':''}" role="status">
+    <div class="row">${icon(needsReview?'edit':'check')}<div><strong>${needsReview?'Check the scan':'Floor plans ready'}</strong><small>${total} shift${total===1?'':'s'} · ${d.rows.length} row${d.rows.length===1?'':'s'} · ${d.unknownDate?'Date unconfirmed':esc(weekTitle(d.monday))}</small></div></div>
     ${flagged.length?`<div class="rt-scan-issues"><strong>Photo review · ${flagged.length}</strong>${flagged.slice(0,3).map(f=>`<button type="button" onclick="rota.checkRow(${f.i})"><span><b>${esc(f.r.name||'Row '+(f.i+1))}</b> · ${esc(f.reasons[0])}</span>${icon('next')}</button>`).join('')}</div>`:''}
     ${messages.length?`<small class="danger">${messages.map(esc).join(' ')}</small>`:''}
+    <small hidden role="alert" id="rt-share-error"></small>
     <div class="row">${btn('Check scan','preview(false)','btn')}${btn(old?'Update week':'Save floor plans','accept()','btn primary')}</div></div>
     <div class="rt-links"><small>${matched} of ${d.rows.length} names matched</small>${btn('Load team','select("team")','plain','file')}</div>
-    <div class="rt-foot">${btn('Discard scan','cancel()','plain danger')}<small>${draftSaved?'Draft available offline':''}</small></div>
+    <div class="rt-foot">${btn('Discard scan','cancel()','plain danger')}<small id="rt-draft-status">${draftSaved?'Draft available offline':''}</small></div>
     <details class="rt-scan-details"><summary>Scan details</summary>
     <small>${d.removed?'Skipped '+d.removed+' non-shift rows. ':''}${paid!=null?'Weekly total '+fmt(paid)+' h. ':''}${printed!=null?'Daily totals '+fmt(printed)+' h.':''}</small>
     </details>${!staff().length?btn('Load corrected rota file','select("file")','plain','file'):''}
@@ -3843,6 +4064,7 @@ const rota=(()=>{
   $('editor').elements.responsibility.select();
  }
  function share(wholeWeek=false){
+  if(review&&!validateImport(true))return;
   modal('Publish rota',`<label class="option"><input type="checkbox" name="duties" checked> Include responsibilities</label><label class="option"><input type="checkbox" name="all" ${wholeWeek?'checked':''}> Include the whole week</label>
    <textarea id="rotaText" aria-label="Rota message" rows="10"></textarea><div class="actions">${btn('Copy','copy(false,this)','btn','copy')+btn('Publish','copy(true,this)','btn primary','share')}</div>
    <small role="status" id="rotaPublishStatus"></small>`);
@@ -3876,15 +4098,32 @@ const rota=(()=>{
    const items=[...app.querySelectorAll('.rt-suspect')];
    if(!items.length)return;
    const row=(index!=null&&$('rt-row-'+index))||items.find(e=>e.getBoundingClientRect().top>app.querySelector('.reviewing').getBoundingClientRect().top+60)||items[0];
-   const box=app.querySelector('.reviewing');
-   box.scrollTop+=row.getBoundingClientRect().top-box.getBoundingClientRect().top-(innerWidth>760?46:0);
    const field=row.querySelector('.invalid')||row.querySelector('input');
-   showSource(+field.dataset.row,field.dataset.field);
-   box.scrollIntoView({block:'center'});
+   revealCheck(field);
+   showSource(+field.dataset.row,field.dataset.field).then(()=>{
+    if(row.querySelector('.rt-crop').dataset.field===field.dataset.field)revealCheck(field);
+   });
   },choose,select,duty,preview,blank,pick,badge,edit,share,copy,forecast,choosePerson,backup,removeWeek,accept,
-  addRow(){review.rows.push({name:'',days:dayArray(()=>''),hours:null});draw();app.querySelectorAll('[data-field="name"]')[review.rows.length-1].focus()},
-  removeRow(i){review.rows.splice(i,1);draw()},
+  addRow(){review.rows.push({name:'',days:dayArray(()=>''),hours:null});if(review.photo)rebuildDraft();draw();app.querySelectorAll('[data-field="name"]')[review.rows.length-1].focus()},
+  removeRow(i){
+   const draft=review,[removed]=draft.rows.splice(i,1);
+   if(!removed)return;
+   const redraw=()=>{
+    const box=app.querySelector('.reviewing'),scroll=box?.scrollTop;
+    if(review.photo)rebuildDraft();
+    draw();
+    const next=app.querySelector('.reviewing');
+    if(next&&scroll!=null)next.scrollTop=scroll;
+   };
+   redraw();
+   msg((removed.name||'Row '+(i+1))+' removed',()=>{
+    if(review!==draft){msg('That review has closed');return false}
+    draft.rows.splice(i,0,removed);redraw();msg('Row restored');
+    return false;
+   });
+  },
   cancel(){
+   if(originalScan){review=originalScan;originalScan=null;draw();window.scrollTo(0,0);return}
    if(review?.photo&&!confirm('Discard this photo scan? Saved weeks will stay.'))return;
    clearDraft();selectedDay=state.selected===thisWeek()?today():0;draw();window.scrollTo(0,0)
   },
