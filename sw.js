@@ -1,4 +1,4 @@
-const cacheName='lidl-store-2.19-36dd8ba0b108';
+const cacheName='lidl-store-2.20-139fd9d532bb';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
 const assets=['index.html','manifest.webmanifest','icon.png'].map(p=>new URL(p,scope).href);
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys()){
-   if(name!==cacheName&&/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-)/.test(name))await caches.delete(name);
+   if(name!==cacheName&&/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-|20-)/.test(name))await caches.delete(name);
   }
   await clients.claim();
  })());
@@ -48,10 +48,11 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
-  const dest=scope+(event.notification.data?.route||'#menu');
+  const {route='#menu',week}=event.notification.data||{};
+  const dest=scope+route+(route==='#rota'&&/^\d{4}-\d\d-\d\d$/.test(week)?'?week='+week:'');
   for(const windowClient of await clients.matchAll({type:'window'})){
    if(windowClient.frameType==='top-level'&&windowClient.url.startsWith(scope)){
-    await windowClient.focus();windowClient.postMessage({type:'open-reminder',route:event.notification.data?.route});return;
+    await windowClient.focus();windowClient.postMessage({type:'open-reminder',route,week:week||null});return;
    }
   }
   return clients.openWindow(dest);

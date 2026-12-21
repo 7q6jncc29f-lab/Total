@@ -799,6 +799,33 @@ body:has(.reminders .rm-pending) #notice {
 .rt-options,.rt-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.65rem 0}
 .rt-options label,.rt-days label{font-size:.84rem;line-height:1.35}
 .rt-days input{display:block;margin-top:.3rem}
+/* The fields scroll between the title and actions. Save never covers an input. */
+#dlg:has(.rt-profile-fields){max-height:92dvh;padding:0;overflow:hidden}
+#editor:has(.rt-profile-fields){display:flex;flex-direction:column;max-height:92dvh;--inset:clamp(.9rem,4vw,1.35rem)}
+#editor:has(.rt-profile-fields)>.row{flex:none;padding:.55rem var(--inset);border-bottom:1px solid var(--line)}
+#editor:has(.rt-profile-fields) h2{max-height:13dvh;overflow:auto}
+#editor:has(.rt-profile-fields) .iconbtn{width:44px;min-height:44px}
+.rt-profile-fields{padding:.35rem var(--inset);overflow:auto;overscroll-behavior:contain;scroll-padding-block:.6rem}
+.rt-profile-fields .pair{align-items:end}
+.rt-profile-fields .option,.rt-profile-fields summary{min-height:44px;cursor:pointer}
+.rt-profile-fields .option{gap:.45rem}
+.rt-profile-fields .option input{margin:0}
+.rt-profile-fields .rt-options{row-gap:.25rem}
+.rt-profile-fields summary{padding-block:.7rem}
+.rt-profile-fields details{border-block:1px solid var(--line)}
+.rt-profile-fields h3{margin:1rem 0 .25rem}
+.rt-profile-fields p{font-size:.87rem;line-height:1.45;margin:.45rem 0 .85rem}
+.rt-profile-fields input[aria-invalid=true]{border-color:var(--bad);outline-color:var(--bad)}
+.rt-profile-fields input,.rt-profile-fields select{scroll-margin-block:1.5rem}
+#shift-error:not(:empty){flex:none;max-height:18dvh;overflow:auto;font-size:.85rem;padding:.4rem var(--inset);line-height:1.35}
+#shift-error+.actions{flex:none;flex-wrap:nowrap;margin:0;padding:.75rem var(--inset);border-top:1px solid var(--line)}
+#shift-error+.actions button{min-height:44px;flex:1}
+#shift-error+.actions .primary{flex:1.5}
+.rt .list-line[id^=rt-person-]{scroll-margin-block:calc(var(--top) + env(safe-area-inset-top) + .6rem) calc(var(--dock) + env(safe-area-inset-bottom) + .6rem)}
+.rt .segments button,.rt-checks :is(button,summary),.rt .section-title button,.rt .section-title+button.plain{min-height:44px}
+@media(max-height:420px){
+ #editor:has(.rt-profile-fields)>.row,#shift-error+.actions{padding-block:.3rem}
+}
 .rt-forecast{display:grid;grid-template-columns:3rem 1fr 1fr;gap:.7rem;align-items:center;font-size:.9rem;margin:1rem 0}
 .rt-pick{display:grid;gap:.8rem}
 .rt .rt-errors:empty{display:none}
@@ -914,6 +941,9 @@ body:has(.reminders .rm-pending) #notice {
  .reviewing .rt-note{align-self:center}
  .rt-table.reviewing th>.danger{justify-self:end;align-self:center}
 }
+.rt-other-weeks{margin:.85rem 0;padding:.55rem 1rem}
+.rt-other-weeks summary{font-weight:600;color:var(--blue);padding:.65rem 0;cursor:pointer}
+.rt-other-weeks button{width:100%;text-align:left;justify-content:flex-start;white-space:normal;border-top:1px solid var(--line)}
 
 .sales-date,.sales-store{display:flex;align-items:center;gap:.5rem}
 .sales-date{color:var(--muted);font-size:.85rem;font-weight:550;white-space:nowrap}
@@ -1462,7 +1492,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.19 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.20 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2570,19 +2600,22 @@ function renderNotifications(container) {
     });
     return list;
   }
-  async function notify(title, body, tag, route) {
+  async function notify(title, body, tag, route, week) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return false;
     try {
       const registration = await navigator.serviceWorker.getRegistration();
       const settings = read(settingsKey);
       if (!registration?.active || muted(settings) || (route === '#rota' && !rotaEnabled(settings))) return false;
-      await registration.showNotification(title, {body, tag, icon:'./icon.png', data:{route}});
+      await registration.showNotification(title, {body, tag, icon:'./icon.png', data:week?{route,week}:{route}});
+      // A window still controlled by the previous worker receives only #rota.
+      // This tag replaces its last notification, so keep one matching date.
+      if(route==='#rota')window.lastRotaNotice=week;
       return true;
     } catch { return false; }
   }
-  window.notifyRotaChange = count => {
+  window.notifyRotaChange = (count,week) => {
     if (!(count > 0) || !rotaEnabled(read(settingsKey))) return Promise.resolve(false);
-    return notify('Rota review', 'Open the rota to review outstanding checks.', 'lidl-rota-review', '#rota');
+    return notify('Rota review', 'Open the rota to review outstanding checks.', 'lidl-rota-review', '#rota',week);
   };
 
   let banner, hide;
@@ -2911,11 +2944,15 @@ function renderNotifications(container) {
 
       const starters = group('Morning').filter(p => p.start >= 360 && p.start < 480);
       for (const p of starters) {
-        if (!p.task && (p.can('scos') || !p.hasTraining)) assign(p, 'scos', null, 4);
+        // A time-based suggestion is only provisional before team setup.
+        // An empty skill list on a saved profile is not SCO approval.
+        if (!p.task && (p.can('scos') || (!p.hasTraining && !p.person.id))) assign(p, 'scos', null, 4);
       }
       const scos = starters.filter(p => !p.manager && (p.reserved === 'scos' || p.task === skills.scos));
       if (!scos.length) warnings.push('06:00 or 07:00 SCOs need a CA.');
-      else if (!scos.some(p => p.can('scos') || p.reserved)) trainingCheck('Confirm SCO training for the 06:00 or 07:00 CA.');
+      if (!scos.some(p => p.can('scos') || p.reserved) &&
+          starters.some(p => !p.manager && !p.hasTraining && !p.reserved))
+        trainingCheck('Confirm SCO training for the 06:00 or 07:00 CA.');
       if (!group('Mid').length) warnings.push('Consider adding a mid-shift.');
       const closers = group('Close').length;
       if (closers < 5) warnings.push(closers + ' of 5 closing colleagues covered.');
@@ -2989,10 +3026,16 @@ window.rotaReaderChecks=(()=>{
   const q=key(raw),f=first(raw);
   if(!q)return {};
   const exact=team.filter(p=>names(p).some(a=>key(a)===q));
-  // A bare alias saved before two colleagues were distinguished cannot pick one.
-  if(exact.length===1&&(q!==f||!distinct(exact[0])))return {match:exact[0]};
+  // A bare alias saved before two colleagues were distinguished cannot pick one,
+  // even if a third profile in an older backup claimed that alias.
+  if(exact.length>1)return {options:exact};
+  if(exact.length===1&&q!==f)return {match:exact[0]};
   if(!f)return {};
   const alike=team.filter(p=>names(p).some(a=>first(a)===f));
+  // A provisional photo row is not a verified unique first name. Keep
+  // differently qualified rows separate until a team file can resolve them.
+  if(q!==f&&alike.length&&alike.every(p=>p.unverified&&names(p).some(n=>first(n)===f&&key(n)!==f)))
+   return {separate:true};
   if(alike.length===1&&!distinct(alike[0]))return {match:alike[0]};
   if(!alike.length)return {};
   // A compound given name can still distinguish someone when the final initial varies.
@@ -3016,7 +3059,7 @@ window.rotaReaderChecks=(()=>{
  // correction to a scanned token, never to saved or hand-entered profiles.
  function scanned(value,team){
   const found=resolve(value,team);
-  if(found.match||found.options)return found;
+  if(found.match||found.options||found.separate)return found;
   const q=key(value);
   // Never shorten a normal name such as Janet to Jane. An attached
   // initial needs either a visible case boundary or a trailing digit.
@@ -3034,7 +3077,7 @@ window.rotaReaderChecks=(()=>{
   if(resolved.match&&second&&resolved.match!==second){
    return {conflict:true,options:[resolved.match,second]};
   }
-  if(resolved.match||resolved.options)return resolved;
+  if(resolved.match||resolved.options||resolved.separate)return resolved;
   if(q.length<3||q.length>72||(q.length<5&&first(value).length<2))return {};
   // A printed m can be split into rn. Score that as one possible
   // misread, still requiring a second exact read for automatic matching.
@@ -3138,6 +3181,42 @@ const rota=(()=>{
   }
   return [...matches];
  }
+ function conflictsWithTeam(p,others){
+  const shared=checks.distinct(p),base=checks.first(p.name);
+  return [p.name,...p.aliases].some(label=>{
+   const q=normal(label),f=checks.first(label);
+   if(!q||shared&&q===base)return true;
+   return others.some(o=>{
+    const labels=[o.name,...(o.aliases||[])];
+    if(labels.some(n=>normal(n)===q))return true;
+    if(!f||!labels.some(n=>checks.first(n)===f))return false;
+    // Different printed qualifiers are valid for two shared first names.
+    if(shared&&f===base&&checks.distinct(o)&&checks.first(o.name)===f)return false;
+    // A verified team file can resolve earlier provisional rows by first name.
+    return !(o.unverified&&!p.unverified&&f===base);
+   });
+  });
+ }
+ function rematchReports(weeks,profiles){
+  const known=profiles.filter(p=>!p.unverified);
+  if(!known.length)return;
+  // Move only plain provisional rows. Never reassign a confirmed profile,
+  // copy over a contract, or merge two rows of the same week.
+  for(const p of [...profiles]){
+   if(!p.unverified||p.required||p.leaving||p.minimum!=null||p.skills?.length||p.cleaningOnly)continue;
+   let moved=false;
+   for(const w of Object.values(weeks)){
+    const row=w.rows.find(r=>r.id===p.id);
+    if(!row)continue;
+    const owner=match(row.reportName||p.name,known);
+    if(!owner||w.rows.some(r=>r.id===owner.id))continue;
+    row.id=owner.id;
+    moved=true;
+   }
+   if(moved&&!Object.values(weeks).some(w=>w.rows.some(r=>r.id===p.id)))
+    profiles.splice(profiles.indexOf(p),1);
+  }
+ }
  // Earlier scans could create another unverified record for a changed surname initial.
  // Reuse a single verified profile only if no week contains both sets of shifts.
  function reconcileScans(){
@@ -3192,9 +3271,11 @@ const rota=(()=>{
   const assigned=new Set(d.rows.map(r=>match(r.name,staff())?.id).filter(Boolean));
   for(const r of d.rows){
    if(r.nameConfirmed)continue;
-   const identified=checks.identify(r.name,r.alternative,staff());
+   // Re-evaluate the original label if a team was loaded during review.
+   const label=r.originalName||r.name;
+   const identified=checks.identify(label,r.alternative,staff());
    if(identified.conflict)continue;
-   const old=match(r.name,staff());
+   const old=match(label,staff());
    const p=old||identified.match;
    if(!p||!old&&assigned.has(p.id))continue;
    assigned.add(p.id);
@@ -3272,28 +3353,60 @@ const rota=(()=>{
    target.replaceChildren(document.createTextNode('Photo '+(r.photoIndex+1)+' · '+label),canvas);
   }catch{}
  }
+ // Keep a record of which fields the file actually supplied. A missing rule
+ // means "leave it alone" on an existing profile, even if a new profile
+ // normally starts with that rule switched off.
+ function fileProfiles(raw){
+  if(!Array.isArray(raw))throw Error('Check the team profiles in the file.');
+  return formatTeam(raw.map(profileFrom)).map((p,i)=>({...p,supplied:Object.keys(raw[i])}));
+ }
+ function mergeProfiles(incoming,update=true){
+  const list=[...staff()],touched=new Set(),changes=[];
+  let added=0;
+  const fields={role:'role',skills:'skills',emergency:'backup skills',priority:'priorities',groups:'shifts',
+   earliest:'earliest start',required:'required shifts',leaving:'leaving',cleaningOnly:'cleaning only',
+   distinct:'shared name',unverified:'verification',aliases:'report names',name:'name',minimum:'minimum'};
+  for(const {supplied,...p} of incoming){
+   const matches=profileMatches(p,list),old=matches[0];
+   const conflict=()=>Error('More than one profile matches '+p.name+'. Check the names and report names in Team and the file.');
+   if(matches.length>1||old&&touched.has(old.id))throw conflict();
+   let next=p;
+   if(old){
+    next={...old,minimum:old.minimum??p.minimum};
+    // Defaults from an unverified scan must not erase a confirmed profile.
+    if(update&&(!p.unverified||old.unverified)){
+     for(const k of supplied)if(Object.hasOwn(fields,k)&&k!=='minimum'&&k!=='aliases')next[k]=p[k];
+     next.distinct=!!(p.distinct||old.distinct&&(!old.unverified||p.unverified));
+     next.cleaningOnly=!!(old.cleaningOnly||p.cleaningOnly);
+     next.unverified=!!(old.unverified&&p.unverified);
+    }
+    next.aliases=[...new Set([old.name,...old.aliases,p.name,...p.aliases])].filter(a=>
+     normal(a)!==normal(next.name)&&!(checks.distinct(next)&&normal(a)===checks.first(next.name)));
+    next=formatProfile(next);
+   }
+   if(conflictsWithTeam(next,list.filter(o=>o!==old)))throw conflict();
+   touched.add(next.id);
+   if(!old){list.push(next);added++;continue}
+   list[list.indexOf(old)]=next;
+   const changed=Object.keys(fields).filter(k=>JSON.stringify(old[k])!==JSON.stringify(next[k]));
+   if(changed.length)changes.push(next.name+' · '+changed.map(k=>k==='minimum'?fmt(next.minimum)+' h minimum':fields[k]).join(', '));
+  }
+  const summary=`<p>${added} new · ${changes.length} updated · ${incoming.length-added-changes.length} unchanged</p>`+
+   (changes.length?`<details><summary>Review profile changes</summary><p>${changes.map(esc).join('<br>')}</p></details>`:'');
+  return {list,summary};
+ }
  async function loadTeam(file){
   if(dlg.open)dlg.close();
   try{
    if(file.size>3000000)throw Error('Choose a Total team or rota file.');
    const data=JSON.parse(await file.text());
    if(!['total-team-v1','total-rota-v1'].includes(data.format)||!data.profiles?.length)throw Error('Choose a Total file with team profiles.');
-   const incoming=formatTeam(data.profiles.map(profileFrom));
-   const merged=[...staff()];
-   const touched=new Set();
-   for(const p of incoming){
-    const matches=profileMatches(p,merged);
-    if(matches.length>1||matches.some(o=>touched.has(o.id)))throw Error('More than one profile matches '+p.name+'. Check the saved report names in Team.');
-    const old=matches[0];
-    if(!old){merged.push(p);touched.add(p.id);continue}
-    const aliases=[...new Set([old.name,...old.aliases,...p.aliases])].filter(a=>normal(a)!==normal(p.name));
-    merged[merged.indexOf(old)]={...p,id:old.id,aliases,minimum:old.minimum??p.minimum};
-    touched.add(old.id);
-   }
-   modal('Load team?',`<p>Use ${incoming.length} profiles for your floor plans? This updates matching names, roles, skills and shift rules. Saved shifts and contract minimums stay in place.</p>`+actions('Use team'),()=>{
+   const {list,summary}=mergeProfiles(fileProfiles(data.profiles));
+   modal('Load team?',summary+'<p>We’ll keep saved shifts, existing contract minimums and any rules missing from this file.</p><div id="shift-error" class="error" role="alert"></div>'+actions('Use team'),()=>{
     const previous=state;
-    state={...state,profiles:merged,weeks:JSON.parse(JSON.stringify(state.weeks))};
-    if(!persist(false,true)){state=previous;return}
+    state={...state,profiles:JSON.parse(JSON.stringify(list)),weeks:JSON.parse(JSON.stringify(state.weeks))};
+    rematchReports(state.weeks,state.profiles);
+    if(!persist(true)){state=previous;return}
     if(review?.photo){assignNames(review);rebuildDraft()}
     dlg.close();draw();msg('Team saved on this device');
    });
@@ -3398,10 +3511,16 @@ const rota=(()=>{
  }
 
  function issues(){
-  if(!week())return [];
-  const notices=[],list=rows();
-  for(const p of staff()){
-   const r=list.find(r=>r.id===p.id),count=r?shifts(r).length:0;
+  return weekIssues(state,state.selected);
+ }
+ // Use each week's printed total. Shift length is only a consistency check:
+ // it cannot tell us the unpaid breaks or replace a missing paid figure.
+ function weekIssues(snapshot,key){
+  const saved=snapshot?.weeks?.[key];
+  if(!saved)return [];
+  const notices=[],list=new Map(saved.rows.map(r=>[r.id,r]));
+  for(const p of snapshot.profiles){
+   const r=list.get(p.id),worked=r?shifts(r):[],count=worked.length;
    const report=text=>notices.push({id:p.id,name:p.name,text});
    if(p.leaving){
     if(count||r?.hours>0)report(`Leaving · reassign ${count} shift${count===1?'':'s'}${r.hours!=null?' ('+fmt(r.hours)+' h)':''}`);
@@ -3416,8 +3535,56 @@ const rota=(()=>{
    else if(r.hours!=null&&p.minimum>r.hours)
     report(`${fmt(p.minimum-r.hours)} h short · ${fmt(r.hours)} of ${fmt(p.minimum)} h`);
    if(count&&r.hours===0||!count&&r.hours>0)report('Shifts and weekly hours disagree');
+   else if(count&&r.hours>0){
+    const minutes=worked.reduce((total,shift)=>{
+     const [h,m,endH,endM]=shift.split(/[:-]/).map(Number);
+     return total+((endH-h)*60+endM-m+1440)%1440;
+    },0);
+    if(Math.round(60*r.hours)>minutes)
+     report('Check paid hours · '+fmt(r.hours)+' h entered for '+fmt(minutes/60)+' h of shifts');
+   }
   }
   return notices;
+ }
+ // One generic device request per save. Changed minimums and team rules apply
+ // across saved weeks. Never resend an unchanged check on an unrelated edit.
+ function notifyChanges(previous){
+  for(const key of [state.selected,...otherWeeks()]){
+   const current=weekIssues(state,key);
+   if(!current.length)continue;
+   const signature=n=>JSON.stringify([n.id,n.text]);
+   const seen=new Set(weekIssues(previous,key).map(signature));
+   if(current.some(n=>!seen.has(signature(n)))){
+    expanded=true;
+    window.notifyRotaChange?.(current.length,key);
+    return;
+   }
+  }
+ }
+ const otherWeeks=()=>Object.keys(state.weeks).filter(k=>k!==state.selected&&monday(k)===k).sort().reverse();
+ function otherWeekAlerts(){
+  const links=otherWeeks().map(key=>{
+   const n=weekIssues(state,key).length;
+   return n?btn(weekTitle(key)+' · '+n+' alert'+(n===1?'':'s'),'pick("'+key+'")','plain','next'):'';
+  }).join('');
+  return links?'<details class="panel rt-other-weeks"><summary>Other weeks to check</summary>'+links+'</details>':'';
+ }
+ function openReminder(key){
+  // A previously open window can hold an older selection than the tab that
+  // saved this rota. Re-read before following the week in the notification.
+  if(!key||monday(key)!==key)return;
+  if(review||processing){
+   msg('Finish the import, then review '+weekTitle(key)+'.');return;
+  }
+  try{
+   const value=localStorage.getItem(storage);
+   if(value!==storedRota){
+    state=JSON.parse(value)||empty();storedRota=value;
+    reconcileScans();state.profiles=formatTeam(staff());
+   }
+  }catch{msg('Could not load the saved rota. Please reopen the app.');return}
+  if(!state.weeks[key]){msg('This week is no longer saved.');return}
+  tab='team';expanded=true;state.selected=key;selectedDay=key===thisWeek()?today():0;
  }
  // A different week can be imported in another tab during photo review.
  // Use that fresh state before resolving names, preserving both weeks.
@@ -3437,22 +3604,34 @@ const rota=(()=>{
   }catch{msg('Could not check the latest rota. Keep this tab open and try again.')}
   return false;
  }
+ function saveProblem(text){
+  msg(text);
+  if(dlg.open){
+   let error=dlg.querySelector('#shift-error, #rt-save-error');
+   if(!error){
+    error=document.createElement('div');error.id='rt-save-error';
+    error.className='error';error.setAttribute('role','alert');
+    const area=dlg.querySelector('.actions');
+    if(area)area.before(error);else dlg.append(error);
+   }
+   error.textContent=text;error.scrollIntoView({block:'center'});
+  }
+  return false;
+ }
  function persist(notify=false,changed=false){
+  const previous=notify&&!unavailable&&storedRota?JSON.parse(storedRota):null;
   if(changed||notify)for(const w of Object.values(state.weeks))w.plans=createPlans(rows(w),w.scheduled);
   else if(week()&&!week().plans)week().plans=createPlans(rows(),week().scheduled);
   try{
    if(unavailable)throw Error();
    if(localStorage.getItem(storage)!==storedRota){
-    msg('Another tab changed the rota. Reload to see the latest saved week.');return false;
+    return saveProblem('Another tab changed the rota. Reload to see the latest saved week.');
    }
    const value=JSON.stringify(state);
    localStorage.setItem(storage,value);storedRota=value;
   }
-  catch{msg('Could not save the rota. Check available storage.');return false}
-  if(notify){
-   const count=issues().length;
-   if(count){expanded=true;window.notifyRotaChange?.(count)}
-  }
+  catch{return saveProblem('Could not save the rota. Check available storage and retry.')}
+  if(notify)notifyChanges(previous);
   return true;
  }
  function alerts(){
@@ -3488,11 +3667,14 @@ const rota=(()=>{
     ${btn('Start a blank week','blank()','plain')}<small>Import online. View saved floor plans offline.<br>Photos stay on this device.</small></div>`;
    return;
   }
-  const options=keys.map(k=>`<option value="${k}" ${k===state.selected?'selected':''}>${weekTitle(k)}</option>`).join('');
+  const options=keys.map(k=>{
+   const title=weekTitle(k),start=title.split(' – ')[0].replace('Week ','W')+' '+k.slice(0,4);
+   return `<option value="${k}" label="${start}" aria-label="${title}" title="${title}" ${k===state.selected?'selected':''}>${title}</option>`;
+  }).join('');
   app.innerHTML=head+`<div class="row rt-week"><select aria-label="Saved week" onchange="rota.pick(this.value)">${options}</select>${btn('','blank()','iconbtn','plus').replace('<button','<button aria-label="New week" title="New week"')}</div>
     <div class="rt-foot rt-week-actions">${btn('Export rota file','backup()','plain','save')}${btn('Delete week','removeWeek()','plain danger','trash')}</div>
     <div class="segments">${Object.entries({daily:'Floor plan',weekly:'Week',team:'Team'}).map(([k,label])=>`<button onclick="rota.view('${k}')" aria-pressed="${tab===k}">${label}</button>`).join('')}</div>
-    ${tab==='daily'?daily():tab==='weekly'?weekly():alerts()+team()}`;
+    ${tab==='daily'?daily():tab==='weekly'?weekly():alerts()+otherWeekAlerts()+team()}`;
  }
  function pick(value){
   state.selected=value;selectedDay=value===thisWeek()?today():0;expanded=true;persist();draw();
@@ -3522,20 +3704,35 @@ const rota=(()=>{
   });
  }
  function backup(){
-  const data={format:'total-rota-v1',monday:state.selected,units:week().units,scheduled:week().scheduled,target:state.target,profiles:staff(),rows:rows().map(r=>({name:r.name,days:r.days,hours:r.hours,duties:r.duties}))};
+  const data={format:'total-rota-v1',monday:state.selected,units:week().units,scheduled:week().scheduled,target:state.target,profiles:staff(),rows:rows().map(r=>({name:r.name,reportName:r.reportName,days:r.days,hours:r.hours,duties:r.duties}))};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='Rota-'+state.selected+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  function profileFrom(p){
-  const name=String(p.name||'').trim().slice(0,70);
-  if(!normal(name))throw Error('Enter a colleague name.');
-  const skills=l=>Array.isArray(l)?l.filter(k=>Object.hasOwn(window.rotaSkills,k)):[];
-  const priority=Object.fromEntries(Object.entries(p.priority||{}).filter(([k,v])=>/^[a-zA-Z]+$/.test(k)&&Number.isFinite(v)));
-  if(!validHours(num(p.minimum)))throw Error('Check minimum hours for '+name+'.');
-  return {id:uid(),name,aliases:(p.aliases||[]).map(String),role:['SM','DSM','ShM','CA'].includes(p.role)?p.role:'CA',
+  const name=typeof p?.name==='string'?p.name.trim():'';
+  if(!normal(name)||name.length>70)throw Error('Check the colleague name in the file.');
+  const invalid=k=>{throw Error('Check '+k+' for '+name+'.')};
+  for(const k of ['unverified','required','leaving','distinct','cleaningOnly'])
+   if(Object.hasOwn(p,k)&&typeof p[k]!=='boolean')invalid(k);
+  if(Object.hasOwn(p,'role')&&!['SM','DSM','ShM','CA'].includes(p.role))invalid('role');
+  const list=(key,valid)=>{
+   if(!Object.hasOwn(p,key))return;
+   if(!Array.isArray(p[key])||p[key].some(v=>typeof v!=='string'||!valid(v)))invalid(key);
+   return p[key];
+  };
+  const aliases=list('aliases',a=>normal(a)&&a.length<=70)||[];
+  const skills=k=>list(k,s=>Object.hasOwn(window.rotaSkills,s))||[];
+  const priority=p.priority===undefined?{}:p.priority;
+  if(!priority||typeof priority!=='object'||Array.isArray(priority)||
+    Object.entries(priority).some(([k,v])=>!(/^[a-zA-Z]+$/.test(k)&&Number.isFinite(v))))invalid('priority');
+  if(p.earliest!==undefined&&(typeof p.earliest!=='string'||p.earliest&&!/^([01]?\d|2[0-3]):[0-5]\d$/.test(p.earliest)))invalid('earliest start');
+  const minimum=num(p.minimum);
+  if(!validHours(minimum)||p.minimum!=null&&(!['number','string'].includes(typeof p.minimum)||
+    minimum!=null&&!/^(?:\d+(?:[.,]\d{0,2})?|[.,]\d{1,2})$/.test(String(p.minimum).trim())))invalid('minimum hours');
+  return {id:uid(),name,aliases,role:p.role||'CA',
    distinct:p.distinct===true,cleaningOnly:p.cleaningOnly===true,
-   unverified:!!p.unverified,required:!!p.required,leaving:!!p.leaving,minimum:num(p.minimum),skills:skills(p.skills),emergency:skills(p.emergency),priority,
-   groups:Array.isArray(p.groups)?p.groups.filter(g=>groups.includes(g)):undefined,earliest:typeof p.earliest==='string'?p.earliest:undefined};
+   unverified:!!p.unverified,required:!!p.required,leaving:!!p.leaving,minimum,skills:skills('skills'),emergency:skills('emergency'),priority,
+   groups:list('groups',g=>groups.includes(g)),earliest:p.earliest};
  }
  const needInternet='Connect to the internet to import a rota. Saved floor plans are still available offline.';
  function choose(){
@@ -3606,7 +3803,7 @@ const rota=(()=>{
      result=JSON.parse(await f.text());
      if(result.format==='total-team-v1'){processing='';draw();await loadTeam(f);return}
      if(result.format!=='total-rota-v1')throw Error('Choose a rota file exported by Total.');
-     d.profiles=formatTeam((result.profiles||[]).map(profileFrom));
+     d.profiles=fileProfiles(result.profiles??[]);
      if(result.target>0&&Number.isFinite(result.target))d.target=result.target;
     }else{
      try{
@@ -3649,7 +3846,7 @@ const rota=(()=>{
      return next;
     });
     for(const r of result.rows||[]){
-     d.rows.push({...(isFile?{}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:num(r.hours),
+     d.rows.push({...(isFile?{reportName:String(r.reportName||r.name||'').trim().slice(0,70)}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:num(r.hours),
       duties:dayArray(i=>String(r.duties?.[i]||'').trim().slice(0,90))});
     }
    }
@@ -3717,6 +3914,7 @@ const rota=(()=>{
    <small>Replace the week to flag people missing from a revised report. Adding a page keeps everyone else’s shifts.</small>
   </div>
   ${review.profiles.length&&staff().length?`<label class="option"><input type="checkbox" id="rt-update-team" ${review.updateProfiles?'checked':''}>Use roles, skills and shift rules from the file for matching colleagues. Keep saved contract minimums.</label>`:''}
+  ${review.profiles.length?'<div id="rt-profile-summary" aria-live="polite"></div>':''}
   <div class="actions wrap">${review.photo?btn('Floor plan','preview(true)'):btn('Cancel','cancel()')}${btn('Save rota','accept()','btn primary','check')}</div>`;
  }
  function footerProblem(c){
@@ -3754,7 +3952,13 @@ const rota=(()=>{
  function attachReview(){
   const mode=$('rt-mode'),update=$('rt-update-team');
   mode.value=review.mode;mode.onchange=()=>{review.mode=mode.value;storeDraft()};
-  if(update)update.onchange=()=>review.updateProfiles=update.checked;
+  const summary=$('rt-profile-summary');
+  function previewChanges(){
+   try{summary.innerHTML=mergeProfiles(review.profiles,review.updateProfiles).summary}
+   catch(e){summary.textContent=e.message}
+  }
+  if(summary)previewChanges();
+  if(update)update.onchange=()=>{review.updateProfiles=update.checked;previewChanges()};
   const dateInput=$('rt-date');
   dateInput.onchange=()=>{review.monday=monday(dateInput.value);review.unknownDate=!review.monday;dateInput.value=review.monday;balance();storeDraft()};
   app.querySelectorAll('[data-field]').forEach(input=>{
@@ -3805,28 +4009,30 @@ const rota=(()=>{
   if(!key||key!==monday(key))return problem('Choose a Monday.','#rt-date');
   if(review.unknownDate&&(review.preview||publishing))return problem('Confirm the Monday date and tap Save rota.','#rt-date');
   if(!review.rows.length&&!review.profiles.length)return problem('Add at least one colleague.');
-  const list=[...staff()];
-  for(const p of review.profiles){
-   const matches=profileMatches(p,list);
-   if(matches.length>1)return problem('More than one profile matches '+p.name+'. Check the report names in Team first.');
-   const prev=matches[0];
-   if(!prev){list.push(p);continue}
-   const combined=[prev.name,...prev.aliases,p.name,...p.aliases];
-   const updated=review.updateProfiles?p:prev;
-   const aliases=[...new Set(combined)].filter(n=>normal(n)!==normal(updated.name));
-   list[list.indexOf(prev)]={...updated,id:prev.id,aliases,minimum:prev.minimum??p.minimum,cleaningOnly:prev.cleaningOnly||updated.cleaningOnly};
-  }
+  let list;
+  try{list=mergeProfiles(review.profiles,review.updateProfiles).list}
+  catch(e){return problem(e.message)}
   const seen=new Set(),roster=[];
   for(const [i,r] of review.rows.entries()){
    const name=r.name.trim();
    const locate=field=>`[data-row="${i}"][data-field="${field}"]`;
-   if(!normal(name))return problem('Check the name on row '+(i+1)+'.',locate('name'));
+   if(!normal(name)||name.length>70)return problem('Check the name on row '+(i+1)+'. Use up to 70 characters.',locate('name'));
    const resolved=checks.resolve(name,list);
    let p=resolved.match;
    if(!p){
     if(resolved.options?.some(o=>staff().includes(o)||!o.unverified))
      return problem('Choose which colleague is on row '+(i+1)+'.',locate('name'));
-    p=formatProfile(profileFrom({name,aliases:[],distinct:sharedReportName(r),unverified:!!review.photo}));list.push(p);
+    if(resolved.separate){
+     // Keep the previous ID and shifts. Its old display name may have been
+     // shortened before we had evidence of two different printed names.
+     const base=checks.first(name);
+     for(const [index,other] of list.entries()){
+      if(!other.unverified||checks.first(other.name)!==base||checks.distinct(other))continue;
+      const printed=other.aliases.find(a=>checks.first(a)===base&&normal(a)!==base);
+      if(printed)list[index]={...other,name:printed,distinct:true};
+     }
+    }
+    p=formatProfile(profileFrom({name,aliases:[],distinct:!!resolved.separate||sharedReportName(r),unverified:!!review.photo}));list.push(p);
    }
    if(review.photo&&r.nameConfirmed&&normal(r.originalName).length>=3&&!(checks.identify(r.originalName,'',list).options?.length>1)&&normal(r.originalName)!==normal(name)&&!match(r.originalName,list)&&!review.rows.some(other=>other!==r&&normal(other.name)===normal(r.originalName))){
     const copy={...p,aliases:[...p.aliases,r.originalName]};
@@ -3841,7 +4047,8 @@ const rota=(()=>{
     const info=assessment(r);
     if(info.reasons.length)return problem(name+' · '+info.reasons[0],locate(info.fields[0]||'name'));
    }
-   roster.push({id:p.id,days:r.days,hours:r.hours,duties:dayArray(j=>shiftFormat.test(r.days[j])?r.duties?.[j]||'':'')});
+   const reportName=(r.reportName||r.originalName||name).slice(0,70);
+   roster.push({id:p.id,reportName,days:r.days,hours:r.hours,duties:dayArray(j=>shiftFormat.test(r.days[j])?r.duties?.[j]||'':'')});
   }
   const conflict=unresolved(review)[0];
   if(conflict)return problem(footerProblem(conflict),'[data-field="'+conflict.key+'"][data-idx="'+conflict.i+'"]');
@@ -3880,8 +4087,13 @@ const rota=(()=>{
   if(warnings.length&&!confirm(warnings.join('\n')+'\nSave this rota?'))return;
   const previous=JSON.parse(JSON.stringify(state));
   state={...state,profiles:list,selected:key,weeks:{...state.weeks,[key]:w},target:!staff().length&&review.target?review.target:state.target};
+  if(review.profiles.length){
+   state.profiles=JSON.parse(JSON.stringify(list));
+   state.weeks=JSON.parse(JSON.stringify(state.weeks));
+   rematchReports(state.weeks,state.profiles);
+  }
   if(!persist(true)){state=previous;return}
-  selectedDay=review.photo?selectedDay:firstDay(w,key);
+  selectedDay=review.photo?selectedDay:firstDay(week(),key);
   clearDraft();tab='daily';expanded=true;draw();window.scrollTo(0,0);
   msg('Rota saved',()=>{
    const saved=state;state=previous;
@@ -3891,12 +4103,14 @@ const rota=(()=>{
  }
  function edit(i=-1,focusDay=-1){
   const p=staff()[i],w=week(),r=w.rows.find(r=>r.id===p?.id);
+  const personId=p?.id,weekKey=state.selected;
   const values=r?.days||dayArray(()=>'');
   const options=['CA','ShM','DSM','SM'].map(role=>`<option ${role===p?.role?'selected':''}>${role}</option>`).join('');
   const skills=Object.entries(window.rotaSkills).map(([k,label])=>`<label class="option"><input type="checkbox" name="skills" value="${k}" ${p?.skills.includes(k)?'checked':''}>${label}${p?.emergency.includes(k)?' (backup)':''}</label>`).join('');
   modal(p?p.name:'Add colleague',`
+   <div class="rt-profile-fields">
    <div class="pair"><label class="field">Display name<input required name="name" value="${esc(p?.name)}" maxlength="70"></label><label class="field">Role<select name="role">${options}</select></label></div>
-   <div class="pair"><label class="field">Weekly hours<input name="paid" type="number" min="0" max="168" step="0.01" placeholder="As printed" value="${r?.hours??''}"></label><label class="field">Contract minimum<input name="min" type="number" min="0" max="168" step="0.01" placeholder="Unset" value="${p?.minimum??''}"></label></div>
+   <div class="pair"><label class="field">Weekly hours<input name="paid" type="number" inputmode="decimal" min="0" max="168" step="0.01" placeholder="As printed" value="${r?.hours??''}"></label><label class="field">Contract minimum<input name="min" type="number" inputmode="decimal" min="0" max="168" step="0.01" placeholder="Unset" value="${p?.minimum??''}"></label></div>
    <div class="rt-options"><label class="option"><input type="checkbox" name="requiredShift" ${p?.required?'checked':''}>Needs shifts every week</label><label class="option"><input type="checkbox" name="leaving" ${p?.leaving?'checked':''}>Leaving · exclude from cover</label></div>
    <details id="profileSkills"><summary>Skills &amp; report names</summary>
    <label class="field">Names on the report<input name="aliases" value="${esc(p?.aliases.join(', '))}" placeholder="Separate with commas"></label><div class="rt-options">${skills}</div></details>
@@ -3904,29 +4118,55 @@ const rota=(()=>{
    <label class="option"><input type="checkbox" name="listed" ${r||!p?'checked':''}>Include on this week’s rota</label>
    <p>Use 05:00-14:00, Away or blank. Update the paid total when changing shifts.</p>
    <div class="rt-days">${days.map((d,j)=>`<label>${d.slice(0,3)}<input name="s${j}" placeholder="Off" maxlength="22" value="${esc(values[j])}"></label>`).join('')}</div>
+   </div>
    <div id="shift-error" class="error" role="alert"></div>
    ${actions('Save')}`,data=>{
+    // A failed write rolls the state back to a copy. Retry against the current records.
+    const index=staff().findIndex(o=>o.id===personId),p=staff()[index],w=state.weeks[weekKey];
+    if(!w||state.selected!==weekKey||personId&&!p){
+     $('shift-error').textContent='The week or team has changed. Reopen the latest details.';
+     return;
+    }
+    const r=w.rows.find(row=>row.id===personId);
     const name=data.get('name').trim(),aliases=data.get('aliases').split(',').map(s=>s.trim()).filter(Boolean);
     const others=staff().filter(o=>o!==p);
-    const error=t=>{$('shift-error').textContent=t;$('shift-error').scrollIntoView({block:'center'})};
-    if(!normal(name)||[name,...aliases].some(n=>match(n,others)))return error('Use distinct names for each colleague.');
+    const error=(t,field=fields.name)=>{
+     $('shift-error').textContent=t;
+     if(field===fields.aliases)$('profileSkills').open=true;
+     field.setAttribute('aria-invalid','true');
+     field.setAttribute('aria-describedby','shift-error');
+     field.focus();
+     field.scrollIntoView({block:'center'});
+    };
+    const candidate={...p,name,aliases,unverified:false};
+    if(!normal(name)||conflictsWithTeam({...candidate,aliases:[]},others))return error('Use distinct names for each colleague.');
+    if(conflictsWithTeam(candidate,others))return error('This report name could refer to another colleague. Use a unique name.',fields.aliases);
     const paid=num(data.get('paid')),minimum=num(data.get('min'));
     const times=dayArray(j=>cleanShift(data.get('s'+j)));
     const invalid=times.findIndex(s=>!validShift(s));
-    if(invalid!==-1)return error('Check the shift on '+days[invalid]+'.');
+    if(invalid!==-1)return error('Check the shift on '+days[invalid]+'.',fields['s'+invalid]);
     if(data.has('listed')&&r&&JSON.stringify(values)!==JSON.stringify(times)&&paid===r.hours&&paid!=null&&!confirm('Keep '+fmt(paid)+' scheduled hours despite the changed shifts?'))return;
     if(!data.has('listed')&&r&&!confirm('Remove this person’s row for this week? The team profile stays.'))return;
     const updated=formatProfile({...(p||profileFrom({name})),name,aliases,unverified:false,role:data.get('role'),required:data.has('requiredShift'),leaving:data.has('leaving'),minimum,skills:data.getAll('skills')});
     const copy=JSON.stringify(state);
-    if(p)state.profiles[i]=updated;else state.profiles.push(updated);
+    if(p)state.profiles[index]=updated;else state.profiles.push(updated);
     if(data.has('listed')){
      const record={id:updated.id,days:times,hours:paid,duties:dayArray(j=>shiftFormat.test(times[j])?r?.duties?.[j]||'':'')};
      if(r)Object.assign(r,record);else w.rows.push(record);
     }else if(r)w.rows=w.rows.filter(item=>item!==r);
     if(!persist(true)){state=JSON.parse(copy);return}
     dlg.close();draw();
+    const line=$('rt-person-'+staff().findIndex(o=>o.id===updated.id));
+    if(line){line.focus({preventScroll:true});line.scrollIntoView({block:'nearest'})}
    });
   const fields=$('editor').elements;
+  $('editor').oninput=e=>{
+   if(e.target.hasAttribute('aria-invalid')){
+    e.target.removeAttribute('aria-invalid');
+    e.target.removeAttribute('aria-describedby');
+    $('shift-error').textContent='';
+   }
+  };
   for(let j=0;j<7;j++)fields['s'+j].oninput=()=>fields.listed.checked=true;
   fields.paid.oninput=()=>{if(fields.paid.value!=='')fields.listed.checked=true};
   if(focusDay>=0)fields['s'+focusDay].focus();
@@ -3935,8 +4175,8 @@ const rota=(()=>{
   const list=rows(),issuesNow=issues();
   const line=(p,i)=>{
    const r=list.find(r=>r.id===p.id),alert=issuesNow.find(n=>n.id===p.id);
-   return `<button class="list-line" onclick="rota.edit(${i})"><span class="copy"><strong>${esc(p.name)} <span class="rt-role">${p.role}</span></strong>
-   <small class="${alert?'danger':''}">${alert?esc(alert.text):p.leaving?'Leaving':p.required?'Shifts required':r?'On rota':'Off rota'}</small></span><span class="rt-num">${r?hours(r.hours):'—'}<small>${p.minimum!=null?fmt(p.minimum)+' h min':'No minimum'}</small></span>${icon('next')}</button>`;
+   return `<button id="rt-person-${i}" class="list-line" onclick="rota.edit(${i})"><span class="copy"><strong>${esc(p.name)} <span class="rt-role">${p.role}</span></strong>
+   <small class="${alert?'danger':''}">${alert?esc(alert.text):p.leaving?'Leaving':p.required?'Shifts covered':r?'On rota':'Off rota'}</small></span><span class="rt-num">${r?hours(r.hours):'—'}<small>${p.minimum!=null?fmt(p.minimum)+' h min':'No minimum'}</small></span>${icon('next')}</button>`;
   };
   return `<div class="section-title"><h2>Team & contracts</h2>${btn('Add','edit()','plain','plus')}</div>
    ${btn('Load team','select("team")','plain','file')}
@@ -4092,7 +4332,7 @@ const rota=(()=>{
    else status.textContent='Copied to clipboard.';
   }
  }
- return {render:draw,chooseMatch,confirmRow,checkRow(i){
+ return {render:draw,openReminder,chooseMatch,confirmRow,checkRow(i){
    preview(false);this.nextCheck(i);
   },nextCheck(index){
    const items=[...app.querySelectorAll('.rt-suspect')];
@@ -4148,6 +4388,11 @@ dlg.addEventListener('click',e=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
 });
 function route(){
+ const alertWeek=/^#rota\?week=(\d{4}-\d\d-\d\d)$/.exec(location.hash);
+ if(alertWeek){
+  history.replaceState(null,'','#rota');
+  rota.openReminder(alertWeek[1]);
+ }
  if(dlg.open)dlg.close();
  if(/^external-(6|7|8|9|10)$/.test(page())||page()==='plu'){
   const tool=builtin[page()==='plu'?6:+page().slice(9)];
@@ -4187,6 +4432,17 @@ appearance();route();refreshShift();setupOffline();
 if(failed)save();
 navigator.serviceWorker?.addEventListener('message',e=>{
  if(e.data?.type==='open-reminder'&&typeof e.data.route==='string'&&e.data.route.startsWith('#')){
+  if(e.data.route==='#rota'){
+   const week=e.data.week===undefined?window.lastRotaNotice:e.data.week;
+   if(dlg.open&&page()==='rota'){
+    // Closing the active editor here would throw away changes.
+    const tip=document.createElement('small');
+    tip.setAttribute('role','status');
+    tip.textContent='Finish this edit to review the rota'+(/^\d{4}-\d\d-\d\d$/.test(week)?' for '+week:'')+'.';
+    (dlg.querySelector('.actions')||dlg).before(tip);tip.scrollIntoView({block:'center'});return;
+   }
+   rota.openReminder(week);
+  }
   history.pushState(null,'',e.data.route);route();
  }
 });
