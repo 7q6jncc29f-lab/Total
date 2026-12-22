@@ -490,6 +490,20 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
  html[data-size=large] #app>.grid.links{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+.dock{gap:0;padding-inline:4px}
+.dock button{width:min(24.5%,9.6rem);flex-direction:column;gap:3px;font-size:clamp(11px,.78rem,14px);line-height:1.1;padding:3px 0}
+.dock button svg{width:21px;height:21px}
+.dock #cameraTab{color:var(--blue)}
+dialog:has(.course-actions){padding:0;overflow:hidden}
+#editor:has(.course-actions){max-height:84dvh;overflow:auto;padding:1rem 1rem 0;scroll-padding-bottom:85px}
+#editor .course-actions{position:sticky;bottom:0;display:grid;grid-template-columns:auto auto 1fr;gap:5px;background:var(--surface);padding:10px 0;border-top:1px solid var(--line)}
+#editor .course-actions button{padding-inline:6px;font-size:.85rem;min-height:44px}
+#editor .course-actions button.primary{grid-column:span 1}
+#courseError{grid-column:1/-1;color:var(--bad)}
+#courseError:empty{display:none}
+#editor:has(.course-actions) input{min-width:0;max-width:100%}
+.todo-image{display:block;width:100%;max-height:42dvh;object-fit:contain;border-radius:12px;margin:.6rem auto}
+
 .reminders { color: var(--ink); }
 .reminders [hidden] { display: none !important; }
 .reminders .rm-editor {
@@ -1059,7 +1073,10 @@ body:has(.reminders .rm-pending) #notice {
 <main class="width" id="app"></main>
 <section id="tools" hidden></section>
 <nav class="dock" aria-label="App navigation">
- <button id="appsTab" onclick="openApps()" aria-haspopup="dialog"><span data-icon="apps"></span>Apps</button>
+ <button id="homeTab" onclick="go('menu')"><span data-icon="home"></span>Home</button>
+ <button id="lastTab" onclick="lastTool()"><span data-icon="history"></span>Last app</button>
+ <button id="cameraTab" onclick="$('taskCamera').click()"><span data-icon="camera"></span>Camera</button>
+ <input id="taskCamera" type="file" accept="image/*" capture="environment" hidden onchange="captureTodo(this)">
  <button id="notesTab" onclick="go('notes')"><span data-icon="note"></span>Notes</button>
 </nav>
 <div id="notice" role="status" hidden></div>
@@ -1176,6 +1193,7 @@ body:has(.reminders .rm-pending) #notice {
 <script>
 'use strict';
 const paths={
+ home:'M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z',
  settings:'<path d="M9.5 3.6 10.2 2h3.6l.7 1.6.35 1.25 2.1 1.22 2.75-.35 1.8 3.13-1.7 2.2v2l1.7 2.2-1.8 3.12-2.75-.36-2.1 1.23L13.8 22h-3.6l-1.05-2.76-2.1-1.23-2.75.36-1.8-3.12 1.7-2.2v-2l-1.7-2.2 1.8-3.13 2.75.35 2.1-1.22Z"/><circle cx="12" cy="12" r="3.4"/>',
  plus:'M12 4v16M4 12h16',down:'m6 9 6 6 6-6',next:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',up:'m6 15 6-6 6 6',arrow:'M4 12h16m-6-6 6 6-6 6',
  out:'M6 18 18 6M7 6h11v11',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18"/>',
@@ -1268,10 +1286,27 @@ const setDefaults=()=>{
 };
 try{const data=JSON.parse(localStorage.getItem(key));if(data&&typeof data==='object'&&!Array.isArray(data))db=data;else if(data!=null)failed=true}catch{failed=true}
 setDefaults();
+// A preference or navigation save must never replace another tab’s work.
+const savedParts={training:JSON.stringify(db.training),lists:JSON.stringify(db.lists)};
+function storedHub(){
+ const data=JSON.parse(localStorage.getItem(key)??'{}');
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
+ return data;
+}
 function save(){
  try{
   if(failed)throw Error();
-  localStorage.setItem(key,JSON.stringify(db));
+  const stored=storedHub(),out={...db},updated={};
+  for(const part of ['training','lists']){
+   const next=JSON.stringify(db[part]),prior=savedParts[part];
+   const actual=stored[part]??(part==='training'?[]:{});
+   if(JSON.stringify(actual)!==prior){
+    if(next!==prior){msg('Another tab changed this list. Reopen before editing.');return false}
+    out[part]=actual;
+   }else updated[part]=next;
+  }
+  localStorage.setItem(key,JSON.stringify(out));
+  Object.assign(savedParts,updated);
   $('saveWarning')?.remove();return true;
  }catch{
   if(!$('saveWarning')){
@@ -1377,6 +1412,10 @@ function home(){
  ${links.length?'<div class="section-title"><h2>Quick links</h2></div>'+tileGrid(links,true):''}
  <footer><button class="plain" onclick="storeEdit()">${icon('store')}${db.store?'Store '+esc(db.store):'Set store'}</button><span class="offline">${esc(offline)}</span></footer>`;
 }
+function previousTool(){
+ return db.recent.map(id=>builtin.find(t=>t.id===id)).find(t=>t?.route&&t.route!==page()&&visible(t));
+}
+function lastTool(){const t=previousTool();if(t)go(t.route)}
 function openApps(){
  const list=ordered().filter(visible);
  const last=db.recent.map(id=>list.find(t=>t.id===id)).filter(Boolean);
@@ -1421,7 +1460,10 @@ function render(nav=false){
  if(nav&&tool)recent(tool.id);
  if(nav)window.scrollTo(0,0);
  document.title=(tool?tool.name+' · Lidl':'Lidl · Store tools');
- $('appsTab').classList.toggle('active',p!=='notes');
+ $('homeTab').classList.toggle('active',p==='menu');
+ const last=previousTool();
+ $('lastTab').disabled=!last;
+ $('lastTab').title=last?.name||'Open another app first';
  $('notesTab').classList.toggle('active',p==='notes');
  document.querySelector('.settings').classList.toggle('selected',['settings','arrange','links','notifications','add-remove','appearance'].includes(p));
  frames.forEach(frame=>frame.hidden=true);
@@ -1542,7 +1584,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.23 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.24 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -1603,7 +1645,7 @@ async function publishText(text,{copy=false,button=null,field=null}={}){
   if(button){button.disabled=false;button.removeAttribute('aria-busy')}
  }
 }
-function openPublishPreview(title,text){
+function openPublishPreview(title,text,canSend=null){
  if(!text?.trim()){msg('Nothing to publish yet');return}
  modal(title,`<label class="field">Message<textarea rows="10" id="publishPreview">${esc(text)}</textarea></label>
   <div class="actions"><button class="btn" type="button" id="previewCopy">${icon('copy')}Copy</button>
@@ -1612,6 +1654,7 @@ function openPublishPreview(title,text){
  const input=$('publishPreview'),status=$('previewStatus');
  for(const button of [$('previewCopy'),$('previewPublish')]){
   button.onclick=async()=>{
+   if(canSend&&!canSend()){status.textContent='Training changed or is unavailable. Keep any edits and reopen Training before sharing.';return}
    const copy=button.id==='previewCopy';
    if(!input.value.trim()){status.textContent='Enter a message first.';input.focus();return}
    status.textContent='';
@@ -1802,23 +1845,36 @@ function taskInfo(data){
 }
 function sortDone(l){l.sort((a,b)=>Number(a.done)-Number(b.done))}
 function editTask(t,i=-1){
+ if(t==='t')return trainingEditor(i);
  const list=listFor(t),task=list[i];
  modal(task?'Edit task':t==='t'?'Add training':t==='r'?'Add routine task':'Add task',
   '<label class="field">'+(t==='t'?'Course or follow-up':'Task')+'<textarea name="text" rows="3" autofocus required maxlength="4000">'+esc(task?.text)+'</textarea></label>'+
-  statusFields(task)+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" onclick="deleteTask(\''+t+'\','+i+')">Delete</button>':''),data=>{
+  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+statusFields(task)+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" onclick="deleteTask(\''+t+'\','+i+')">Delete</button>':''),data=>{
     const v=taskInfo(data);
     if(!v.text){$('editor').elements.text.focus();return}
-    if(task)Object.assign(task,v);else list.push({...v,done:false});
-    sortDone(list);save();dlg.close();render();
+    const before=list.slice();
+    if(task)list[i]={...task,...v};else list.push({...v,done:false});
+    sortDone(list);
+    if(!save()){
+     list.splice(0,list.length,...before);
+     $('editor').querySelector('.primary').textContent='Retry';return;
+    }
+    dlg.close();render();
   });
+ if(task?.photo)showTaskPhoto(task.photo,$('savedPhoto'));
 }
 function deleteTask(t,i){
  const list=listFor(t),[task]=list.splice(i,1);
- save();dlg.close();render();msg('Task deleted',()=>{list.splice(i,0,task);sortDone(list)});
+ if(!save()){list.splice(i,0,task);return}
+ if(task.photo)setTimeout(()=>removeUnusedPhoto(task.photo),10000);
+ dlg.close();render();msg('Task deleted',()=>{list.splice(i,0,task);sortDone(list)});
 }
 function toggleTask(t,i){
- const list=listFor(t);list[i].done=!list[i].done;
- sortDone(list);save();render();
+ if(t==='t')return toggleCourse(i);
+ const list=listFor(t),before=list.slice();list[i]={...list[i],done:!list[i].done};
+ sortDone(list);
+ if(!save())list.splice(0,list.length,...before);
+ render();
 }
 function move(t,i){
  const list=listFor(t);
@@ -1827,9 +1883,12 @@ function move(t,i){
  sortDone(list);save();render();
 }
 function taskText(task){
- return task.text+[task.assigned,task.priority].filter(Boolean).map(x=>' · '+x).join('');
+ return task.text+[task.assigned,task.priority,courseDue(task)].filter(Boolean).map(x=>' · '+x).join('');
 }
 function publishTasks(training){
+ if(training&&!trainingMatches(savedParts.training)){
+  render();msg('Training changed. Review the latest list before publishing.');return;
+ }
  const title=training?'Training':'To-do list',items=training?db.training:all();
  const done=items.filter(item=>item.done),open=items.filter(item=>!item.done);
  const lines=[db.store?'Store '+db.store+' · '+title:title];
@@ -1838,7 +1897,8 @@ function publishTasks(training){
  for(const [label,group] of [['Outstanding',open],['Complete',done]]){
   if(group.length)lines.push('',label,...group.map(item=>'• '+taskText(item)));
  }
- openPublishPreview('Publish '+title.toLowerCase(),lines.join('\n'));
+ const snapshot=training?JSON.stringify(db.training):null,previewDay=localDay();
+ openPublishPreview('Publish '+title.toLowerCase(),lines.join('\n'),training?()=>trainingMatches(snapshot)&&previewDay===localDay():null);
 }
 function taskPublishButton(training){
  const available=training?db.training.length:all().length;
@@ -1849,8 +1909,8 @@ function taskList(t){
  return `<div class="panel"><div class="row spread"><h2>${groupName[t]}</h2>
  <button class="plain" aria-label="Add to ${groupName[t]}" onclick="editTask('${t}')">${icon('plus')}Add</button></div>
  ${list.length?list.map((task,i)=>`<div class="task ${task.done?'done':''}" data-type="${t}" data-index="${i}">
- <button class="iconbtn tick" onclick="toggleTask('${t}',${i})" aria-label="${task.done?'Reopen':'Complete'} ${esc(task.text)}"><span>${task.done?icon('check'):''}</span></button>
- <button class="task-edit" onclick="editTask('${t}',${i})"><strong>${esc(task.text)}</strong><small>${task.priority?'<span class="'+(task.priority==='Urgent'?'danger':'')+'">'+esc(task.priority)+'</span>':''}${task.assigned?' · '+esc(task.assigned):''}</small></button>
+ <button class="iconbtn tick" onclick="toggleTask('${t}',${i})" aria-label="${task.done?'Reopen':'Complete'} ${esc(task.text)}${t==='t'&&task.assigned?' for '+esc(task.assigned):''}"><span>${task.done?icon('check'):''}</span></button>
+ <button class="task-edit" onclick="editTask('${t}',${i})"><strong>${task.photo?icon('camera')+' ':''}${esc(task.text)}</strong><small>${task.priority?'<span class="'+(task.priority==='Urgent'?'danger':'')+'">'+esc(task.priority)+'</span>':''}${task.assigned?' · '+esc(task.assigned):''}</small>${task.due?'<small class="'+(isLate(task)?'danger':'')+'">'+esc(courseDue(task))+'</small>':''}</button>
  ${t!=='t'&&!task.done&&i<list.filter(x=>!x.done).length-1?`<button class="iconbtn" aria-label="Move down" onclick="move('${t}',${i})">${icon('down')}</button>`:''}
  </div>`).join(''):'<p>No '+(t==='t'?'training items':t==='r'?'routine tasks':'additional tasks')+' yet.</p>'}</div>`;
 }
@@ -1927,7 +1987,7 @@ function refreshDraft(){
  });
 }
 function workPage(p){
- if(p==='training'){app.innerHTML=section('Training','menu',taskPublishButton(true))+'<p>Track courses and follow-ups for your team across shifts.</p>'+taskList('t');return}
+ if(p==='training'){refreshCourses();app.innerHTML=section('Training','menu',taskPublishButton(true))+'<p>Track courses and follow-ups for your team across shifts.</p>'+taskList('t');return}
  if(p==='history'){
   app.innerHTML=section('Handover history','handover')+(db.handovers.length?db.handovers.map((h,i)=>`<article class="panel"><h2>${dateLabel(h.date,{weekday:'short',month:'short',year:'numeric',day:'numeric'})} · ${esc(h.shift)}</h2><small>Saved ${new Date(h.savedAt).toLocaleString('en-GB')}</small><textarea aria-label="Saved handover" rows="6" readonly id="saved-${i}">${esc(h.text)}</textarea><div class="row"><button class="btn" onclick="sendText(this,false,'saved-${i}')">Copy</button><button class="btn" onclick="sendText(this,true,'saved-${i}')">${icon('share')}Publish</button></div></article>`).join(''):'<div class="panel">Save, copy or publish a handover to keep a dated copy here.</div>');return;
  }
@@ -1953,6 +2013,159 @@ function workPage(p){
   ${db.backup?.day===day&&db.backup.shift===shift?'<button class="plain" onclick="restoreRoutine()">Restore last backup</button>':''}
   ${openTasks().length?'<details><summary>Next five tasks</summary><ol>'+openTasks().slice(0,5).map(x=>'<li>'+esc(taskText(x))+'</li>').join('')+'</ol></details>':''}</div>`+
   taskList('r')+taskList('a')+'<button class="btn primary" onclick="go(\'handover\')">Create handover '+icon('arrow')+'</button>';
+}
+
+// Training is shared between shifts. A new assignment can be appended to a
+// newer list, but changing an existing row requires the original snapshot.
+function localDay(){
+ const d=new Date();
+ return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function isLate(t){return t.due&&!t.done&&t.due<localDay()}
+function courseDue(t){
+ return t.due?(isLate(t)?'Overdue · ':'Due ')+dateLabel(t.due+'T12:00:00',{day:'numeric',month:'short',year:'numeric'}):'';
+}
+function trainingMatches(base){
+ try{return JSON.stringify(storedHub().training??[])===base}catch{return false}
+}
+function refreshCourses(){
+ try{
+  const list=storedHub().training??[];
+  if(!Array.isArray(list))return false;
+  db.training=list;savedParts.training=JSON.stringify(list);return true;
+ }catch{return false}
+}
+function commitCourses(next,base){
+ if(!trainingMatches(base)||savedParts.training!==base)return false;
+ const old=db.training;
+ db.training=next;
+ if(save())return true;
+ db.training=old;return false;
+}
+function toggleCourse(i){
+ const list=db.training.slice(),course={...list[i],done:!list[i].done};
+ list[i]=course;sortDone(list);
+ if(!commitCourses(list,savedParts.training)){
+  render();msg('Could not update Training. Check the list and retry.');return;
+ }
+ render();
+ app.querySelectorAll('.tick')[list.indexOf(course)]?.focus();
+}
+function trainingEditor(i){
+ const course=db.training[i],base=savedParts.training;
+ modal(course?'Edit task':'Add training',
+  '<label class="field">Course or follow-up<textarea name="text" rows="2" autofocus required maxlength="4000">'+esc(course?.text)+'</textarea></label>'+
+  statusFields(course)+'<label class="field">Due date (optional)<input type="date" name="due" max="9999-12-31" value="'+esc(course?.due)+'"></label>'+
+  '<div class="actions course-actions"><small role="alert" id="courseError"></small>'+
+  (course?'<button type="button" class="plain danger" id="removeCourse">Delete</button>':'')+
+  '<button type="button" class="btn" onclick="dlg.close()">Cancel</button><button class="btn primary">'+(course?'Save changes':'Add task')+'</button></div>',data=>{
+   const v=taskInfo(data);
+   if(!v.text){$('editor').elements.text.focus();return}
+   if(data.get('due'))v.due=data.get('due');
+   if(!course&&!refreshCourses())return failure();
+   const list=db.training.slice();
+   const item={...v,done:!!course?.done};
+   if(course)list[i]=item;else list.push(item);
+   sortDone(list);
+   if(!commitCourses(list,course?base:savedParts.training))return failure();
+   dlg.close();render();app.querySelectorAll('.task-edit')[list.indexOf(item)]?.focus();
+ });
+ function failure(){
+  if(course&&!trainingMatches(base)){
+   $('courseError').textContent='Training changed. Copy your edits and reopen the course.';return;
+  }
+  $('courseError').textContent='Not saved. Check storage and retry.';
+  $('editor').querySelector('.primary').textContent='Retry';
+ }
+ if(course)$('removeCourse').onclick=()=>{
+  const list=db.training.slice();list.splice(i,1);
+  if(!commitCourses(list,base))return failure();
+  dlg.close();render();
+  msg('Task deleted',()=>{
+   const restored=list.slice();restored.splice(i,0,course);
+   if(!commitCourses(restored,JSON.stringify(list))){msg('Could not restore. Check Training.');return false}
+  });
+ };
+}
+window.addEventListener('focus',()=>{if(page()==='training'&&!dlg.open)render()});
+
+// Photo bytes stay in this origin's IndexedDB. Only a reference goes into a task.
+function photoStore(op,id,blob){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('total-task-photos',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('images');
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const database=open.result;
+   const tx=database.transaction('images',op==='get'?'readonly':'readwrite');
+   const store=tx.objectStore('images');
+   const request=op==='put'?store.put(blob,id):store[op](id);
+   tx.oncomplete=()=>resolve(request.result);
+   tx.onabort=()=>reject(tx.error);
+   database.close();
+  };
+ });
+}
+function removeUnusedPhoto(id){
+ try{
+  if(!JSON.stringify(storedHub().lists??{}).includes(id))photoStore('delete',id).catch(()=>{});
+ }catch{}
+}
+async function showTaskPhoto(id,img){
+ try{
+  const bytes=await photoStore('get',id);
+  if(!bytes)throw Error();
+  const blob=new Blob([bytes],{type:'image/jpeg'});
+  if(!img.isConnected)return;
+  const src=URL.createObjectURL(blob);
+  img.src=src;
+  dlg.addEventListener('close',()=>URL.revokeObjectURL(src),{once:true});
+ }catch{img.alt='Photo unavailable on this device'}
+}
+async function captureTodo(input){
+ const file=input.files[0];input.value='';
+ if(!file)return;
+ syncShift();
+ const d=day,s=shift;
+ const preview=URL.createObjectURL(file);
+ let busy=false;
+ modal('Photo to-do','<small>'+days[d]+' · '+s+' · Additional tasks</small>'+
+  '<img class="todo-image" id="photoPreview" alt="New to-do photo">'+
+  '<label class="field">Task<input name="text" maxlength="4000" placeholder="Photo task"></label>'+
+  statusFields()+'<small role="alert" id="photoError"></small>'+actions('Add to list'),async data=>{
+   if(busy||!blob)return;
+   busy=true;button.disabled=true;
+   const id=uid(),list=shiftList(d,s).a;
+   try{
+    await photoStore('put',id,await blob.arrayBuffer());
+    if(!button.isConnected||!dlg.open){removeUnusedPhoto(id);return}
+    const item={...taskInfo(data),done:false,photo:id};
+    item.text||='Photo task';
+    list.push(item);sortDone(list);
+    if(!save()){list.splice(list.indexOf(item),1);removeUnusedPhoto(id);throw Error()}
+    dlg.close();go('tasks');
+    if(day!==d||shift!==s)chooseShift(d,s);
+    app.querySelectorAll('.task[data-type="a"]')[list.indexOf(item)]?.scrollIntoView({block:'center'});
+    msg('Photo added to '+days[d]+' · '+s);
+   }catch{
+    error.textContent='Photo not saved. Check available storage and retry.';
+    busy=false;button.disabled=false;
+   }
+  });
+ const img=$('photoPreview'),button=$('editor').querySelector('.primary'),error=$('photoError');
+ let blob;
+ button.disabled=true;
+ dlg.addEventListener('close',()=>URL.revokeObjectURL(preview),{once:true});
+ try{
+  img.src=preview;await img.decode();
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.84));
+  if(!blob)throw Error();
+  button.disabled=false;
+ }catch{error.textContent='Cannot read this photo. Try a JPEG or PNG.'}
 }
 
 ;
