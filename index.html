@@ -754,8 +754,9 @@ body:has(.reminders .rm-pending) #notice {
 .rt-checks button span{font-weight:450;flex:1}
 .rt-checks button strong{width:7rem}
 .rt-checks button svg{color:var(--muted);width:16px}
-.rt-gaps{background:color-mix(in srgb,#e3a246 8%,var(--surface));border-color:color-mix(in srgb,#e3a246 40%,var(--line));padding:1rem;font-size:.9rem}
-.rt-gaps summary{color:var(--ink)}
+.rt-gaps{background:color-mix(in srgb,#e3a246 8%,var(--surface));border-color:color-mix(in srgb,#e3a246 40%,var(--line));font-size:.9rem;margin:.35rem 0;padding:0 .85rem;border-radius:13px}
+.rt-gaps summary{color:var(--ink);padding-block:.75em;min-height:44px;cursor:pointer}
+.rt-gaps[open]{padding-bottom:.75rem}
 .rt-gaps ul{padding-left:1.15rem;margin-bottom:.2rem}
 .rt .segments{border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,var(--base))}
 .rt-dates,.rt-figures{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.55rem;margin:1.25rem 0}
@@ -806,12 +807,12 @@ body:has(.reminders .rm-pending) #notice {
 .rt-options label,.rt-days label{font-size:.84rem;line-height:1.35}
 .rt-days input{display:block;margin-top:.3rem}
 /* The fields scroll between the title and actions. Save never covers an input. */
-#dlg:has(.rt-profile-fields,.rt-forecast-fields){max-height:92dvh;padding:0;overflow:hidden}
-#editor:has(.rt-profile-fields,.rt-forecast-fields){display:flex;flex-direction:column;max-height:92dvh;--inset:clamp(.9rem,4vw,1.35rem)}
-#editor:has(.rt-profile-fields,.rt-forecast-fields)>.row{flex:none;padding:.55rem var(--inset);border-bottom:1px solid var(--line)}
-#editor:has(.rt-profile-fields,.rt-forecast-fields) h2{max-height:13dvh;overflow:auto}
-#editor:has(.rt-profile-fields,.rt-forecast-fields) .iconbtn{width:44px;min-height:44px}
-.rt-profile-fields,.rt-forecast-fields{padding:.35rem var(--inset);overflow:auto;overscroll-behavior:contain;scroll-padding-block:.6rem}
+#dlg:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields){max-height:92dvh;padding:0;overflow:hidden}
+#editor:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields){display:flex;flex-direction:column;max-height:92dvh;--inset:clamp(.9rem,4vw,1.35rem)}
+#editor:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields)>.row{flex:none;padding:.55rem var(--inset);border-bottom:1px solid var(--line)}
+#editor:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields) h2{max-height:13dvh;overflow:auto}
+#editor:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields) .iconbtn{width:44px;min-height:44px}
+.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields{padding:.35rem var(--inset);overflow:auto;overscroll-behavior:contain;scroll-padding-block:.6rem}
 .rt-profile-fields .pair{align-items:end}
 .rt-profile-fields .option,.rt-profile-fields summary{min-height:44px;cursor:pointer}
 .rt-profile-fields .option{gap:.45rem}
@@ -830,7 +831,7 @@ body:has(.reminders .rm-pending) #notice {
 .rt .list-line[id^=rt-person-]{scroll-margin-block:calc(var(--top) + env(safe-area-inset-top) + .6rem) calc(var(--dock) + env(safe-area-inset-bottom) + .6rem)}
 .rt .segments button,.rt-checks :is(button,summary),.rt .section-title button,.rt .section-title+button.plain{min-height:44px}
 @media(max-height:420px){
- #editor:has(.rt-profile-fields,.rt-forecast-fields)>.row,.rt-editor-error+.actions{padding-block:.3rem}
+ #editor:has(.rt-profile-fields,.rt-forecast-fields,.rt-duty-fields)>.row,.rt-editor-error+.actions{padding-block:.3rem}
 }
 .rt-forecast{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:.55rem;align-items:center;font-size:.9rem;margin:1rem 0}
 .rt-forecast input{padding-inline:.45rem;text-align:right;font-variant-numeric:tabular-nums}
@@ -882,18 +883,36 @@ body:has(.reminders .rm-pending) #notice {
 .rt-result > small{margin-top:.45rem}
 .rt-result .row:last-child{margin-top:.8rem}
 .rt-result .btn{flex:1;padding:.45rem .25rem;font-size:.88rem}
-.rt-result + .rt-dates,.rt .segments + .rt-dates{margin:1rem 0 .7rem}
-.rt-dates + .section-title{margin:.5rem 0 .6rem}
-.rt-floor{overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.rt-result + .rt-dates,.rt .segments + .rt-dates{margin-block:1rem .7rem}
+/* Keep the date and the floor-plan headings in view beneath the app bar. */
+.rt{--rt-header:calc(var(--top) + env(safe-area-inset-top));--rt-day:46px}
+.rt-dates + .section-title{margin:.35rem 0;position:sticky;top:var(--rt-header);height:var(--rt-day);background:var(--base);z-index:4}
+.rt-dates + .section-title .plain{flex:none}
+.rt-dates + .section-title h2{font-size:clamp(1rem,4.5vw,1.25rem);white-space:nowrap}
+.rt-gaps.rt-cover{padding:0;border:0;margin:0 .85rem 0 auto;background:none}
+.rt-cover summary{display:flex;align-items:center;gap:.3rem;padding:0 .55rem;border-radius:12px;font-size:.84rem;background:color-mix(in srgb,#e3a246 20%,var(--surface))}
+.rt-cover summary::-webkit-details-marker{display:none}
+.rt-cover summary .icon{width:14px}
+.rt-cover[open] summary .icon{transform:rotate(180deg)}
+.rt-cover ul{position:absolute;top:100%;right:0;width:min(100%,420px);max-height:calc(95dvh - var(--rt-header) - var(--rt-day) - var(--dock) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #102a4626;margin:0;padding:.75rem 1rem .75rem 2rem}
+.rt-cover li+li{margin-top:.55rem}
+@media(max-width:540px){.rt-cover-label{display:none}}
+@media(max-width:380px){
+ .rt-gaps.rt-cover{margin-right:.48rem}
+ .rt-cover summary{gap:.18rem;padding-inline:.35rem;font-size:.78rem}
+ .rt-dates + .section-title .plain .icon{display:none}
+}
+.rt-dates button,.rt-gaps summary{scroll-margin-top:calc(var(--rt-header) + var(--rt-day) + .5rem)}
+.rt-floor{margin-top:.6rem;overflow:clip;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .rt-duty,.rt-columns{display:grid;grid-template-columns:minmax(0,.95fr) minmax(7.4em,1fr) minmax(0,1.3fr);align-items:center;gap:.6rem;width:100%;text-align:left;padding:.77rem 1.15rem;font-size:.98rem;line-height:1.35}
-.rt-columns{background:var(--soft);color:var(--blue);font-weight:650}
+.rt-columns{position:sticky;top:calc(var(--rt-header) + var(--rt-day));z-index:3;background:var(--soft);color:var(--blue);font-weight:650}
 .rt-columns span{font-size:.9em}
-.rt-duty{font-weight:450;min-height:49px}
+.rt-duty{font-weight:450;min-height:49px;scroll-margin-block:calc(var(--rt-header) + var(--rt-day) + 3rem) calc(var(--dock) + env(safe-area-inset-bottom) + .5rem)}
 .rt-duty>span:first-of-type{font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.035em}
 .rt-duty>span:last-child{color:var(--blue);font-weight:550}
 .rt-duty+.rt-duty{border-top:1px solid var(--line)}
 .rt-duty:focus-visible,.rt-duty:hover{background:var(--soft)}
-.rt-group{padding:.5rem 1.15rem;font-size:.75rem;letter-spacing:.05em;font-weight:650;text-transform:uppercase;color:var(--muted);background:var(--base);border-block:1px solid var(--line)}
+.rt-group{margin:0;padding:.5rem 1.15rem;font-size:.75rem;letter-spacing:.05em;font-weight:650;text-transform:uppercase;color:var(--muted);background:var(--base);border-block:1px solid var(--line)}
 .rt-hint{text-align:center;margin:.65rem auto}
 .rt-foot{align-items:center}
 .rt-foot.rt-week-actions{margin:.1rem 0 .45rem}
@@ -902,9 +921,27 @@ body:has(.reminders .rm-pending) #notice {
 .rt .empty progress+p{margin-bottom:.4rem}
 #rt-error:not(:empty){margin:.7rem 0}
 @media(max-width:600px){
- .rt-columns,.rt-duty{padding:.7rem .7rem;font-size:clamp(.75rem,3.54vw,.94rem);gap:.35rem;grid-template-columns:minmax(0,.9fr) minmax(7.15em,1.06fr) minmax(0,1.23fr)}
+ .rt-columns,.rt-duty{padding:.7rem .7rem;font-size:clamp(.77rem,calc(.5rem + 1.6vw),.94rem);gap:.35rem;grid-template-columns:minmax(0,.9fr) minmax(7.15em,1.06fr) minmax(0,1.23fr)}
  .rt-group{padding:.44rem .7rem;font-size:.69rem}
  .rt-result .btn{font-size:.84rem}
+}
+@media(max-width:367px){
+ .rt.width:has(.rt-dates){width:100%;padding-inline:12px}
+ .rt-dates{gap:1px;width:auto;margin-inline:-9px}
+ .rt-dates button{border-radius:9px}
+ .rt-duty,.rt-columns{padding-inline:.45rem;gap:.27rem;grid-template-columns:minmax(0,.92fr) minmax(6.8em,1fr) minmax(0,1.27fr)}
+ .rt-columns span{font-size:.84em}
+}
+.rt-duty-fields p{margin:.4rem 0;font-size:.9rem}
+.rt-duty-fields .field{margin:.5rem 0}
+.rt-duty-fields textarea{overflow-wrap:anywhere;line-height:1.35;resize:none}
+.rt-duty-fields small{margin-bottom:.5rem}
+@media(max-height:430px){
+ .rt-columns{padding-block:.35rem}
+ .rt-duty-fields p{margin:0;font-size:.8rem}
+ .rt-duty-fields .field{margin:.2rem 0}
+ .rt-duty-fields .field textarea{height:4em;margin-top:.15rem;padding:.32rem .65rem}
+ .rt-duty-fields small{font-size:.78rem;margin:0}
 }
 .rt-table .rt-suspect th:first-child{border-left:4px solid var(--bad)}
 .rt-table .rt-suspect th span{color:var(--bad)}
@@ -1505,7 +1542,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.21 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.22 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2817,13 +2854,16 @@ function renderNotifications(container) {
     if (start == null || end == null || start === end || (!start && end === 1440)) return;
     return {start, end: end < start ? end + 1440 : end};
   }
-  // Find distinct people for the duties in each time window. Prefer covering more duties,
-  // then the earlier listed duties, then fewer emergency assignments and the best ranks.
-  // There are at most four duties per window, even when a full week's staff are present.
-  function allocate(people, duties, assign, warnings) {
+  // Match duties within a window together. There are at most five, so only
+  // 32 combinations to track even with a full week's staff present.
+  function allocate(people, duties, assign, missing) {
     const inWindow = (d, p) => !d.applies || d.applies(p);
     duties = duties.filter(d => !people.some(p => p.reserved === (d.key || d.skill) && inWindow(d, p)));
-    const best = new Map([[0, {cost: 0, picks: []}]]);
+    // For the same cover prefer ordinary staff over backups. Keep the senior
+    // opener on Freshness, then a second manager on freezer where possible.
+    const compare = (a, b) => a.backups - b.backups || a.freshness - b.freshness ||
+      a.freezer - b.freezer || a.cost - b.cost;
+    const best = new Map([[0, {backups: 0, freshness: 0, freezer: 0, cost: 0, picks: []}]]);
     for (const p of people) {
       if (p.task) continue;
       const costs = duties.map(d => inWindow(d, p) ? d.rate(p) : Infinity);
@@ -2831,9 +2871,15 @@ function renderNotifications(container) {
         duties.forEach((d, i) => {
           const bit = 1 << (duties.length - i - 1);
           if (mask & bit || !Number.isFinite(costs[i])) return;
-          const next = mask | bit, cost = state.cost + costs[i];
-          if (best.has(next) && best.get(next).cost <= cost) return;
-          best.set(next, {cost, picks: [...state.picks, [d, p]]});
+          const next = mask | bit;
+          const candidate = {
+            backups: state.backups + (p.backup(d.skill) ? 1 : 0),
+            freshness: d.skill === 'freshness' ? p.seniority : state.freshness,
+            freezer: d.skill === 'freezer' ? (p.manager ? p.seniority : 100) : state.freezer,
+            cost: state.cost + costs[i]
+          };
+          if (best.has(next) && compare(best.get(next), candidate) <= 0) return;
+          best.set(next, {...candidate, picks: [...state.picks, [d, p]]});
         });
       }
     }
@@ -2846,8 +2892,8 @@ function renderNotifications(container) {
     }
     duties.forEach((d,i) => {
       const pick = winner.picks.find(([duty]) => duty === d);
-      if (!pick) warnings.push(d.missing);
-      else assign(pick[1], d.skill, d.label, i);
+      if (!pick) missing(d.missing, d.applies);
+      else assign(pick[1], d.skill, d.label, d.order ?? i);
     });
   }
 
@@ -2869,23 +2915,24 @@ function renderNotifications(container) {
 
     // An early close such as Christmas Eve may have several afternoon shifts finishing
     // together before 22:00. One mid-shift ending at 18:00 does not imply an early close.
-    const evening = scheduled.filter(p => p.start >= 660 && p.start < 1080 && p.end >= 1080 && p.end <= 1500);
+    const evening = scheduled.filter(p => !p.person.leaving && !cleaningOnly(p.person) &&
+      p.start >= 660 && p.start < 1080 && p.end >= 1080 && p.end <= 1500);
     const last = Math.max(0, ...evening.map(p => p.end));
     const early = last < 1320 && evening.filter(p => p.end >= last - 30).length >= 3;
     const closeFrom = early ? last - 30 : 1320;
-    const active = [];
+    const active = [], unknown = [];
     for (const p of scheduled) {
       const {person, start, end} = p;
       p.group = start >= 1080 && end >= 1560 ? 'Night'
         : start >= 660 && end >= closeFrom ? 'Close' : start >= 540 ? 'Mid' : 'Morning';
       p.manager = ['SM', 'DSM', 'ShM'].includes(person.role);
-      const training = person.skills ?? (p.manager ? ['freshness', 'freezer', 'cashing'] : []);
+      const training = person.unverified ? [] : person.skills ?? (p.manager ? ['freshness', 'freezer', 'cashing'] : []);
       p.hasTraining = training.length > 0;
       p.can = key => training.includes(key);
       p.backup = key => person.emergency?.includes(key);
       p.priority = (key, fallback = 10) => {
         const pref = person.priority?.[key] ?? fallback;
-        return (p.backup(key) ? 1000 : 0) + (Number.isFinite(pref) ? Math.max(0, Math.min(99, pref)) : 10);
+        return Number.isFinite(pref) ? Math.max(0, Math.min(99, pref)) : 10;
       };
       p.seniority = p.priority('management', rank[person.role] ?? 30);
       if (person.leaving) {
@@ -2899,6 +2946,7 @@ function renderNotifications(container) {
         p.reserved = 'cleaning';
         if (p.group === 'Morning') active.push(p);
       } else {
+        if (person.unverified && !p.task) unknown.push(p);
         const conflict = (person.groups?.length && !person.groups.includes(p.group)) ||
           (person.earliest && start < mins(person.earliest)) ||
           (p.group === 'Night' && !(p.can('night') || p.can('nightLead')));
@@ -2922,47 +2970,50 @@ function renderNotifications(container) {
       }
     }
     const group = value => active.filter(p => p.group === value);
+    // An unverified shift can only resolve a missing skill if it actually
+    // spans that duty. Headcounts and shift conflicts always stay visible.
+    const unconfirmed = [];
+    const missing = (text, applies) => {
+      warnings.push(text);
+      if (unknown.some(p => !applies || applies(p))) unconfirmed.push(text);
+    };
     const assign = (p, skill, label, order) => {
       p.task = label ?? skills[skill];
       p.order = order;
       if (p.backup(skill)) trainingCheck('Confirm ' + p.person.name + ' for emergency ' + skills[skill].toLowerCase() + ' cover.');
     };
-    const night = group('Night');
-    if (!closed && scheduled.some(p => !p.person.leaving && p.group === 'Night') &&
-        !night.some(p => p.reserved === 'nightLead')) {
-      const leads = night.filter(p => !p.task && p.can('nightLead')).sort((a,b) => a.priority('nightLead') - b.priority('nightLead'));
-      if (leads.length) assign(leads[0], 'nightLead', null, 0);
-      else warnings.push('No trained night lead on this shift.');
-    }
+    const nightDuties = scheduled.some(p => !p.person.leaving && p.group === 'Night') ? [{
+      skill: 'nightLead', missing: 'No trained night lead on this shift.',
+      applies: p => p.group === 'Night',
+      rate: p => p.can('nightLead') ? p.priority('nightLead') : Infinity
+    }] : [];
     if (!closed && day !== 6) {
-      const openers = group('Morning').filter(p => p.start <= 300 && p.end > 300);
-      const managers = openers.filter(p => p.manager && !p.task).sort((a,b) => a.seniority - b.seniority);
-      if (!openers.some(p => p.reserved === 'freshness')) {
-        const senior = managers.find(p => p.can('freshness'));
-        if (senior) assign(senior, 'freshness', null, -2);
-        else warnings.push('05:00 freshness needs a manager.');
-      }
-      const second = !openers.some(p => p.reserved === 'freezer') && managers.find(p => !p.task && p.can('freezer'));
-      if (second) assign(second, 'freezer', null, -1);
-      const opening = (skill, missing) => ({
-        skill, missing, rate: p => p.can(skill) ? p.priority(skill) : Infinity
+      const opening = (skill, missing, order) => ({
+        skill, missing, order,
+        applies: p => p.start <= 300 && p.end > 300,
+        rate: p => p.can(skill) && (skill !== 'freshness' || p.manager) ? p.priority(skill) : Infinity
       });
-      const duties = [
-        opening('bakery', '05:00 baker needed.'),
-        opening('cleaning', '05:00 cleaner needed.')
-      ];
-      // Keep the only on-duty baker in the bakery when they also know freezer.
-      if (!second) duties.splice(1, 0, opening('freezer', '05:00 freezer delivery needs cover.'));
-      allocate(openers, duties, assign, warnings);
+      allocate(group('Morning'), [
+        opening('freshness', '05:00 freshness needs a manager.', -2),
+        opening('bakery', '05:00 baker needed.', 0),
+        opening('freezer', '05:00 freezer delivery needs cover.', -1),
+        opening('cleaning', '05:00 cleaner needed.', 1)
+      ], assign, missing);
 
-      const starters = group('Morning').filter(p => p.start >= 360 && p.start < 480);
+      const scoStart = p => p.start >= 360 && p.start < 480;
+      const starters = group('Morning').filter(scoStart);
       for (const p of starters) {
-        // A time-based suggestion is only provisional before team setup.
-        // An empty skill list on a saved profile is not SCO approval.
-        if (!p.task && (p.can('scos') || (!p.hasTraining && !p.person.id))) assign(p, 'scos', null, 4);
+        // Bare legacy rows can carry a provisional suggestion. A photo draft
+        // marks unknown colleagues unverified, just like the saved week.
+        const provisional = !p.person.unverified && !p.person.id && !p.hasTraining;
+        if (!p.task && (provisional || (p.can('scos') && !p.backup('scos')))) assign(p, 'scos', null, 4);
       }
       const scos = starters.filter(p => !p.manager && (p.reserved === 'scos' || p.task === skills.scos));
-      if (!scos.length) warnings.push('06:00 or 07:00 SCOs need a CA.');
+      if (!scos.length) {
+        const backup = starters.find(p => !p.manager && !p.task && p.can('scos'));
+        if (backup) {assign(backup, 'scos', null, 4); scos.push(backup);}
+        else missing('06:00 or 07:00 SCOs need a CA.', scoStart);
+      }
       if (!scos.some(p => p.can('scos') || p.reserved) &&
           starters.some(p => !p.manager && !p.hasTraining && !p.reserved))
         trainingCheck('Confirm SCO training for the 06:00 or 07:00 CA.');
@@ -2971,6 +3022,7 @@ function renderNotifications(container) {
       if (closers < 5) warnings.push(closers + ' of 5 closing colleagues covered.');
 
       const eveningDuties = [
+        ...nightDuties,
         {skill: 'cashing', key: 'runClose', label: 'Run close', missing: 'No closing manager available.',
           applies: p => p.group === 'Close',
           rate: p => p.manager && p.can('cashing')
@@ -2988,33 +3040,29 @@ function renderNotifications(container) {
           rate: p => p.can('limitedOffer') ? p.priority('limitedOffer') + ({Close: 0, Mid: 10, Morning: 12, Night: 30})[p.group] : Infinity}
       );
       // One duty per person prevents a closing lead being asked to run a launch at the same time.
-      allocate(active, eveningDuties, assign, warnings);
+      allocate(active, eveningDuties, assign, missing);
     } else if (!closed) {
       // Sunday has its own trading pattern. Only the launch and night lead are specified.
-      allocate(active, [{skill: 'nonFood', missing: 'Sunday morning non-food needs cover.',
+      allocate(active, [...nightDuties, {skill: 'nonFood', missing: 'Sunday morning non-food needs cover.',
         applies: p => p.start < 720,
-        rate: p => p.can('nonFood') ? p.priority('nonFood') : Infinity}], assign, warnings);
+        rate: p => p.can('nonFood') ? p.priority('nonFood') : Infinity}], assign, missing);
     }
 
     for (const p of active) {
       if (p.task) continue;
-      if (p.group === 'Night') p.task = p.can('delivery') ? 'Delivery' : 'Night cover';
-      else if (p.group === 'Close' && p.can('cashing') && !p.can('freshness')) p.task = 'Cashing up / SCOs';
-      else if (p.can('delivery')) p.task = 'Delivery';
-      else if (p.can('scos')) p.task = 'SCOs';
-      else if (p.can('bakery') && !p.backup('bakery')) p.task = 'Bakery';
-      else if (p.can('cleaning')) p.task = 'Cleaning';
+      // Optional suggestions never call on an emergency skill.
+      const regular = skill => p.can(skill) && !p.backup(skill);
+      if (p.group === 'Night') p.task = regular('delivery') ? 'Delivery' : 'Night cover';
+      else if (p.group === 'Close' && regular('cashing') && !p.can('freshness'))
+        p.task = regular('scos') ? 'Cashing up / SCOs' : 'Cashing up';
+      else if (regular('delivery')) p.task = 'Delivery';
+      else if (regular('scos')) p.task = 'SCOs';
+      else if (regular('bakery')) p.task = 'Bakery';
+      else if (regular('cleaning')) p.task = 'Cleaning';
       else p.task = p.manager ? 'Management' : generalDuty(p);
     }
     scheduled.sort((a,b) => groups.indexOf(a.group)-groups.indexOf(b.group) || a.start-b.start || a.order-b.order);
-    const unknown=scheduled.filter(p=>!p.person.leaving&&p.person.unverified);
-    const coverage=warnings.filter(w=>!team.includes(w));
-    // Without a profile we can count people, but cannot assert a shortage of trained staff.
-    const gaps=[],unconfirmed=[];
-    for(const text of coverage){
-      const missingSkills=unknown.length&&!/closing colleagues covered|still has a shift|closed day|mid-shift/.test(text);
-      (missingSkills?unconfirmed:gaps).push(text);
-    }
+    const gaps = warnings.filter(w => !team.includes(w) && !unconfirmed.includes(w));
     return {gaps,team,unconfirmed,unreadable,assignments: scheduled.map(({index, group, task}) => ({index, group, task})), warnings};
   };
 })();
@@ -3180,6 +3228,9 @@ const rota=(()=>{
   return iso(date(value,-((date(value).getDay()+6)%7)));
  }
  const thisWeek=()=>monday(iso(new Date()));
+ // A saved week used to fall back to Monday on every cold start. Set the day
+ // before the first draw, including offline starts and days with no shifts.
+ if(state.selected===thisWeek())selectedDay=today();
  function weekTitle(value){
   const d=date(value,3),jan=new Date(d.getFullYear(),0,1,12),n=1+Math.floor(Math.round((d-jan)/86400000)/7);
   return 'Week '+n+' · '+dateLabel(date(value),{day:'numeric',month:'short'})+' – '+dateLabel(date(value,6),{day:'numeric',month:'short',year:'numeric'});
@@ -3477,7 +3528,7 @@ const rota=(()=>{
   }
  }catch{}
  function firstDay(w,key){
-  if(key===thisWeek()&&w.plans[today()]?.assignments.length)return today();
+  if(key===thisWeek())return today();
   return Math.max(0,w.plans.findIndex(p=>p.assignments.length));
  }
  function createPlans(list,scheduled){
@@ -3926,7 +3977,7 @@ const rota=(()=>{
     });
     for(const r of result.rows||[]){
      d.rows.push({...(isFile?{reportName:String(r.reportName||r.name||'').trim().slice(0,70)}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:reviewNumber(r.hours),
-      duties:dayArray(i=>String(r.duties?.[i]||'').trim().slice(0,90))});
+      duties:dayArray(i=>String(r.duties?.[i]||'').replace(/[\r\n]+/g,' ').trim().slice(0,90))});
     }
    }
    if(!isFile){
@@ -4041,7 +4092,11 @@ const rota=(()=>{
   if(summary)previewChanges();
   if(update)update.onchange=()=>{review.updateProfiles=update.checked;previewChanges()};
   const dateInput=$('rt-date');
-  dateInput.onchange=()=>{review.monday=monday(dateInput.value);review.unknownDate=!review.monday;dateInput.value=review.monday;balance();storeDraft()};
+  dateInput.onchange=()=>{
+   const key=monday(dateInput.value);
+   if(review.photo&&key&&key!==review.monday)selectedDay=firstDay(review,key);
+   review.monday=key;review.unknownDate=!key;dateInput.value=key;balance();storeDraft();
+  };
   app.querySelectorAll('[data-field]').forEach(input=>{
    const {row,field,idx}=input.dataset;
    if(review.photo){
@@ -4181,6 +4236,20 @@ const rota=(()=>{
    $('rt-mode').focus();$('rt-mode').scrollIntoView({block:'center'});return;
   }
   const merge=review.mode==='merge',unmatched=(prior?.rows||[]).filter(r=>!seen.has(r.id));
+  // A page usually contains shifts without their locally edited duties. Match
+  // the same person, weekday and exact shift before carrying a duty forward.
+  // Only change candidate rows, so cancellation and Undo keep the originals.
+  const incoming=new Map(roster.map(r=>[r.id,r]));
+  let dutyChanges=0;
+  for(const old of prior?.rows||[]){
+   const next=incoming.get(old.id);
+   if(!next&&merge)continue;
+   old.duties?.forEach((task,i)=>{
+    if(!task||!shiftFormat.test(old.days[i]))return;
+    if(merge&&next.days[i]===old.days[i]&&!next.duties[i])next.duties[i]=task;
+    if(next?.duties[i]!==task)dutyChanges++;
+   });
+  }
   const updateText=merge?'Matching shifts will change. Other rows will stay.':'The new report will replace all shifts. '+unmatched.length+' old rows will be removed. Team profiles will stay.';
   const w={rows:merge?[...roster,...unmatched]:roster};
   for(const k of ['units','scheduled'])w[k]=review[k].map((n,i)=>n??(merge?prior?.[k]?.[i]:null)??null);
@@ -4188,6 +4257,7 @@ const rota=(()=>{
   if(review.unknownDate)warnings.push('The date was not clear. Use Monday '+dateLabel(date(key))+'?');
   if(hasWeekData(prior)){
    warnings.push('Update '+weekTitle(key)+'? '+(prior.rows.length?updateText:'This week already has forecast figures or hours.'));
+   if(dutyChanges)warnings.push(dutyChanges+' saved '+(dutyChanges===1?'responsibility':'responsibilities')+' will change or be removed.');
    if(!merge&&['units','scheduled'].some(k=>prior[k]?.some((n,i)=>n!=null&&w[k][i]==null)))
     warnings.push('Missing forecast units or daily hours will clear the previous figures.');
   }
@@ -4407,27 +4477,40 @@ const rota=(()=>{
  }
  function floor(w,key,list){
   const i=selectedDay,report=w.plans[i];
-  const tabs=dayArray(j=>`<button aria-label="${days[j]}" aria-pressed="${i===j}" onclick="rota.showDay(${j})">${days[j].slice(0,3)}<strong>${date(key,j).getDate()}</strong></button>`).join('');
+  const tabs=dayArray(j=>`<button type="button" aria-label="${esc(dayHeading(key,j))}" aria-pressed="${i===j}" onclick="rota.showDay(${j})">${days[j].slice(0,3)}<strong>${date(key,j).getDate()}</strong></button>`).join('');
   const sections=groups.map((g,group)=>{
    const people=report.assignments.filter(a=>a.group===g&&!list[a.index].leaving);
    if(!people.length)return '';
-   return `<div class="rt-group">${['Morning','Mid-shift','Closing','Nights'][group]}</div>`+people.map(a=>{
+   return `<h3 class="rt-group">${['Morning','Mid-shift','Closing','Nights'][group]}</h3>`+people.map(a=>{
     const r=list[a.index];
-    return `<button class="rt-duty" type="button" onclick="rota.duty(${a.index})">
+    return `<button class="rt-duty" id="rt-duty-${a.index}" type="button" onclick="rota.duty(${a.index})">
      <strong>${esc(r.name)}</strong><span>${esc(r.days[i].replace('-','–'))}</span><span>${esc(a.task)}</span></button>`;
    }).join('');
   }).join('');
   const notices=(title,items,extra='')=>items.length?`<details class="rt-gaps ${extra}"><summary>${title} · ${items.length}</summary><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'';
   const unknown=report.assignments.map(a=>list[a.index]).filter(r=>r.unverified&&!r.leaving);
   const training=unknown.length?['Add roles and skills in Team for '+unknown.map(r=>r.name).join(', ')+'.']: [];
-  const warning=notices('Staffing & cover',report.gaps||report.warnings)+
-   notices('Team information',[...training,...(report.team||[]).filter(t=>!unknown.some(r=>t.includes(r.name)))],'rt-info')+
+  const gaps=report.gaps||report.warnings;
+  const cover=gaps.length?`<details class="rt-gaps rt-cover"><summary aria-label="Staffing and cover, ${gaps.length} checks"><span class="rt-cover-label">Staffing &amp; </span>Cover <b>${gaps.length}</b>${icon('down')}</summary>
+   <ul>${gaps.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'';
+  const warning=notices('Team information',[...training,...(report.team||[]).filter(t=>!unknown.some(r=>t.includes(r.name)))],'rt-info')+
    (report.unconfirmed?.length?`<details class="rt-gaps rt-info"><summary>Cover awaiting team details</summary><small>These checks depend on which colleagues are trained.</small><ul>${report.unconfirmed.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'');
-  return `<div class="rt-dates">${tabs}</div><div class="section-title"><h2>${esc(dayHeading(key,i))}</h2>${btn('Publish','share()','plain','share')}</div>
-    ${sections?`<section class="rt-floor" aria-label="Floor plan"><div class="rt-columns"><span>Name</span><span>Time</span><span>Responsibility</span></div>${sections}</section><small class="rt-hint">Tap a row to change a responsibility.</small>`:
-    '<div class="panel">'+(w.scheduled[i]===0?'Closed · no scheduled hours':'No shifts for this day.')+'</div>'}
-    ${warning}`;
+  const title=dateLabel(date(key,i),{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="rt-dates">${tabs}</div><div class="section-title"><h2 aria-label="${esc(dayHeading(key,i))}">${esc(title)}</h2>${cover}${btn('Publish','share()','plain','share')}</div>
+    ${warning}
+    ${sections?`<section class="rt-floor" aria-label="Floor plan"><div class="rt-columns"><span>Name</span><span>Time</span><span>Responsibility</span></div>${sections}</section><small class="rt-hint">${w.scheduled[i]===0?'Check the shifts or correct the daily hours.':'Tap a row to change a responsibility.'}</small>`:
+    '<div class="panel">'+(w.scheduled[i]===0?'Closed · no scheduled hours':'No shifts for this day.')+'</div>'}`;
  }
+ // Dismiss the coverage list when the user continues editing the plan.
+ window.addEventListener?.('click',event=>{
+  const panel=app.querySelector('.rt-cover[open]');
+  if(panel&&!panel.contains(event.target))panel.open=false;
+ });
+ window.addEventListener?.('keydown',event=>{
+  if(event.key!=='Escape'||dlg.open)return;
+  const panel=app.querySelector('.rt-cover[open]');
+  if(panel){panel.open=false;panel.querySelector('summary').focus({preventScroll:true})}
+ });
  function daily(){
   const w=week(),i=selectedDay;
   // Rebuild older suggestions from saved shifts on first use, even offline.
@@ -4439,21 +4522,33 @@ const rota=(()=>{
  function duty(index){
   const draft=!!review,i=selectedDay,w=draft?review:week(),record=w.rows[index];
   const list=draft?draftList():rows(),r=list[index];
+  if(w.scheduled[i]===0){
+   msg('Closed day. '+(draft?'Use Check scan to correct daily hours.':'Edit daily hours before changing responsibilities.'));
+   return;
+  }
   if(window.cleaningOnly(r)){msg(r.name+' only does Cleaning.');return}
   const task=w.plans[i].assignments.find(a=>a.index===index)?.task||'';
-  modal(r.name,`<p>${esc(dayHeading(draft?w.monday:state.selected,i))} · ${esc(r.days[i].replace('-','–'))}</p>
-   <label class="field">Responsibility<input name="responsibility" maxlength="90" value="${esc(task)}" autocomplete="off"></label>
-   <small>Clear this field to use the suggested duty.</small>
+  modal(r.name,`<div class="rt-duty-fields"><p>${esc(dayHeading(draft?w.monday:state.selected,i))} · ${esc(r.days[i].replace('-','–'))}</p>
+   <label class="field">Responsibility<textarea name="responsibility" rows="3" maxlength="90" enterkeyhint="done" autocomplete="off">${esc(task)}</textarea></label>
+   <small>Clear this field to use the suggested duty.</small></div>
+   <div id="rt-save-error" class="error rt-editor-error" role="alert"></div>
    ${actions('Save')}`,data=>{
-    const duty=data.get('responsibility').trim(),original=record.duties?.[i]||'';
+    const duty=data.get('responsibility').replace(/[\r\n]+/g,' ').trim(),original=record.duties?.[i]||'';
     if(duty!==task){
      record.duties??=dayArray(()=>'');record.duties[i]=duty;
      if(draft)rebuildDraft();
      else if(!persist(false,true)){record.duties[i]=original;w.plans=createPlans(rows(),w.scheduled);return}
     }
     dlg.close();draw();
+    const row=$('rt-duty-'+index);
+    row?.focus({preventScroll:true});
+    row?.scrollIntoView({block:'nearest'});
    });
-  $('editor').elements.responsibility.select();
+  const input=$('editor').elements.responsibility;
+  input.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.form.requestSubmit()}
+  };
+  input.focus();input.select();
  }
  // A tab may remain open on yesterday's preview while another one changes
  // the rota. Check both when creating it and immediately before handing it off.
@@ -4478,20 +4573,36 @@ const rota=(()=>{
   if(review&&!validateImport(true))return;
   const problem=shareProblem();
   if(problem){modal('Check the rota',`<p role="alert">${esc(problem)}</p>`);return}
-  modal('Publish rota',`<label class="option"><input type="checkbox" name="duties" checked> Include responsibilities</label><label class="option"><input type="checkbox" name="all" ${wholeWeek?'checked':''}> Include the whole week</label>
+  modal('Publish rota',`<strong id="rotaPeriod"></strong>
+   <label class="option"><input type="checkbox" name="duties" checked> Include responsibilities</label><label class="option"><input type="checkbox" name="all" ${wholeWeek?'checked':''}> Include the whole week</label>
    <textarea id="rotaText" aria-label="Rota message" rows="10"></textarea><div class="actions">${btn('Copy','copy(false,this)','btn','copy')+btn('Publish','copy(true,this)','btn primary','share')}</div>
    <small role="status" id="rotaPublishStatus"></small>`);
   const fields=$('editor').elements,list=review?draftList():rows(),w=review||week(),key=review?.monday||state.selected;
   if(!currentPlans.has(w.plans))w.plans=createPlans(list,w.scheduled);
-  function update(){
+  // Keep edits in the current dialog only. Switching back restores the edited
+  // version without leaking a note into a different day or into the full week.
+  const versions=new Map(),field=$('rotaText'),day=selectedDay;
+  let previous='',generated='';
+  function update(event){
+   if(event&&field.value!==generated){
+    if(!confirm('Switch preview? Your edits will be here if you switch back before closing.')){
+     event.target.checked=!event.target.checked;
+     return;
+    }
+    versions.set(previous,field.value);
+   }else if(previous)versions.delete(previous);
+   previous=String(fields.all.checked)+'/'+fields.duties.checked;
+   $('rotaPeriod').textContent=fields.all.checked?weekTitle(key):dayHeading(key,day)+' '+date(key,day).getFullYear();
    $('rotaPublishStatus').textContent='';
-   $('rotaText').value=(fields.all.checked?dayArray(i=>i):[selectedDay]).map(i=>{
+   generated=(fields.all.checked?dayArray(i=>i):[day]).map(i=>{
     const assignments=w.plans[i].assignments.filter(a=>!list[a.index].leaving);
     const text=groups.map(g=>assignments.filter(a=>a.group===g).map(a=>{
      const r=list[a.index];return r.name+' - '+r.days[i].replace('-','–')+(fields.duties.checked?' - '+a.task:'');
     }).join('\n')).filter(Boolean).join('\n\n');
     return dayHeading(key,i)+'\n\n'+(text||(w.scheduled[i]===0?'Closed':'No shifts'));
    }).join('\n\n');
+   field.value=versions.get(previous)??generated;
+   if(versions.has(previous))$('rotaPublishStatus').textContent='Your edited preview has been restored.';
   }
   fields.duties.onchange=fields.all.onchange=update;update();
  }
@@ -4542,7 +4653,10 @@ const rota=(()=>{
    if(review?.photo&&!confirm('Discard this photo scan? Saved weeks will stay.'))return;
    clearDraft();selectedDay=state.selected===thisWeek()?today():0;draw();window.scrollTo(0,0)
   },
-  showDay(i){selectedDay=i;draw()},view(value){tab=value;draw()},expand(value){expanded=value}
+  showDay(i){
+   selectedDay=i;draw();
+   app.querySelector('.rt-dates [aria-pressed="true"]')?.focus({preventScroll:true});
+  },view(value){tab=value;draw()},expand(value){expanded=value}
  };
 })();
 

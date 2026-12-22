@@ -1,4 +1,4 @@
-const cacheName='lidl-store-2.21-52f39e54c725';
+const cacheName='lidl-store-2.22-7f1a8779323f';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
 const assets=['index.html','manifest.webmanifest','icon.png'].map(p=>new URL(p,scope).href);
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys()){
-   if(name!==cacheName&&/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-|2[01]-)/.test(name))await caches.delete(name);
+   if(name!==cacheName&&/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-|2[012]-)/.test(name))await caches.delete(name);
   }
   await clients.claim();
  })());
