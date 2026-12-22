@@ -785,6 +785,12 @@ body:has(.reminders .rm-pending) #notice {
 .rt-table tbody button{font-size:.83rem;min-width:5.35rem;min-height:38px;font-weight:500;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}
 .rt-table button.rt-name{color:var(--blue);font-weight:620;min-width:0;white-space:normal;justify-content:flex-start;text-align:left}
 .rt-table button.rt-paid{min-width:0;justify-content:flex-end;font-weight:650}
+/* Keep weekday names and both edge columns in view for long weeks. */
+.rt-weekly{max-height:calc(100dvh - var(--top) - var(--dock) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)}
+.rt-weekly thead th{position:sticky;top:0;z-index:3}
+.rt-weekly thead th:first-child,.rt-weekly thead th:last-child{z-index:4}
+.rt-weekly tbody button{min-height:44px}
+.rt-weekly tbody tr:focus-within :is(td,th){background:var(--soft)}
 .rt-table.reviewing{max-height:60dvh}
 .reviewing thead th{position:sticky;top:0;z-index:3}
 .reviewing thead th:first-child,.reviewing thead th:last-child{z-index:4}
@@ -800,12 +806,12 @@ body:has(.reminders .rm-pending) #notice {
 .rt-options label,.rt-days label{font-size:.84rem;line-height:1.35}
 .rt-days input{display:block;margin-top:.3rem}
 /* The fields scroll between the title and actions. Save never covers an input. */
-#dlg:has(.rt-profile-fields){max-height:92dvh;padding:0;overflow:hidden}
-#editor:has(.rt-profile-fields){display:flex;flex-direction:column;max-height:92dvh;--inset:clamp(.9rem,4vw,1.35rem)}
-#editor:has(.rt-profile-fields)>.row{flex:none;padding:.55rem var(--inset);border-bottom:1px solid var(--line)}
-#editor:has(.rt-profile-fields) h2{max-height:13dvh;overflow:auto}
-#editor:has(.rt-profile-fields) .iconbtn{width:44px;min-height:44px}
-.rt-profile-fields{padding:.35rem var(--inset);overflow:auto;overscroll-behavior:contain;scroll-padding-block:.6rem}
+#dlg:has(.rt-profile-fields,.rt-forecast-fields){max-height:92dvh;padding:0;overflow:hidden}
+#editor:has(.rt-profile-fields,.rt-forecast-fields){display:flex;flex-direction:column;max-height:92dvh;--inset:clamp(.9rem,4vw,1.35rem)}
+#editor:has(.rt-profile-fields,.rt-forecast-fields)>.row{flex:none;padding:.55rem var(--inset);border-bottom:1px solid var(--line)}
+#editor:has(.rt-profile-fields,.rt-forecast-fields) h2{max-height:13dvh;overflow:auto}
+#editor:has(.rt-profile-fields,.rt-forecast-fields) .iconbtn{width:44px;min-height:44px}
+.rt-profile-fields,.rt-forecast-fields{padding:.35rem var(--inset);overflow:auto;overscroll-behavior:contain;scroll-padding-block:.6rem}
 .rt-profile-fields .pair{align-items:end}
 .rt-profile-fields .option,.rt-profile-fields summary{min-height:44px;cursor:pointer}
 .rt-profile-fields .option{gap:.45rem}
@@ -817,16 +823,23 @@ body:has(.reminders .rm-pending) #notice {
 .rt-profile-fields p{font-size:.87rem;line-height:1.45;margin:.45rem 0 .85rem}
 .rt-profile-fields input[aria-invalid=true]{border-color:var(--bad);outline-color:var(--bad)}
 .rt-profile-fields input,.rt-profile-fields select{scroll-margin-block:1.5rem}
-#shift-error:not(:empty){flex:none;max-height:18dvh;overflow:auto;font-size:.85rem;padding:.4rem var(--inset);line-height:1.35}
-#shift-error+.actions{flex:none;flex-wrap:nowrap;margin:0;padding:.75rem var(--inset);border-top:1px solid var(--line)}
-#shift-error+.actions button{min-height:44px;flex:1}
-#shift-error+.actions .primary{flex:1.5}
+.rt-editor-error:not(:empty){flex:none;max-height:18dvh;overflow:auto;font-size:.85rem;padding:.4rem var(--inset);line-height:1.35}
+.rt-editor-error+.actions{flex:none;flex-wrap:nowrap;margin:0;padding:.75rem var(--inset);border-top:1px solid var(--line)}
+.rt-editor-error+.actions button{min-height:44px;flex:1}
+.rt-editor-error+.actions .primary{flex:1.5}
 .rt .list-line[id^=rt-person-]{scroll-margin-block:calc(var(--top) + env(safe-area-inset-top) + .6rem) calc(var(--dock) + env(safe-area-inset-bottom) + .6rem)}
 .rt .segments button,.rt-checks :is(button,summary),.rt .section-title button,.rt .section-title+button.plain{min-height:44px}
 @media(max-height:420px){
- #editor:has(.rt-profile-fields)>.row,#shift-error+.actions{padding-block:.3rem}
+ #editor:has(.rt-profile-fields,.rt-forecast-fields)>.row,.rt-editor-error+.actions{padding-block:.3rem}
 }
-.rt-forecast{display:grid;grid-template-columns:3rem 1fr 1fr;gap:.7rem;align-items:center;font-size:.9rem;margin:1rem 0}
+.rt-forecast{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:.55rem;align-items:center;font-size:.9rem;margin:1rem 0}
+.rt-forecast input{padding-inline:.45rem;text-align:right;font-variant-numeric:tabular-nums}
+.rt-forecast input::-webkit-inner-spin-button{display:none}
+.rt-forecast b:not(:nth-child(3n+1)){text-align:center}
+@media(max-width:380px){
+ .rt-forecast{gap:.4rem;font-size:.84rem}
+ .rt-forecast input{padding-inline:.3rem}
+}
 .rt-pick{display:grid;gap:.8rem}
 .rt .rt-errors:empty{display:none}
 @media(min-width:671px) and (max-width:900px){
@@ -1492,7 +1505,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.20 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.21 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -3141,10 +3154,23 @@ const rota=(()=>{
  let tab='daily',selectedDay=0,review=null,processing='',photos=[],expanded=true;
  const week=()=>state.weeks[state.selected], staff=()=>state.profiles;
  const num=v=>v==null||String(v).trim()===''?null:Number(String(v).trim().replace(',','.'));
- const validHours=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=168);
+ // Keep bad input visible during review, including after reopening a photo draft.
+ // Commas group thousands in UK unit counts, but may be decimal points in hours.
+ function reviewNumber(value,units=false){
+  if(value==null||typeof value==='number')return value??null;
+  if(typeof value!=='string')return '?';
+  const raw=value.trim();
+  if(!raw)return null;
+  if(units&&/^\d{1,3}(,\d{3})+$/.test(raw))return Number(raw.replaceAll(',',''));
+  return /^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)?num(raw):raw;
+ }
+ const validFigure=(n,units=false)=>n==null||(Number.isFinite(n)&&n>=0&&
+   (units?Number.isSafeInteger(n):Number.isSafeInteger(Math.round(n*100))&&Math.round(n*100)/100===n));
+ const validHours=v=>validFigure(v)&&(v==null||v<=168);
  const fmt=n=>n==null?'—':n.toLocaleString('en-GB',{maximumFractionDigits:2});
  const hours=n=>n==null?'—':n.toFixed(2);
- const sum=values=>values.some(n=>n==null)?null:values.reduce((a,b)=>a+b,0);
+ const sum=values=>!values.length||values.some(n=>!Number.isFinite(n))?null:values.reduce((a,b)=>a+Math.round(b*100),0)/100;
+ const payGap=(a,b)=>a==null||b==null?0:Math.abs(Math.round(a*100)-Math.round(b*100))/100;
  const dayArray=fn=>days.map((d,i)=>fn(i));
  const normal=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
  const date=(day,offset=0)=>{const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+offset);return d};
@@ -3243,10 +3269,17 @@ const rota=(()=>{
  }
  const validShift=s=>s===''||s==='Away'||(shiftFormat.test(s)&&s.slice(0,5)!==s.slice(-5));
  const shifts=r=>r.days.filter(s=>shiftFormat.test(s));
+ const durationMinutes=shift=>{
+  const [h,m,endH,endM]=shift.split(/[:-]/).map(Number);
+  return ((endH-h)*60+endM-m+1440)%1440;
+ };
  const rows=(w=week())=>w?.rows.map((r,index)=>({...staff().find(p=>p.id===r.id),...r,index}))||[];
  // A photo creates a separate draft, so a second scan never silently overwrites a saved week.
  function assessment(r){
   const {reasons,fields}=checks.inspect(r,days);
+  if(!validHours(r.hours)&&!fields.includes('hours')){
+   reasons.push('Use up to two decimal places for weekly hours.');fields.push('hours');
+  }
   const identified=r.nameConfirmed?checks.resolve(r.name,staff()):checks.identify(r.name,r.alternative,staff());
   const exact=identified.conflict?null:match(r.name,staff());
   const ambiguous=identified.conflict?identified.options:!exact&&checks.resolve(r.name,staff()).options;
@@ -3511,7 +3544,30 @@ const rota=(()=>{
  }
 
  function issues(){
-  return weekIssues(state,state.selected);
+  return rotaIssues(state,state.selected);
+ }
+ // Preserve the entered times and flag possible mistakes without asking for
+ // confirmation. A Sunday night shift may overlap the next saved Monday.
+ function rotaIssues(snapshot,key){
+  const notices=weekIssues(snapshot,key),w=snapshot?.weeks?.[key];
+  if(!w)return notices;
+  const adjacent=(offset,i)=>new Map(snapshot.weeks[iso(date(key,offset))]?.rows.map(r=>[r.id,r.days[i]]));
+  const prev=adjacent(-7,6),next=adjacent(7,0);
+  const overlap=(a,b)=>shiftFormat.test(a)&&shiftFormat.test(b)&&a.slice(0,5)>a.slice(-5)&&a.slice(-5)>b.slice(0,5);
+  const team=new Map(snapshot.profiles.map(p=>[p.id,p]));
+  for(const r of w.rows){
+   const p=team.get(r.id);
+   if(!p||p.leaving)continue;
+   const report=text=>notices.push({id:r.id,name:p.name,text});
+   r.days.forEach((shift,i)=>{
+    if(!shiftFormat.test(shift))return;
+    if(durationMinutes(shift)>14*60)report(days[i]+' spans more than 14 hours.');
+    if(overlap(i?r.days[i-1]:prev.get(r.id),shift))
+     report(days[i]+' overlaps the overnight shift from '+(i?days[i-1]:'last Sunday')+'.');
+   });
+   if(overlap(r.days[6],next.get(r.id)))report('Sunday night overlaps next Monday’s shift.');
+  }
+  return notices;
  }
  // Use each week's printed total. Shift length is only a consistency check:
  // it cannot tell us the unpaid breaks or replace a missing paid figure.
@@ -3536,10 +3592,7 @@ const rota=(()=>{
     report(`${fmt(p.minimum-r.hours)} h short · ${fmt(r.hours)} of ${fmt(p.minimum)} h`);
    if(count&&r.hours===0||!count&&r.hours>0)report('Shifts and weekly hours disagree');
    else if(count&&r.hours>0){
-    const minutes=worked.reduce((total,shift)=>{
-     const [h,m,endH,endM]=shift.split(/[:-]/).map(Number);
-     return total+((endH-h)*60+endM-m+1440)%1440;
-    },0);
+    const minutes=worked.reduce((total,shift)=>total+durationMinutes(shift),0);
     if(Math.round(60*r.hours)>minutes)
      report('Check paid hours · '+fmt(r.hours)+' h entered for '+fmt(minutes/60)+' h of shifts');
    }
@@ -3550,10 +3603,10 @@ const rota=(()=>{
  // across saved weeks. Never resend an unchanged check on an unrelated edit.
  function notifyChanges(previous){
   for(const key of [state.selected,...otherWeeks()]){
-   const current=weekIssues(state,key);
+   const current=rotaIssues(state,key);
    if(!current.length)continue;
    const signature=n=>JSON.stringify([n.id,n.text]);
-   const seen=new Set(weekIssues(previous,key).map(signature));
+   const seen=new Set(rotaIssues(previous,key).map(signature));
    if(current.some(n=>!seen.has(signature(n)))){
     expanded=true;
     window.notifyRotaChange?.(current.length,key);
@@ -3564,7 +3617,7 @@ const rota=(()=>{
  const otherWeeks=()=>Object.keys(state.weeks).filter(k=>k!==state.selected&&monday(k)===k).sort().reverse();
  function otherWeekAlerts(){
   const links=otherWeeks().map(key=>{
-   const n=weekIssues(state,key).length;
+   const n=rotaIssues(state,key).length;
    return n?btn(weekTitle(key)+' · '+n+' alert'+(n===1?'':'s'),'pick("'+key+'")','plain','next'):'';
   }).join('');
   return links?'<details class="panel rt-other-weeks"><summary>Other weeks to check</summary>'+links+'</details>':'';
@@ -3676,15 +3729,44 @@ const rota=(()=>{
     <div class="segments">${Object.entries({daily:'Floor plan',weekly:'Week',team:'Team'}).map(([k,label])=>`<button onclick="rota.view('${k}')" aria-pressed="${tab===k}">${label}</button>`).join('')}</div>
     ${tab==='daily'?daily():tab==='weekly'?weekly():alerts()+otherWeekAlerts()+team()}`;
  }
- function pick(value){
-  state.selected=value;selectedDay=value===thisWeek()?today():0;expanded=true;persist();draw();
+ function pick(value,create=false){
+  if(!state.weeks[value]&&!create)return;
+  const previous=state,weeks={...state.weeks};
+  if(!weeks[value])weeks[value]={rows:[],units:dayArray(()=>null),scheduled:dayArray(()=>null)};
+  state={...state,weeks,selected:value};
+  if(!persist()){
+   state=previous;
+   const selector=app.querySelector('.rt-week select');
+   if(selector)selector.value=state.selected;
+   return;
+  }
+  if(create){dlg.close();tab='weekly'}
+  selectedDay=value===thisWeek()?today():0;expanded=true;draw();
  }
  function blank(){
   modal('New week',`<label class="field">Week starting<input type="date" name="date" required value="${week()?iso(date(state.selected,7)):thisWeek()}"></label><small>Weeks start on Monday. Your team and contract settings carry over.</small>`+actions('Open week'),data=>{
    const k=monday(data.get('date'));if(!k)return;
-   state.weeks[k]??={rows:[],units:dayArray(()=>null),scheduled:dayArray(()=>null)};
-   dlg.close();tab='weekly';pick(k);
+   pick(k,true);
   });
+ }
+ // Rota has its own store. The normal hub Undo also saves notes, tasks and
+ // settings from this tab, which may be older than a different tab's copy.
+ function offerUndo(message,restore){
+  function undo(){
+   if(review||processing){msg('Finish the open import before restoring a week.',undo);return false}
+   const previous=state,next=restore();
+   if(!next)return false;
+   state=next;
+   if(!persist(false,true)){
+    state=previous;
+    msg($('notice').textContent,undo);
+    return false;
+   }
+   tab='daily';expanded=true;selectedDay=week()?firstDay(week(),state.selected):0;
+   draw();msg('Restored');
+   return false;
+  }
+  msg(message,undo);
  }
  function removeWeek(){
   const old=week(),key=state.selected;
@@ -3694,12 +3776,9 @@ const rota=(()=>{
    state.selected=Object.keys(state.weeks).sort().pop()||'';
    if(!persist()){state.weeks[key]=old;state.selected=key;dlg.close();return}
    dlg.close();tab='daily';selectedDay=state.selected===thisWeek()?today():0;expanded=true;draw();
-   msg('Week deleted',()=>{
+   offerUndo('Week deleted',()=>{
     if(state.weeks[key]){msg('A new rota already exists for this week.');return false}
-    const other=state.selected;
-    state.weeks[key]=old;state.selected=key;
-    if(!persist(false,true)){delete state.weeks[key];state.selected=other;return false}
-    selectedDay=firstDay(old,key);
+    return {...state,weeks:{...state.weeks,[key]:old},selected:key};
    });
   });
  }
@@ -3834,7 +3913,7 @@ const rota=(()=>{
      d.warnings.push((isFile?'':'Photo '+(index+1)+' · ')+String(warning));
     }
     for(const key of ['units','scheduled'])d[key]=d[key].map((v,i)=>{
-     const next=num(result[key]?.[i]);
+     const next=reviewNumber(result[key]?.[i],key==='units');
      if(next==null)return v;
      if(!isFile&&(v!=null&&v!==next||d.conflicts?.some(c=>c.key===key&&c.i===i))){
       d.conflicts??=[];
@@ -3846,7 +3925,7 @@ const rota=(()=>{
      return next;
     });
     for(const r of result.rows||[]){
-     d.rows.push({...(isFile?{reportName:String(r.reportName||r.name||'').trim().slice(0,70)}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:num(r.hours),
+     d.rows.push({...(isFile?{reportName:String(r.reportName||r.name||'').trim().slice(0,70)}:{photoIndex:index,alternative:r.alternative||'',faintName:r.faintName,labelsToCheck:r.labelsToCheck,timesToCheck:r.timesToCheck,boxes:r.boxes}),name:String(r.name||'').trim(),days:dayArray(i=>cleanShift(r.days?.[i])),hours:reviewNumber(r.hours),
       duties:dayArray(i=>String(r.duties?.[i]||'').trim().slice(0,90))});
     }
    }
@@ -3880,8 +3959,8 @@ const rota=(()=>{
    modal('Could not read rota','<p>'+esc(e.message)+'</p>'+btn('Try again',previous?'select("file")':'choose()','btn primary'));
   }finally{window.releaseRotaReader?.()}
  }
- function heading(){
-  return `<thead><tr><th>Colleague</th>${days.map(d=>'<th>'+d.slice(0,3)+'</th>').join('')}<th>Hours</th></tr></thead>`;
+ function heading(label='Colleague'){
+  return `<thead><tr><th>${label}</th>${days.map(d=>'<th>'+d.slice(0,3)+'</th>').join('')}<th>Hours</th></tr></thead>`;
  }
  function reviewPage(){
   const team=review.profiles.length?review.profiles:staff();
@@ -3889,7 +3968,7 @@ const rota=(()=>{
    const matched=match(r.name,team);
    return `<tr id="rt-row-${i}"><th><input aria-label="Name row ${i+1}" data-row="${i}" data-field="name" maxlength="70" list="rtNames" value="${esc(r.name)}"><div class="rt-note"><span>${matched?esc(matched.name):'New profile'}</span></div>${btn('Remove','removeRow('+i+')','plain danger')}<div class="rt-crop" id="rt-crop-${i}"></div></th>
     ${r.days.map((s,j)=>`<td><input aria-label="${esc(r.name)} ${days[j]}" data-row="${i}" data-field="${j}" value="${esc(s)}" class="${validShift(s)?'':'invalid'}" placeholder="Off" maxlength="30"></td>`).join('')}
-    <td><input inputmode="decimal" aria-label="Weekly hours row ${i+1}" class="${r.hours==null||!validHours(r.hours)?'invalid':''}" data-row="${i}" data-field="hours" value="${Number.isFinite(r.hours)?r.hours.toFixed(2):''}" placeholder="?"></td></tr>`;
+    <td><input inputmode="decimal" aria-label="Weekly hours row ${i+1}" class="${r.hours==null||!validHours(r.hours)?'invalid':''}" data-row="${i}" data-field="hours" value="${validHours(r.hours)&&r.hours!=null?r.hours.toFixed(2):esc(r.hours)}" placeholder="?"></td></tr>`;
   }).join('');
   return `<div class="row spread"><h2>Review import</h2>${review.photo?btn('Floor plan','preview(true)','plain','rota'):''}</div>
   <div id="rt-error" role="alert" class="error"></div>
@@ -3901,7 +3980,7 @@ const rota=(()=>{
   ${review.photo?`<div class="row spread" id="rt-next">${btn('Next row to check','nextCheck()','btn primary')}<small id="rt-next-count"></small></div>`:''}
   <datalist id="rtNames">${[...new Set(team.map(p=>p.name))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="rt-table reviewing"><table>${heading()}<tbody>${table}
-   ${['units','scheduled'].map(k=>`<tr><th>${k==='units'?'Forecast units':'Daily hours'}</th>${review[k].map((n,i)=>`<td><input aria-label="${days[i]} ${k}" value="${Number.isFinite(n)?n:''}" data-field="${k}" data-idx="${i}" inputmode="decimal"></td>`).join('')}<td></td></tr>`).join('')}
+   ${['units','scheduled'].map(k=>`<tr><th>${k==='units'?'Forecast units':'Daily hours'}</th>${review[k].map((n,i)=>`<td><input aria-label="${days[i]} ${k}" class="${validFigure(n,k==='units')?'':'invalid'}" value="${esc(n)}" data-field="${k}" data-idx="${i}" inputmode="${k==='units'?'numeric':'decimal'}"></td>`).join('')}<td></td></tr>`).join('')}
   </tbody></table></div>
   ${btn('Add row','addRow()','plain','plus')}
   <p id="rt-balance"></p>
@@ -3924,30 +4003,32 @@ const rota=(()=>{
  function unresolved(d){
   return (d.conflicts||[]).filter(c=>d[c.key][c.i]==null);
  }
+ function daysToCheck(w){
+  return days.filter((_,i)=>w.scheduled[i]!=null&&w.rows.some(r=>shiftFormat.test(r.days[i]))!==(w.scheduled[i]>0));
+ }
  function scanWarnings(d){
   const warnings=[];
   if(d.partial)warnings.push('A page could not be read fully. This plan is incomplete.');
   if(d.noFooter&&d.scheduled.some(n=>n==null))warnings.push('No totals page found. Check for a missing page.');
   const paid=sum(d.rows.map(r=>r.hours)),printed=sum(d.scheduled);
-  if(paid!=null&&printed!=null&&Math.abs(paid-printed)>.01)
-   warnings.push('The weekly hours differ from the daily totals by '+fmt(Math.abs(paid-printed))+' h. Check for a missing page.');
-  const mismatch=days.filter((_,i)=>{
-   const worked=d.rows.some(r=>shiftFormat.test(r.days[i]));
-   return d.scheduled[i]!=null&&worked!==(d.scheduled[i]>0);
-  });
+  const gap=payGap(paid,printed);
+  if(gap)warnings.push('The weekly hours differ from the daily totals by '+fmt(gap)+' h. Check for a missing page.');
+  const mismatch=daysToCheck(d);
   if(mismatch.length)warnings.push('Shifts and daily hours disagree on '+mismatch.join(', ')+'.');
   return warnings;
  }
+ const hasFigures=w=>['units','scheduled'].some(k=>w?.[k]?.some(n=>n!=null));
+ const hasWeekData=w=>w?.rows.length||hasFigures(w);
  function balance(){
   const sumRows=sum(review.rows.map(r=>r.hours)),total=sum(review.scheduled);
   const message=$('rt-balance');
   message.textContent=review.rows.length+' rows · '+(sumRows==null?'Some hours are missing':fmt(sumRows)+' h across all rows');
   if(total!=null){
    message.textContent+=' · '+fmt(total)+' h in daily totals';
-   if(sumRows!=null&&Math.abs(sumRows-total)>.01)message.textContent+=' · Check the difference or add any missing pages.';
+   if(payGap(sumRows,total))message.textContent+=' · Check the difference or add any missing pages.';
   }
   for(const conflict of unresolved(review))message.textContent+=' · '+footerProblem(conflict);
-  $('rt-existing').hidden=!state.weeks[review.monday]?.rows.length;
+  $('rt-existing').hidden=!hasWeekData(state.weeks[review.monday]);
  }
  function attachReview(){
   const mode=$('rt-mode'),update=$('rt-update-team');
@@ -3969,12 +4050,12 @@ const rota=(()=>{
    }
    input.oninput=()=>{
     if(row!==undefined)review.rows[row].checked=false;
-    if(row===undefined)review[field][+idx]=num(input.value);
+    if(row===undefined)review[field][+idx]=reviewNumber(input.value,field==='units');
     else if(field==='name'){
      const r=review.rows[row];
      r.originalName??=r.name;r.name=input.value;r.nameConfirmed=true;
      if(!review.photo)input.nextElementSibling.textContent=(match(input.value,review.profiles)||match(input.value,staff()))?.name||'New profile';
-    }else if(field==='hours')review.rows[row].hours=num(input.value);
+    }else if(field==='hours')review.rows[row].hours=reviewNumber(input.value);
     else{
      const r=review.rows[row];
      r.days[+field]=cleanShift(input.value);
@@ -4008,7 +4089,8 @@ const rota=(()=>{
   const key=review.monday;
   if(!key||key!==monday(key))return problem('Choose a Monday.','#rt-date');
   if(review.unknownDate&&(review.preview||publishing))return problem('Confirm the Monday date and tap Save rota.','#rt-date');
-  if(!review.rows.length&&!review.profiles.length)return problem('Add at least one colleague.');
+  if(!review.rows.length&&!review.profiles.length&&(review.photo||!hasFigures(review)))
+   return problem('Add at least one colleague.');
   let list;
   try{list=mergeProfiles(review.profiles,review.updateProfiles).list}
   catch(e){return problem(e.message)}
@@ -4040,7 +4122,7 @@ const rota=(()=>{
    }
    if(seen.has(p.id))return problem('Two rows match '+p.name+'. Correct the names or remove the duplicate.',locate('name'));
    seen.add(p.id);
-   if(!validHours(r.hours))return problem('Check weekly hours for '+name+'.',locate('hours'));
+   if(!validHours(r.hours))return problem('Check weekly hours for '+name+'. Enter 0–168 with up to two decimal places.',locate('hours'));
    const invalid=r.days.findIndex(t=>!validShift(t));
    if(invalid!==-1)return problem('Check '+name+' on '+days[invalid]+'. Use 05:00-14:00, Away or blank.',locate(invalid));
    if(review.photo){
@@ -4053,7 +4135,8 @@ const rota=(()=>{
   const conflict=unresolved(review)[0];
   if(conflict)return problem(footerProblem(conflict),'[data-field="'+conflict.key+'"][data-idx="'+conflict.i+'"]');
   for(const k of ['units','scheduled']){
-   if(review[k].some(n=>n!=null&&(!Number.isFinite(n)||n<0)))return problem('Check the forecast and daily hours.');
+   const i=review[k].findIndex(n=>!validFigure(n,k==='units'));
+   if(i!==-1)return problem(days[i]+(k==='units'?' needs a whole forecast count of zero or more.':' needs non-negative hours with up to two decimal places.'),'[data-field="'+k+'"][data-idx="'+i+'"]');
   }
   if(publishing){
    if(state.weeks[key]?.rows.length&&review.mode!=='replace')
@@ -4063,12 +4146,36 @@ const rota=(()=>{
   }
   return {key,list,seen,roster};
  }
+ // An import can rematch earlier scans. Undo its changes only, leaving later
+ // corrections to other weeks in place. Plans are derived from the inputs.
+ function reverseImport(before,after){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const inputs=w=>w&&[w.rows,w.units,w.scheduled];
+  const conflict=()=>{msg('This rota has newer changes. They were kept.');return false};
+  const weeks={...state.weeks};
+  for(const [key,imported] of Object.entries(after.weeks)){
+   if(same(inputs(before.weeks[key]),inputs(imported)))continue;
+   if(!same(inputs(weeks[key]),inputs(imported)))return conflict();
+   if(before.weeks[key])weeks[key]=before.weeks[key];
+   else delete weeks[key];
+  }
+  let profiles=staff();
+  if(!same(before.profiles,after.profiles)){
+   if(!same(profiles,after.profiles))return conflict();
+   const ids=new Set(before.profiles.map(p=>p.id));
+   if(Object.values(weeks).some(w=>w.rows.some(r=>!ids.has(r.id))))return conflict();
+   profiles=before.profiles;
+  }
+  const target=state.target===after.target?before.target:state.target;
+  const selected=state.selected!==after.selected&&weeks[state.selected]?state.selected:before.selected;
+  return {...state,profiles,weeks,selected,target};
+ }
  function accept(){
   const candidate=validateImport(false);
   if(!candidate)return;
   const {key,list,seen,roster}=candidate;
   const prior=state.weeks[key];
-  if(prior?.rows.length&&!review.mode){
+  if(hasWeekData(prior)&&!review.mode){
    if(review.preview)preview(false);
    $('rt-error').textContent='Choose whether to replace this week or add a page.';
    $('rt-mode').focus();$('rt-mode').scrollIntoView({block:'center'});return;
@@ -4079,8 +4186,8 @@ const rota=(()=>{
   for(const k of ['units','scheduled'])w[k]=review[k].map((n,i)=>n??(merge?prior?.[k]?.[i]:null)??null);
   const warnings=review.photo?scanWarnings({...review,...w,noFooter:review.noFooter&&!merge}):[];
   if(review.unknownDate)warnings.push('The date was not clear. Use Monday '+dateLabel(date(key))+'?');
-  if(prior?.rows.length){
-   warnings.push('Update '+weekTitle(key)+'? '+updateText);
+  if(hasWeekData(prior)){
+   warnings.push('Update '+weekTitle(key)+'? '+(prior.rows.length?updateText:'This week already has forecast figures or hours.'));
    if(!merge&&['units','scheduled'].some(k=>prior[k]?.some((n,i)=>n!=null&&w[k][i]==null)))
     warnings.push('Missing forecast units or daily hours will clear the previous figures.');
   }
@@ -4095,11 +4202,17 @@ const rota=(()=>{
   if(!persist(true)){state=previous;return}
   selectedDay=review.photo?selectedDay:firstDay(week(),key);
   clearDraft();tab='daily';expanded=true;draw();window.scrollTo(0,0);
-  msg('Rota saved',()=>{
-   const saved=state;state=previous;
-   if(!persist(false,true)){state=saved;return false}
-   tab='daily';selectedDay=0;
-  });
+  const imported=JSON.parse(storedRota);
+  offerUndo('Rota saved',()=>reverseImport(previous,imported));
+ }
+ // Redrawing the weekly table replaces its scroll container and editing button.
+ function redrawWeek(){
+  const old=app.querySelector('.rt-weekly');
+  const left=old?.scrollLeft,top=old?.scrollTop;
+  draw();
+  const grid=app.querySelector('.rt-weekly');
+  if(old&&grid)grid.scrollTo(left,top);
+  return grid;
  }
  function edit(i=-1,focusDay=-1){
   const p=staff()[i],w=week(),r=w.rows.find(r=>r.id===p?.id);
@@ -4119,7 +4232,7 @@ const rota=(()=>{
    <p>Use 05:00-14:00, Away or blank. Update the paid total when changing shifts.</p>
    <div class="rt-days">${days.map((d,j)=>`<label>${d.slice(0,3)}<input name="s${j}" placeholder="Off" maxlength="22" value="${esc(values[j])}"></label>`).join('')}</div>
    </div>
-   <div id="shift-error" class="error" role="alert"></div>
+   <div id="shift-error" class="error rt-editor-error" role="alert"></div>
    ${actions('Save')}`,data=>{
     // A failed write rolls the state back to a copy. Retry against the current records.
     const index=staff().findIndex(o=>o.id===personId),p=staff()[index],w=state.weeks[weekKey];
@@ -4155,7 +4268,21 @@ const rota=(()=>{
      if(r)Object.assign(r,record);else w.rows.push(record);
     }else if(r)w.rows=w.rows.filter(item=>item!==r);
     if(!persist(true)){state=JSON.parse(copy);return}
-    dlg.close();draw();
+    dlg.close();
+    const grid=redrawWeek();
+    if(grid){
+     const row=grid.querySelector('tbody').rows[w.rows.findIndex(item=>item.id===updated.id)];
+     const col=focusDay==='paid'?8:focusDay+1;
+     const button=row?.cells[col].querySelector('button')||app.querySelector('.rt-weekly-heading button');
+     button.focus({preventScroll:true});
+     button.scrollIntoView({block:'center',inline:'nearest'});
+     // Rotation can reset horizontal scrolling. Keep the time clear of both fixed columns.
+     if(row&&col>0&&col<8){
+      const cell=button.getBoundingClientRect();
+      const left=row.cells[0].getBoundingClientRect().right,right=row.cells[8].getBoundingClientRect().left;
+      if(cell.left<left||cell.right>right)grid.scrollLeft+=(cell.left+cell.right-left-right)/2;
+     }
+    }
     const line=$('rt-person-'+staff().findIndex(o=>o.id===updated.id));
     if(line){line.focus({preventScroll:true});line.scrollIntoView({block:'nearest'})}
    });
@@ -4169,7 +4296,8 @@ const rota=(()=>{
   };
   for(let j=0;j<7;j++)fields['s'+j].oninput=()=>fields.listed.checked=true;
   fields.paid.oninput=()=>{if(fields.paid.value!=='')fields.listed.checked=true};
-  if(focusDay>=0)fields['s'+focusDay].focus();
+  if(focusDay==='paid')fields.paid.focus();
+  else if(focusDay>=0)fields['s'+focusDay].focus();
  }
  function team(){
   const list=rows(),issuesNow=issues();
@@ -4185,7 +4313,9 @@ const rota=(()=>{
  }
 
  function metrics(units,paid,caption){
-  const rate=paid>0&&units!=null?(units/paid).toFixed(1):'—';
+  // Divide integer counts by hundredths of an hour before rounding to one decimal.
+  const hundredths=Math.round(paid*100);
+  const rate=hundredths>0&&units!=null?(Math.round(units*1000/hundredths)/10).toFixed(1):'—';
   const diff=units!=null&&paid!=null?paid-units/state.target:null;
   return `<section class="panel rt-metrics"><div class="rt-figures">
     <span><small>Forecast units</small><strong>${fmt(units)}</strong></span>
@@ -4194,28 +4324,50 @@ const rota=(()=>{
    </div><div class="row spread"><small>${diff==null?'Enter forecast and hours':Math.abs(diff)<.005?'On target':fmt(Math.abs(diff))+' h '+(diff>0?'to save':'available')} · Target ${fmt(state.target)}</small>${btn('Edit','forecast()','plain','edit')}</div>
    ${caption?'<small>'+esc(caption)+'</small>':''}</section>`;
  }
+ // Only replace the visible week once its figures have been saved. Keep the
+ // original object intact so a retry in the same dialog edits the right week.
+ function saveForecast(w,data){
+  if(w!==week())return saveProblem('The selected week changed. Reopen its latest figures.');
+  const target=num(data.get('target')),units=dayArray(i=>num(data.get('u'+i))),scheduled=dayArray(i=>num(data.get('h'+i)));
+  if(!(target>0)||!validFigure(target)||!units.every(n=>validFigure(n,true))||!scheduled.every(n=>validFigure(n)))
+   return saveProblem('Enter whole units and use up to two decimal places for hours and target.');
+  const previous=state;
+  state={...state,target,weeks:{...state.weeks,[state.selected]:{...w,units,scheduled,plans:null}}};
+  if(persist())return true;
+  state=previous;
+  return false;
+ }
  function forecast(){
   const w=week();
-  modal('Forecast & hours',`<label class="field">Productivity target<input type="number" min="0.01" step="0.01" required name="target" value="${state.target}"></label>
+  modal('Forecast & hours',`<div class="rt-forecast-fields">
+   <label class="field">Productivity target<input type="number" inputmode="decimal" min="0.01" step="0.01" required name="target" value="${state.target}"></label>
    <small>Enter the daily figures printed at the bottom of the report. The target applies to every week.</small>
-   <div class="rt-forecast"><b>Day</b><b>Units</b><b>Paid hours</b>${dayArray(i=>`<b>${days[i].slice(0,3)}</b><input name="u${i}" aria-label="${days[i]} units" type="number" min="0" value="${w.units[i]??''}"><input name="h${i}" aria-label="${days[i]} hours" type="number" min="0" step=".01" value="${w.scheduled[i]??''}">`).join('')}</div>`+actions('Save'),data=>{
-    state.target=num(data.get('target'));w.units=dayArray(i=>num(data.get('u'+i)));w.scheduled=dayArray(i=>num(data.get('h'+i)));
-    persist(false,true);dlg.close();draw();
+   <div class="rt-forecast"><b>Day</b><b>Units</b><b>Paid hours</b>${dayArray(i=>`<b>${days[i].slice(0,3)}</b><input name="u${i}" aria-label="${days[i]} units" type="number" inputmode="numeric" min="0" value="${w.units[i]??''}"><input name="h${i}" aria-label="${days[i]} hours" type="number" inputmode="decimal" min="0" step=".01" value="${w.scheduled[i]??''}">`).join('')}</div>
+   </div>
+   <div id="rt-save-error" class="error rt-editor-error" role="alert"></div>`+actions('Save'),data=>{
+    if(!saveForecast(w,data))return;
+    dlg.close();redrawWeek();
+    const editButton=app.querySelector('.rt-metrics button');
+    editButton.focus({preventScroll:true});editButton.scrollIntoView({block:'nearest'});
   });
  }
  function weekly(){
   const w=week(),list=rows(),printed=sum(w.scheduled),total=sum(list.map(r=>r.hours)),problems=issues();
-  const mismatch=printed!=null&&total!=null&&Math.abs(total-printed)>.01;
+  const gap=payGap(printed,total),mismatch=list.length?daysToCheck(w):[],notes=[];
+  if(gap)notes.push('Daily totals differ from the team by '+fmt(gap)+' h. Check any changes against the report.');
+  if(mismatch.length)notes.push('Shifts and daily hours disagree on '+mismatch.join(', ')+'.');
+  if(printed==null&&w.scheduled.some(n=>n!=null))
+   notes.push(total==null?'Daily hours are incomplete.':'Daily hours are incomplete. Paid hours use the team total.');
   const cells=list.map(r=>{
    const i=staff().findIndex(p=>p.id===r.id);
    return `<tr><th>${btn(esc(r.name),'edit('+i+')','rt-name')}</th>
     ${r.days.map((v,j)=>`<td><button onclick="rota.edit(${i},${j})" aria-label="${esc(r.name)} ${days[j]} ${v||'Off'}" class="${r.leaving&&v?'danger':''}">${v.replace('-','–')||'—'}</button></td>`).join('')}
-    <td class="${problems.some(n=>n.id===r.id)?'danger':''}">${btn(hours(r.hours),'edit('+i+')','rt-paid')}</td></tr>`;
+    <td class="${problems.some(n=>n.id===r.id)?'danger':''}"><button type="button" class="rt-paid" aria-label="${esc(r.name)} weekly hours ${r.hours==null?'not entered':hours(r.hours)}" onclick="rota.edit(${i},'paid')">${hours(r.hours)}</button></td></tr>`;
   }).join('');
   return `<div class="section-title"><h2>Weekly rota</h2>${btn('Publish','share(true)','plain','share')}</div>`+
-   alerts()+metrics(sum(w.units),printed??total,mismatch?'Daily totals differ from the team by '+fmt(Math.abs(printed-total))+' h. Check any changes against the report.':'')+
-   `<div class="section-title"><h2>Weekly shifts</h2>${btn('Add shift','choosePerson()','plain','plus')}</div>
-    <div class="rt-table"><table>${heading()}<tbody>${cells}<tr><th>Report</th>${w.scheduled.map(v=>'<td>'+fmt(v)+'</td>').join('')}<td>${hours(printed)}</td></tr>
+   alerts()+metrics(sum(w.units),printed??total,notes.join(' '))+
+   `<div class="section-title rt-weekly-heading"><h2>Weekly shifts</h2>${btn('Add shift','choosePerson()','plain','plus')}</div>
+    <div class="rt-table rt-weekly"><table>${heading('Name')}<tbody>${cells}<tr><th>Report</th>${w.scheduled.map(v=>'<td>'+fmt(v)+'</td>').join('')}<td>${hours(printed)}</td></tr>
     <tr><th>Team</th><td colspan="7">Sum of colleague hours</td><td>${hours(total)}</td></tr></tbody></table></div>
     <p>Tap a name, time or total to edit. Paid hours come from the report and can differ from the shift length.</p>`;
  }
@@ -4303,8 +4455,29 @@ const rota=(()=>{
    });
   $('editor').elements.responsibility.select();
  }
+ // A tab may remain open on yesterday's preview while another one changes
+ // the rota. Check both when creating it and immediately before handing it off.
+ function shareProblem(){
+  try{
+   const latest=localStorage.getItem(storage);
+   if(latest!==storedRota){
+    const key=review?.monday||state.selected;
+    const relevant=raw=>{
+     const data=JSON.parse(raw)||empty();
+     return JSON.stringify([data.profiles,data.weeks[key]]);
+    };
+    if(relevant(latest)!==relevant(storedRota))
+     return 'Another tab changed the rota. Reload and check the latest shifts before sharing.';
+   }
+   if(review?.photo&&storedDraft!==localStorage.getItem(draftKey))
+    return 'Another tab changed the scan. Save and check this week before sharing.';
+  }catch{return 'Could not check the latest rota. Keep this tab open and try again.'}
+  return '';
+ }
  function share(wholeWeek=false){
   if(review&&!validateImport(true))return;
+  const problem=shareProblem();
+  if(problem){modal('Check the rota',`<p role="alert">${esc(problem)}</p>`);return}
   modal('Publish rota',`<label class="option"><input type="checkbox" name="duties" checked> Include responsibilities</label><label class="option"><input type="checkbox" name="all" ${wholeWeek?'checked':''}> Include the whole week</label>
    <textarea id="rotaText" aria-label="Rota message" rows="10"></textarea><div class="actions">${btn('Copy','copy(false,this)','btn','copy')+btn('Publish','copy(true,this)','btn primary','share')}</div>
    <small role="status" id="rotaPublishStatus"></small>`);
@@ -4324,6 +4497,8 @@ const rota=(()=>{
  }
  async function copy(native,button){
   const field=$('rotaText'),status=$('rotaPublishStatus');
+  const problem=shareProblem();
+  if(problem){status.textContent=problem;status.scrollIntoView({block:'nearest'});return}
   if(!field.value.trim()){status.textContent='Enter a message first.';field.focus();return}
   status.textContent='';
   const ok=await publishText(field.value,{copy:!native,button,field});
@@ -4427,7 +4602,10 @@ window.addEventListener('hashchange',route);
 window.addEventListener('pageshow',refreshShift);
 window.addEventListener('focus',refreshShift);
 document.addEventListener('visibilitychange',refreshShift);
-window.addEventListener('offline',()=>msg('Offline · Website links need internet'));
+window.addEventListener('offline',()=>{
+ // Keep a time-limited Undo reachable through a change of connection.
+ if($('notice').hidden||!$('notice').querySelector('button'))msg('Offline · Website links need internet');
+});
 appearance();route();refreshShift();setupOffline();
 if(failed)save();
 navigator.serviceWorker?.addEventListener('message',e=>{
