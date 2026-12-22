@@ -9,8 +9,8 @@
 <meta name="format-detection" content="telephone=no">
 <title>Lidl · Store tools</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon.png">
-<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./total-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./total-32.png">
 <style>
 /* Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -1542,7 +1542,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.22 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.23 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
