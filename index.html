@@ -503,6 +503,26 @@ dialog:has(.course-actions){padding:0;overflow:hidden}
 #courseError:empty{display:none}
 #editor:has(.course-actions) input{min-width:0;max-width:100%}
 .todo-image{display:block;width:100%;max-height:42dvh;object-fit:contain;border-radius:12px;margin:.6rem auto}
+#capturePanel{background:#0b1628;color:white;width:min(100%,540px);max-height:100dvh;padding:14px;border-radius:20px}
+#capturePanel[open]{display:grid;gap:10px}
+#capturePanel::backdrop{background:#020912df}
+#capturePanel video{width:100%;height:min(62dvh,calc(100dvh - 220px));min-height:80px;object-fit:contain;background:black;border-radius:14px}
+#capturePanel .plain{color:#98ceff;min-height:44px;padding:4px;font-size:.89rem}
+.capture-result{display:flex;align-items:center;gap:8px;background:#192b44;border-radius:12px;padding:0 10px;font-size:.86rem;min-height:46px}
+.capture-result span{flex:1}
+.capture-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;font-size:.8rem}
+#snapPhoto{width:68px;height:68px;border:4px solid white;box-shadow:inset 0 0 0 3px #0b1628;border-radius:50%;background:white;color:#0757c5}
+#snapPhoto svg{width:30px;height:30px}
+#capturePanel:has(#retryPhoto:not([hidden])) #snapPhoto{display:none}
+#capturePanel:has(video[hidden]) .capture-controls{grid-template-columns:1fr 1fr}
+#capturePanel:has(video[hidden]) #pickPhoto{background:#0757c5;color:white;border-radius:12px}
+@media(max-height:440px){
+ #capturePanel[open]:has(video:not([hidden])){grid-template-columns:1fr 170px;width:100%;padding:6px;gap:4px}
+ #capturePanel video{grid-area:1/1/4/2;height:calc(100dvh - 12px)}
+ #capturePanel .capture-controls{display:flex;flex-wrap:wrap;justify-content:center}
+ #capturePanel .capture-result{flex-wrap:wrap;gap:2px}
+ #capturePanel .capture-result span{flex-basis:100%}
+}
 
 .reminders { color: var(--ink); }
 .reminders [hidden] { display: none !important; }
@@ -1075,8 +1095,7 @@ body:has(.reminders .rm-pending) #notice {
 <nav class="dock" aria-label="App navigation">
  <button id="homeTab" onclick="go('menu')"><span data-icon="home"></span>Home</button>
  <button id="lastTab" onclick="lastTool()"><span data-icon="history"></span>Last app</button>
- <button id="cameraTab" onclick="$('taskCamera').click()"><span data-icon="camera"></span>Camera</button>
- <input id="taskCamera" type="file" accept="image/*" capture="environment" hidden onchange="captureTodo(this)">
+ <button id="cameraTab" onclick="quickCapture()"><span data-icon="camera"></span>Camera</button>
  <button id="notesTab" onclick="go('notes')"><span data-icon="note"></span>Notes</button>
 </nav>
 <div id="notice" role="status" hidden></div>
@@ -1584,7 +1603,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.24 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.25 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2122,50 +2141,143 @@ async function showTaskPhoto(id,img){
   dlg.addEventListener('close',()=>URL.revokeObjectURL(src),{once:true});
  }catch{img.alt='Photo unavailable on this device'}
 }
-async function captureTodo(input){
- const file=input.files[0];input.value='';
- if(!file)return;
+// Each opening owns its stream. Only a shutter tap or a chosen file saves a task.
+async function quickCapture(){
+ if($('capturePanel'))return;
  syncShift();
- const d=day,s=shift;
- const preview=URL.createObjectURL(file);
- let busy=false;
- modal('Photo to-do','<small>'+days[d]+' · '+s+' · Additional tasks</small>'+
-  '<img class="todo-image" id="photoPreview" alt="New to-do photo">'+
-  '<label class="field">Task<input name="text" maxlength="4000" placeholder="Photo task"></label>'+
-  statusFields()+'<small role="alert" id="photoError"></small>'+actions('Add to list'),async data=>{
-   if(busy||!blob)return;
-   busy=true;button.disabled=true;
-   const id=uid(),list=shiftList(d,s).a;
-   try{
-    await photoStore('put',id,await blob.arrayBuffer());
-    if(!button.isConnected||!dlg.open){removeUnusedPhoto(id);return}
-    const item={...taskInfo(data),done:false,photo:id};
-    item.text||='Photo task';
-    list.push(item);sortDone(list);
-    if(!save()){list.splice(list.indexOf(item),1);removeUnusedPhoto(id);throw Error()}
-    dlg.close();go('tasks');
-    if(day!==d||shift!==s)chooseShift(d,s);
-    app.querySelectorAll('.task[data-type="a"]')[list.indexOf(item)]?.scrollIntoView({block:'center'});
-    msg('Photo added to '+days[d]+' · '+s);
-   }catch{
-    error.textContent='Photo not saved. Check available storage and retry.';
-    busy=false;button.disabled=false;
+ const panel=document.createElement('dialog');
+ panel.id='capturePanel';
+ panel.setAttribute('aria-label','Quick capture');
+ panel.innerHTML=`<div class="row spread"><strong>Quick capture</strong><button class="plain" id="finishCapture">Done</button></div>
+ <video autoplay muted playsinline></video>
+ <div class="capture-result"><span role="status">Starting camera…</span>
+ <button class="plain" hidden id="photoEdit">Edit</button><button class="plain" hidden id="photoUndo">Undo</button></div>
+ <div class="capture-controls">
+ <button class="plain" id="pickPhoto">Use phone camera</button>
+ <button id="snapPhoto" aria-label="Take photo" disabled>${icon('camera')}</button>
+ <span id="photoShift"></span><button class="btn primary" hidden id="retryPhoto">Retry</button></div>
+ <input type="file" accept="image/*" capture="environment" hidden>`;
+ document.body.append(panel);
+ const find=s=>panel.querySelector(s),video=find('video'),status=find('[role=status]'),file=find('input');
+ const snap=find('#snapPhoto'),edit=find('#photoEdit'),undo=find('#photoUndo'),retry=find('#retryPhoto'),pick=find('#pickPhoto'),done=find('#finishCapture'),label=find('#photoShift');
+ let stream,busy=false,pending=null,last=null,count=0,attempt=0;
+ function target(){
+  syncShift();
+  label.textContent=days[day]+' · '+shift;
+  return {d:day,s:shift,id:uid()};
+ }
+ target();
+ function stop(){
+  attempt++;
+  stream?.getTracks().forEach(track=>track.stop());stream=null;
+  video.srcObject=null;snap.disabled=true;
+ }
+ function close(){
+  if(busy)return;
+  if(pending&&!confirm('Discard the unsaved photo?'))return;
+  panel.close();
+ }
+ done.onclick=close;
+ panel.oncancel=e=>{e.preventDefault();close()};
+ function pause(){
+  if(!panel.open)return;
+  stop();
+  if(!busy&&!pending)fallback('Camera paused. Use the phone camera or reopen Quick capture.');
+ }
+ function visibility(){if(document.hidden)pause()}
+ document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('pagehide',pause);
+ panel.onclose=()=>{
+  stop();panel.remove();
+  document.removeEventListener('visibilitychange',visibility);
+  window.removeEventListener('pagehide',pause);
+  refreshShift();
+ };
+ function fallback(message){
+  stop();video.hidden=true;snap.hidden=true;status.textContent=message;
+ }
+ function controls(working){
+  busy=working;
+  done.disabled=working;
+  pick.disabled=working||!!pending;
+  retry.hidden=!pending||working;
+  snap.disabled=working||!!pending||!stream||video.readyState<2;
+  undo.hidden=edit.hidden=working||!last||!!pending;
+ }
+ function redraw(){if(page()==='tasks')render()}
+ function showSaved(){
+  status.textContent='Saved · '+days[last.d].slice(0,3)+' '+last.s+' · '+count;
+ }
+ async function persist(){
+  controls(true);status.textContent='Saving…';
+  const {d,s,id,bytes}=pending;
+  try{
+   await photoStore('put',id,bytes);
+   const list=shiftList(d,s).a,item={text:'Photo task',assigned:'',priority:'Today',done:false,photo:id};
+   list.push(item);sortDone(list);
+   if(!save()){
+    list.splice(list.indexOf(item),1);removeUnusedPhoto(id);throw Error();
    }
-  });
- const img=$('photoPreview'),button=$('editor').querySelector('.primary'),error=$('photoError');
- let blob;
- button.disabled=true;
- dlg.addEventListener('close',()=>URL.revokeObjectURL(preview),{once:true});
+   last={d,s,id};pending=null;count++;showSaved();redraw();
+  }catch{status.textContent='Not saved. Check storage and retry.'}
+  controls(false);
+ }
+ retry.onclick=persist;
+ async function capture(source,info){
+  controls(true);status.textContent='Saving…';
+  try{
+   const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+   if(!w||!h)throw Error();
+   const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(w,h));
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));
+   pending={...info,bytes:await blob.arrayBuffer()};
+   await persist();
+  }catch{status.textContent='Cannot read this image. Try again.';controls(false)}
+ }
+ snap.onclick=()=>capture(video,target());
+ pick.onclick=()=>{
+  fallback('Take a photo to save it automatically.');
+  file.click();
+ };
+ file.onchange=async()=>{
+  const photo=file.files[0];file.value='';
+  if(!photo||busy)return;
+  const info=target(),img=new Image(),src=URL.createObjectURL(photo);
+  controls(true);
+  try{img.src=src;await img.decode();await capture(img,info)}
+  catch{status.textContent='Cannot read this photo. Try a JPEG or PNG.';controls(false)}
+  finally{URL.revokeObjectURL(src)}
+ };
+ undo.onclick=()=>{
+  const {d,s,id}=last,list=shiftList(d,s).a,i=list.findIndex(t=>t.photo===id);
+  if(i<0)return;
+  const [item]=list.splice(i,1);
+  if(!save()){list.splice(i,0,item);status.textContent='Could not undo. Check storage.';return}
+  removeUnusedPhoto(id);last=null;count--;controls(false);redraw();status.textContent='Last photo removed';
+ };
+ edit.onclick=()=>{
+  const {d,s,id}=last,index=shiftList(d,s).a.findIndex(t=>t.photo===id);
+  if(index<0)return;
+  stop();panel.close();
+  if(day!==d||shift!==s)chooseShift(d,s);
+  editTask('a',index);
+ };
+ panel.showModal();
+ if(!navigator.mediaDevices?.getUserMedia){fallback('Use your phone camera to save a photo.');pick.click();return}
+ const ticket=++attempt;
  try{
-  img.src=preview;await img.decode();
-  const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-  blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.84));
-  if(!blob)throw Error();
-  button.disabled=false;
- }catch{error.textContent='Cannot read this photo. Try a JPEG or PNG.'}
+  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1600},height:{ideal:1200}},audio:false});
+  if(ticket!==attempt||!panel.open){media.getTracks().forEach(track=>track.stop());return}
+  stream=media;video.srcObject=stream;
+  stream.getVideoTracks()[0].onended=pause;
+  await video.play();
+  if(ticket!==attempt)return;
+  status.textContent='Each photo saves to To-do list';
+  controls(false);
+  video.oncanplay=()=>{if(ticket===attempt&&!busy)controls(false)};
+ }catch{if(ticket===attempt)fallback('Live camera unavailable. Use your phone camera.')}
 }
 
 ;
