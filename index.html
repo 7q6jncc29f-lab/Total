@@ -1335,7 +1335,9 @@ const setDefaults=()=>{
 try{const data=JSON.parse(localStorage.getItem(key));if(data&&typeof data==='object'&&!Array.isArray(data))db=data;else if(data!=null)failed=true}catch{failed=true}
 setDefaults();
 // A preference or navigation save must never replace another tab’s work.
-const savedParts={training:JSON.stringify(db.training),lists:JSON.stringify(db.lists)};
+const savedParts={training:JSON.stringify(db.training),lists:JSON.stringify(db.lists),notes:JSON.stringify(db.notes),handovers:JSON.stringify(db.handovers),links:JSON.stringify(db.links)};
+// Opening a shift creates an empty entry. That alone is not an edit.
+const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null).sort());
 function storedHub(){
  const data=JSON.parse(localStorage.getItem(key)??'{}');
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
@@ -1345,11 +1347,11 @@ function save(){
  try{
   if(failed)throw Error();
   const stored=storedHub(),out={...db},updated={};
-  for(const part of ['training','lists']){
+  for(const part of ['training','lists','notes','handovers','links']){
    const next=JSON.stringify(db[part]),prior=savedParts[part];
-   const actual=stored[part]??(part==='training'?[]:{});
+   const actual=stored[part]??(part==='lists'?{}:[]);
    if(JSON.stringify(actual)!==prior){
-    if(next!==prior){msg('Another tab changed this list. Reopen before editing.');return false}
+    if(unchangedForm(part,next)!==unchangedForm(part,prior)){msg('Another tab changed this list. Reopen before editing.');return false}
     out[part]=actual;
    }else updated[part]=next;
   }
@@ -1366,11 +1368,20 @@ function save(){
   return false;
  }
 }
+// Apply one change. If it cannot be saved, put the data back and say so.
+function commit(part,change){
+ const before=JSON.stringify(db[part]);
+ change();
+ if(save())return true;
+ db[part]=JSON.parse(before);
+ msg('Not saved. Nothing was changed. Copy any typed text, then reopen Total.');
+ return false;
+}
 function msg(text,undo){
  const n=$('notice');n.textContent=text;n.hidden=false;clearTimeout(timer);
  if(undo){
   const b=document.createElement('button');b.textContent='Undo';
-  b.onclick=()=>{n.hidden=true;if(undo()===false)return;save();render();msg('Restored')};n.append(b);
+  b.onclick=()=>{n.hidden=true;if(undo()===false)return;const ok=save();render();msg(ok?'Restored':'Undo not saved. Reopen Total and check.')};n.append(b);
  }
  timer=setTimeout(()=>n.hidden=true,undo?9000:3200);
 }
@@ -1613,13 +1624,14 @@ function editLink(i=-1){
  modal(l?'Edit link':'Add a link','<label class="field">Name<input name="name" maxlength="48" value="'+esc(l?.name)+'" required autofocus></label><label class="field">Website address<input type="url" autocomplete="off" name="url" required placeholder="https://example.com" value="'+esc(l?.url)+'"></label><div class="error" id="linkError"></div>'+actions('Save link',l?'<button class="plain danger" type="button" onclick="deleteLink('+i+')">Delete</button>':''),data=>{
   const url=safeLink(data.get('url')),name=data.get('name').trim();
   if(!name||!url){$('linkError').textContent='Enter a name and an http or https address.';return}
-  if(l)Object.assign(l,{url,name});else db.links.push({name,url,id:'custom-'+uid()});
-  save();dlg.close();render();
+  if(!commit('links',()=>{if(l)db.links[i]={...db.links[i],url,name};else db.links.push({name,url,id:'custom-'+uid()})}))return;
+  dlg.close();render();
  });
 }
 function deleteLink(i){
- const [link]=db.links.splice(i,1);
- save();dlg.close();render();msg('Link deleted',()=>db.links.splice(i,0,link));
+ const link=db.links[i];
+ if(!commit('links',()=>db.links.splice(i,1)))return;
+ dlg.close();render();msg('Link deleted',()=>db.links.splice(i,0,link));
 }
 function settingsPage(p){
  if(p==='photo-storage'){photoSettings();return}
@@ -2220,8 +2232,8 @@ function toggleTask(t,i){
 function move(t,i){
  const list=listFor(t);
  if(t==='t'||!list[i]||list[i].done)return;
- const [task]=list.splice(i,1);list.splice(t==='r'?list.length:i+5,0,task);
- sortDone(list);save();render();
+ commit('lists',()=>{const [task]=list.splice(i,1);list.splice(t==='r'?list.length:i+5,0,task);sortDone(list)});
+ render();
 }
 function taskText(task){
  return task.text+[task.assigned,task.priority,courseDue(task)].filter(Boolean).map(x=>' · '+x).join('');
@@ -2269,14 +2281,17 @@ function resetRoutine(){
    db.backup={day,shift,tasks:old,time:Date.now()};
    if(!save()){db.backup=prev;return}
   }
-  list.forEach(x=>x.done=false);save();dlg.close();render();
+  if(!commit('lists',()=>list.forEach(x=>x.done=false)))return;
+  dlg.close();render();
   msg('Routine reset',()=>list.forEach((x,i)=>{if(old[i]&&x.text===old[i].text)x.done=old[i].done}));
  });
 }
 function restoreRoutine(){
  const b=db.backup;
  modal('Restore routine?','<p>Restore '+b.tasks.length+' tasks from '+esc(new Date(b.time).toLocaleString('en-GB'))+'? This replaces the current routine. You can undo this change.</p>'+actions('Restore'),()=>{
-  const list=shiftList(),old=list.r;list.r=b.tasks.map(t=>({...t}));save();dlg.close();render();
+  let list,old;
+  if(!commit('lists',()=>{list=shiftList();old=list.r;list.r=b.tasks.map(t=>({...t}))}))return;
+  dlg.close();render();
   msg('Backup restored',()=>list.r=old);
  });
 }
@@ -2297,7 +2312,8 @@ function handoverTemplate(){
   const tpl=templates[+data.get('template')];
   const filled=tpl.slice(1).map((label,i)=>data.get('v'+i).trim()?label+' — '+data.get('v'+i).trim():'').filter(Boolean);
   if(!filled.length){$('editor').elements.v0.focus();return}
-  addHandover(shiftList(),[tpl[0],...filled].join('\n'));save();dlg.close();render();
+  if(!commit('lists',()=>addHandover(shiftList(),[tpl[0],...filled].join('\n'))))return;
+  dlg.close();render();
  });
  templateFields(0);
 }
@@ -2324,7 +2340,8 @@ function refreshDraft(){
  if(list.draft==null){render();return}
  modal('Refresh message?','<p>Save your edited message in history and rebuild it from the latest notes and tasks.</p>'+actions('Save & refresh'),()=>{
   if(list.draft.trim()){historyEntry(list.draft);if(!save())return}
-  delete list.draft;save();dlg.close();render();
+  if(!commit('lists',()=>delete shiftList().draft))return;
+  dlg.close();render();
  });
 }
 function workPage(p){
@@ -2343,8 +2360,8 @@ function workPage(p){
    <textarea aria-label="Message" rows="8" id="draft">${esc(list.draft??buildMessage())}</textarea>
    <div class="actions wrap"><button class="btn" onclick="archive()">Save to history</button><button class="btn" onclick="sendText(this,false)">${icon('copy')}Copy</button><button class="btn primary" onclick="sendText(this,true)">${icon('share')}Publish</button></div>
    </section><button class="plain" onclick="go('tasks')">${icon('back')}To-do list</button>`;
-  $('shiftNotes').oninput=e=>{list.note=e.target.value;if(list.draft==null)$('draft').value=buildMessage();save()};
-  $('draft').oninput=e=>{list.draft=e.target.value;$('draftState').textContent='Edited draft saved. Refresh to include new tasks and notes.';save()};
+  $('shiftNotes').oninput=e=>{list.note=e.target.value;if(list.draft==null)$('draft').value=buildMessage();if(!save())msg('Not saved. Copy your text before leaving.')};
+  $('draft').oninput=e=>{list.draft=e.target.value;$('draftState').textContent=save()?'Edited draft saved. Refresh to include new tasks and notes.':'Not saved. Copy your text before leaving.'};
   return;
  }
  const n=all().length,k=n-openTasks().length;
@@ -2754,9 +2771,15 @@ function openQuickNote(i=-1){
  modal(existing?'Edit note':'Quick note','<label class="field">What is it?<select name="type">'+types.map(type=>'<option>'+esc(type)+'</option>').join('')+'</select></label><label class="field">Note<textarea name="text" placeholder="Type a note or use dictation…" rows="6" maxlength="4000" required autofocus>'+esc(draft.text)+'</textarea></label>'+actions('Save note'),data=>{
   const text=data.get('text').trim(),type=data.get('type');
   if(!text){$('editor').elements.text.focus();return}
-  if(existing)Object.assign(existing,{text,type,updatedAt:new Date().toISOString()});
+  const before=db.notes.slice(),draftBefore=db.noteDraft;
+  if(existing)db.notes[i]={...existing,text,type,updatedAt:new Date().toISOString()};
   else{db.notes.unshift({id:uid(),text,type,createdAt:new Date().toISOString()});delete db.noteDraft}
-  save();dlg.close();
+  if(!save()){
+   db.notes=before;db.noteDraft=draftBefore;
+   $('editor').querySelector('.primary').textContent='Retry';
+   msg('Not saved. Copy your note, then reopen Total.');return;
+  }
+  dlg.close();
   if(page()==='notes'){searchNotes='';notesPage()}
   msg('Note saved');
  });
@@ -2766,8 +2789,9 @@ function openQuickNote(i=-1){
  };
 }
 function deleteNote(i){
- const [note]=db.notes.splice(i,1);
- save();notesPage();msg('Note deleted',()=>db.notes.splice(i,0,note));
+ const note=db.notes[i];
+ if(!commit('notes',()=>db.notes.splice(i,1)))return;
+ notesPage();msg('Note deleted',()=>db.notes.splice(i,0,note));
 }
 function publishNote(i){
  const note=db.notes[i];
@@ -2777,11 +2801,13 @@ function noteTo(i,task){
  const note=db.notes[i];
  modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+statusFields():'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
   const list=shiftList(+data.get('day'),data.get('shift'));
-  if(task){
-   const v=taskInfo(data);if(!v.text){$('editor').elements.text.focus();return}
-   list.a.push({...v,done:false});sortDone(list.a);
-  }else addHandover(list,note.text);
-  save();dlg.close();msg(task?'Task added. Original note kept.':'Added to handover. Original note kept.');
+  const v=task?taskInfo(data):null;
+  if(task&&!v.text){$('editor').elements.text.focus();return}
+  if(!commit('lists',()=>{
+   const list=shiftList(+data.get('day'),data.get('shift'));
+   if(task){list.a.push({...v,done:false});sortDone(list.a)}else addHandover(list,note.text);
+  }))return;
+  dlg.close();msg(task?'Task added. Original note kept.':'Added to handover. Original note kept.');
  });
 }
 function notesPage(){

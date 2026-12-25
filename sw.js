@@ -1,4 +1,4 @@
-const cacheName='lidl-store-2.27-20ce29c8808f';
+const cacheName='lidl-store-2.27-savefix2';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
 const assets=['index.html','manifest.webmanifest','icon.png','total-32.png','total-180.png','total-192.png'].map(p=>new URL(p,scope).href);
