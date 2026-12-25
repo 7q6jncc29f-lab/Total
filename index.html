@@ -536,6 +536,22 @@ dialog:has(.course-actions){padding:0;overflow:hidden}
 .shot-files a{color:var(--blue);margin-top:8px}
 .shot-status{font-size:.86rem;color:var(--muted)}
 .shot-status:empty{display:none}
+#homePhotoWarning{display:block;width:100%;text-align:left;margin-bottom:12px;min-height:48px}
+#captureUsage{color:#ffe185}
+#exports,#exportLinks{display:grid;gap:.65rem}
+#exports button,#exportLinks .btn,.storage-panel button{min-height:46px}
+#exportLinks a{overflow-wrap:anywhere;white-space:normal}
+.storage-panel{display:grid;gap:.65rem;overflow-wrap:anywhere}
+.storage-panel :is(h2,p,small){margin:0}
+.storage-panel .switch{flex-shrink:0}
+.storage-panel label{min-height:44px;flex-wrap:wrap}
+.storage-panel small:empty{display:none}
+@media(min-height:441px){
+ #capturePanel:has(#captureUsage:not([hidden])) video{height:min(62dvh,calc(100dvh - 280px))}
+}
+@media(max-height:440px){
+ #capturePanel:has(#captureUsage:not([hidden])) video{grid-row:1/5}
+}
 
 .reminders { color: var(--ink); }
 .reminders [hidden] { display: none !important; }
@@ -1497,17 +1513,17 @@ function render(nav=false){
  $('lastTab').disabled=!last;
  $('lastTab').title=last?.name||'Open another app first';
  $('notesTab').classList.toggle('active',p==='notes');
- document.querySelector('.settings').classList.toggle('selected',['settings','arrange','links','notifications','add-remove','appearance'].includes(p));
+ document.querySelector('.settings').classList.toggle('selected',['settings','arrange','links','notifications','add-remove','appearance','photo-storage'].includes(p));
  frames.forEach(frame=>frame.hidden=true);
  $('tools').hidden=true;app.hidden=false;document.body.classList.remove('in-tool');
  app.className='width inner';
  if(tool&&p.startsWith('tool-')){showTool(tool);return}
- if(['settings','arrange','links','notifications','add-remove','appearance'].includes(p)){settingsPage(p);return}
+ if(['settings','arrange','links','notifications','add-remove','appearance','photo-storage'].includes(p)){settingsPage(p);return}
  if(['tasks','training','handover','history'].includes(p)){workPage(p);return}
  if(p==='notes'){notesPage();return}
  if(p==='sales'){salesPage();return}
  if(p==='rota'){rota.render();return}
- app.className='width';home();
+ app.className='width';home();showPhotoWarning();
 }
 
 ;
@@ -1606,8 +1622,10 @@ function deleteLink(i){
  save();dlg.close();render();msg('Link deleted',()=>db.links.splice(i,0,link));
 }
 function settingsPage(p){
+ if(p==='photo-storage'){photoSettings();return}
  const allApps=catalog();
  const options=[
+  ['photo-storage','camera','Photo storage','Save all photos and clear cache'],
   ['add-remove','apps','Add / Remove','Choose which apps appear'],
   ['arrange','arrange','Arrange apps','Pin favourites and change the order'],
   ['links','link','Custom links','Add your own website shortcuts'],
@@ -1616,7 +1634,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.26 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" onclick="${id==='store'?'storeEdit()':"go('"+id+"')"}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Lidl v2.27 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -1851,6 +1869,293 @@ const salesPage=(()=>{
 })();
 
 ;
+// Images are immutable and have unique IDs. Check keys on launch, then only
+// read bytes for new images. The optional size index contains no image data.
+const photoSizes=new Map();
+const sizeKey='total.photoSizes.v1';
+const cleanupKey='total.completedPhotos.since.v1';
+const fiveDays=5*24*60*60*1000;
+let photoScan,rescan=false;
+function photoWarning(count,bytes){
+ const reasons=[];
+ if(count>200)reasons.push('200 photos');
+ if(bytes>300000000)reasons.push('300 MB');
+ return reasons.length?'Photo storage exceeds '+reasons.join(' and ')+'.':'';
+}
+function photoSummary(){
+ let bytes=0;
+ for(const size of photoSizes.values())bytes+=size;
+ const count=photoSizes.size;
+ const mb=Math.ceil(bytes/1000)/1000;
+ return {count,bytes,warning:photoWarning(count,bytes),text:count+' photo'+(count===1?'':'s')+' · '+mb.toLocaleString('en-GB',{maximumFractionDigits:3})+' MB'};
+}
+function showPhotoWarning(){
+ const {count,warning,text}=photoSummary();
+ const notice=$('captureUsage');
+ if(notice){notice.hidden=!warning;notice.textContent=warning}
+ const home=app.querySelector('.hero');
+ if(home){
+  let link=$('homePhotoWarning');
+  if(warning){
+   if(!link){
+    link=document.createElement('button');link.id='homePhotoWarning';link.className='panel danger';
+    link.onclick=()=>go('photo-storage');home.before(link);
+   }
+   link.textContent=warning+' '+text+' · Manage';
+  }else link?.remove();
+ }
+ if($('photoTotal')){
+  $('photoTotal').textContent=text;
+  $('photoLimit').textContent=warning||'Warnings appear above 200 photos or 300 MB.';
+  $('photoLimit').classList.toggle('danger',!!warning);
+  $('exportPhotos').disabled=!count;
+ }
+}
+function savePhotoSizes(){
+ try{
+  // Tabs can encounter the same keys in different orders.
+  const index=JSON.stringify(Object.fromEntries([...photoSizes].sort(([a],[b])=>a<b?-1:a>b?1:0)));
+  if(index!==localStorage.getItem(sizeKey))localStorage.setItem(sizeKey,index);
+ }catch{}
+ showPhotoWarning();
+}
+function photoChanged(id,bytes){
+ if(photoScan)rescan=true;
+ if(bytes)photoSizes.set(id,bytes.byteLength);else photoSizes.delete(id);
+ savePhotoSizes();
+}
+function scanPhotos(){
+ if(photoScan)return photoScan;
+ photoScan=(async()=>{
+  do{
+   rescan=false;
+   await readPhotoSizes();
+  }while(rescan);
+  savePhotoSizes();
+ })().finally(()=>{photoScan=null});
+ return photoScan;
+}
+async function readPhotoSizes(){
+  let known={};
+  try{known=JSON.parse(localStorage.getItem(sizeKey))||{}}catch{}
+  const keys=await photoStore('getAllKeys');
+  const current=new Set(keys);
+  for(const id of photoSizes.keys())if(!current.has(id))photoSizes.delete(id);
+  for(const id of keys){
+   if(photoSizes.has(id))continue;
+   if(Number.isSafeInteger(known?.[id])&&known[id]>0)photoSizes.set(id,known[id]);
+   else{
+    const data=await photoStore('get',id);
+    if(data)photoSizes.set(id,data.byteLength);
+   }
+  }
+}
+window.addEventListener('storage',e=>{
+ if(e.key===sizeKey){
+  if(photoScan)rescan=true;
+  scanPhotos().catch(()=>{});
+ }
+ if(e.key===cleanupKey&&$('photoCleanup'))$('photoCleanup').checked=!!cleanupSince();
+});
+function cleanupSince(){
+ try{
+  const since=Number(localStorage.getItem(cleanupKey));
+  return Number.isSafeInteger(since)&&since>0?since:0;
+ }catch{return 0}
+}
+function setPhotoCleanup(){
+ const toggle=$('photoCleanup'),result=$('cleanupResult');
+ if(toggle.checked&&!confirm('Permanently remove photos 5 days after completing a task? Already completed photos get 5 days from today. Save a copy first if you need one. Task text stays.')){
+  toggle.checked=false;return;
+ }
+ try{
+  if(toggle.checked)localStorage.setItem(cleanupKey,String(Date.now()));
+  else localStorage.removeItem(cleanupKey);
+  result.textContent=toggle.checked?'On · No photos will be removed in the first 5 days.':'Off · Photos will be kept.';
+ }catch{toggle.checked=!!cleanupSince();result.textContent='Could not save this setting.'}
+}
+// Work on a fresh copy. Commit the smaller task records before removing
+// images. A different tab's changes or an active editor defer cleanup.
+function cleanCompletedPhotos(){
+ const now=Date.now(),since=cleanupSince();
+ if(!since||now-since<fiveDays||failed||document.querySelector('dialog[open]'))return;
+ try{
+  const latest=storedHub();
+  if(JSON.stringify(latest.lists)!==savedParts.lists)return;
+  const eligible=new Map(),keep=new Set();
+  for(const shift of Object.values(latest.lists)){
+   for(const task of [...shift.r,...shift.a]){
+    if(!task.photo)continue;
+    const completed=task.photoCompletedAt??since;
+    if(task.done!==true||!Number.isSafeInteger(completed)||now-Math.max(completed,since)<fiveDays){
+     keep.add(task.photo);continue;
+    }
+    if(!eligible.has(task.photo))eligible.set(task.photo,[]);
+    eligible.get(task.photo).push(task);
+   }
+  }
+  const changed=new Set();
+  for(const [id,tasks] of eligible){
+   if(keep.has(id)||latest.backup?.tasks?.some(t=>t.photo===id))continue;
+   for(const t of tasks){delete t.photo;delete t.photoCompletedAt}
+   changed.add(id);
+  }
+  if(!changed.size||cleanupSince()!==since)return;
+  localStorage.setItem(key,JSON.stringify(latest));
+  savedParts.lists=JSON.stringify(latest.lists);
+  for(const list of Object.values(db.lists)){
+   for(const t of [...list.r,...list.a]){
+    if(changed.has(t.photo)){delete t.photo;delete t.photoCompletedAt}
+   }
+  }
+  for(const id of changed)removeUnusedPhoto(id);
+  if(page()==='tasks')render();
+ }catch{ /* Unavailable or incomplete records are left for a later launch. */ }
+}
+window.addEventListener('load',()=>{
+ cleanCompletedPhotos();
+ scanPhotos().catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cleanCompletedPhotos()});
+setInterval(()=>{if(!document.hidden)cleanCompletedPhotos()},3600000);
+function photoSettings(){
+ app.innerHTML=section('Photo storage','settings')+`
+ <section class="panel storage-panel">
+ <h2 id="photoTotal">Checking photos…</h2>
+ <p id="photoLimit" role="alert"></p>
+ <button class="btn primary" id="exportPhotos" disabled>${icon('camera')}Save all photos</button>
+ <small>Save a ZIP or use the share sheet for up to 10 photos at a time. Copies exclude comments. Originals stay here.</small>
+ </section>
+ <section class="panel storage-panel">
+ <label class="row spread" for="photoCleanup"><strong>5-day photo cleanup</strong>
+ <input type="checkbox" class="switch" id="photoCleanup" ${cleanupSince()?'checked':''}></label>
+ <small>Remove photos 5 days after completion. Open tasks and comments are kept. Runs when you use Total.</small>
+ <small role="status" id="cleanupResult"></small>
+ </section>
+ <section class="panel storage-panel"><h2>Offline cache</h2>
+ <p>Refresh offline app files. This keeps your photos, tasks, rotas and settings. It won’t free up photo space.</p>
+ <button class="btn" id="refreshFiles">Clear cache</button>
+ <small role="status" id="cacheResult">Internet required</small></section>`;
+ $('exportPhotos').onclick=exportPhotos;
+ $('refreshFiles').onclick=refreshFiles;
+ $('photoCleanup').onchange=setPhotoCleanup;
+ const total=$('photoTotal');
+ scanPhotos().then(showPhotoWarning).catch(()=>total.textContent='Photo storage unavailable');
+}
+async function refreshFiles(){
+ const button=$('refreshFiles'),status=$('cacheResult');
+ if(!navigator.onLine){status.textContent='Connect to the internet first.';return}
+ const worker=navigator.serviceWorker?.controller;
+ if(!worker){status.textContent='Reopen Total online to activate offline access first.';return}
+ if(!confirm('Refresh offline files? Photos and saved records will be kept.'))return;
+ button.disabled=true;status.textContent='Refreshing offline files…';
+ const channel=new MessageChannel();
+ try{
+  const result=await new Promise(resolve=>{
+   const timer=setTimeout(()=>resolve('timeout'),30000);
+   channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
+   worker.postMessage('refresh-total-cache',[channel.port2]);
+  });
+  if(result!=='refreshed')throw Error();
+  status.textContent='Cache refreshed. Your saved records and photos are unchanged.';
+ }catch{status.textContent='Could not verify refresh. Reopen online and retry.'}
+ finally{channel.port1.close();button.disabled=false}
+}
+
+// ZIP store mode. JPEGs are already compressed. Keep only one source buffer
+// in JS at a time and reject archives outside classic ZIP limits.
+const photoCRC=Uint32Array.from({length:256},(_,v)=>{
+ for(let bit=0;bit<8;bit++)v=v&1?(v>>>1)^0xedb88320:v>>>1;
+ return v;
+});
+async function photoArchive(ids,progress){
+ const parts=[],directory=[];
+ let offset=0,dirSize=0;
+ if(ids.length>65535)throw Error('Too many files for ZIP. Use photo batches.');
+ for(const [i,id] of ids.entries()){
+  progress(i+1);
+  const data=await photoStore('get',id);
+  if(!data)throw Error('Photo list changed. Reopen Photo storage.');
+  const size=data.byteLength,name=new TextEncoder().encode(photoName(i));
+  let crc=0xffffffff;
+  for(const byte of new Uint8Array(data))crc=photoCRC[(crc^byte)&255]^(crc>>>8);
+  const local=new DataView(new ArrayBuffer(30)),central=new DataView(new ArrayBuffer(46));
+  local.setUint32(0,0x04034b50,true);central.setUint32(0,0x02014b50,true);
+  central.setUint16(4,20,true);central.setUint32(42,offset,true);
+  for(const [h,n] of [[local,0],[central,2]]){
+   h.setUint16(4+n,20,true);h.setUint16(12+n,33,true);
+   h.setUint32(14+n,~crc,true);h.setUint32(18+n,size,true);h.setUint32(22+n,size,true);
+   h.setUint16(26+n,name.length,true);
+  }
+  parts.push(new Blob([local,name,data]));directory.push(central,name);
+  offset+=30+name.length+size;dirSize+=46+name.length;
+  if(offset+dirSize+22>0xffffffff)throw Error('Archive too large. Use photo batches.');
+ }
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,ids.length,true);end.setUint16(10,ids.length,true);
+ end.setUint32(12,dirSize,true);end.setUint32(16,offset,true);
+ return new Blob([...parts,...directory,end],{type:'application/zip'});
+}
+function photoName(i){return 'Total-photo-'+String(i+1).padStart(4,'0')+'.jpg'}
+async function exportPhotos(){
+ const ids=[...photoSizes.keys()];
+ if(!ids.length)return;
+ modal('Save all photos','<p>'+ids.length+' original photos. Keep your copy private.</p><div class="stack" id="exports"><button type="button" class="btn primary" id="makeZip">Prepare ZIP</button><button type="button" class="btn" id="makeBatch">Save to Photos</button></div><p role="status" id="exportStatus"></p><div class="stack" id="exportLinks"></div>');
+ const box=$('exports'),links=$('exportLinks'),status=$('exportStatus'),urls=[];
+ let cancelled=false;
+ dlg.addEventListener('close',()=>{cancelled=true;urls.forEach(url=>URL.revokeObjectURL(url))},{once:true});
+ function link(blob,name){
+  if(cancelled)return;
+  const a=document.createElement('a');a.className='btn primary';a.download=name;a.href=URL.createObjectURL(blob);
+  urls.push(a.href);a.textContent='Download '+name;links.append(a);
+ }
+ function working(){box.hidden=true;links.replaceChildren();status.textContent='Preparing…'}
+ function error(e){status.textContent=e.message||'Could not prepare photos. Try again.';box.hidden=false}
+ $('makeZip').onclick=async()=>{
+  working();
+  try{
+   const zip=await photoArchive(ids,i=>{
+    if(cancelled)throw Error();
+    status.textContent='Preparing photo '+i+' of '+ids.length;
+   });
+   link(zip,'Total-photos-'+localDay()+'.zip');status.textContent='Ready to download · '+ids.length+' photos';
+  }catch(e){error(e)}
+ };
+ async function batch(start){
+  working();
+  for(const url of urls.splice(0))URL.revokeObjectURL(url);
+  try{
+   const files=[];
+   const end=Math.min(start+10,ids.length);
+   for(let i=start;i<end;i++){
+    if(cancelled)return;
+    const data=await photoStore('get',ids[i]);
+    if(!data)throw Error('Photo list changed. Reopen Photo storage.');
+    files.push(new File([data],photoName(i),{type:'image/jpeg'}));
+   }
+   status.textContent='Photos '+(start+1)+'–'+end+' of '+ids.length+'. Choose Save Images in the share sheet if available.';
+   function downloads(){
+    status.textContent='Sharing unavailable. Download these images or reopen Save all photos for a ZIP.';
+    links.replaceChildren();files.forEach(f=>link(f,f.name));
+   }
+   let shareable=false;
+   try{shareable=!!navigator.share&&navigator.canShare?.({files})}catch{}
+   if(shareable){
+    const share=document.createElement('button');share.type='button';share.className='btn primary';share.textContent='Open share sheet';
+    share.onclick=async()=>{
+     try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')downloads()}
+    };
+    links.append(share);
+   }else downloads();
+   if(end<ids.length){
+    const next=document.createElement('button');next.type='button';next.className='btn';next.textContent='Next photos';next.onclick=()=>batch(end);links.append(next);
+   }
+  }catch(e){error(e)}
+ }
+ $('makeBatch').onclick=()=>batch(0);
+}
+
+;
 const shiftList=(d=day,s=shift)=>db.lists[d+s]??={r:[],a:[],note:''};
 const all=()=>[...shiftList().r,...shiftList().a];
 const openTasks=()=>all().filter(x=>!x.done);
@@ -1904,6 +2209,10 @@ function deleteTask(t,i){
 function toggleTask(t,i){
  if(t==='t')return toggleCourse(i);
  const list=listFor(t),before=list.slice();list[i]={...list[i],done:!list[i].done};
+ if(list[i].photo){
+  if(list[i].done)list[i].photoCompletedAt=Date.now();
+  else delete list[i].photoCompletedAt;
+ }
  sortDone(list);
  if(!save())list.splice(0,list.length,...before);
  render();
@@ -2129,10 +2438,10 @@ function photoStore(op,id,blob){
   open.onerror=()=>reject(open.error);
   open.onsuccess=()=>{
    const database=open.result;
-   const tx=database.transaction('images',op==='get'?'readonly':'readwrite');
+   const tx=database.transaction('images',op==='get'||op==='getAllKeys'?'readonly':'readwrite');
    const store=tx.objectStore('images');
-   const request=op==='put'?store.put(blob,id):store[op](id);
-   tx.oncomplete=()=>resolve(request.result);
+   const request=op==='getAllKeys'?store.getAllKeys():op==='put'?store.put(blob,id):store[op](id);
+   tx.oncomplete=()=>{resolve(request.result);if(op==='put'||op==='delete')photoChanged(id,blob)};
    tx.onabort=()=>reject(tx.error);
    database.close();
   };
@@ -2140,7 +2449,11 @@ function photoStore(op,id,blob){
 }
 function removeUnusedPhoto(id){
  try{
-  if(!JSON.stringify(storedHub().lists??{}).includes(id))photoStore('delete',id).catch(()=>{});
+  const record=storedHub();
+  const linked=task=>task.photo===id;
+  if(record.backup?.tasks?.some(linked))return;
+  if(Object.values(record.lists??{}).some(s=>s.a.some(linked)||s.r.some(linked)))return;
+  photoStore('delete',id).catch(()=>{});
  }catch{}
 }
 async function showTaskPhoto(id,img){
@@ -2163,7 +2476,7 @@ async function quickCapture(){
  panel.id='capturePanel';
  panel.setAttribute('aria-label','Quick capture');
  panel.innerHTML=`<div class="row spread"><strong>Quick capture</strong><button class="plain" id="finishCapture">Done</button></div>
- <video autoplay muted playsinline></video>
+ <small id="captureUsage" role="alert" hidden></small><video autoplay muted playsinline></video>
  <div class="capture-result"><span role="status">Starting camera…</span>
  <button class="plain" hidden id="photoEdit">Edit</button><button class="plain" hidden id="photoUndo">Undo</button></div>
  <div class="capture-controls">
@@ -2278,7 +2591,7 @@ async function quickCapture(){
   if(day!==d||shift!==s)chooseShift(d,s);
   editTask('a',index);
  };
- panel.showModal();
+ panel.showModal();showPhotoWarning();
  if(!navigator.mediaDevices?.getUserMedia){fallback('Use your phone camera to save a photo.');pick.click();return}
  const ticket=++attempt;
  try{

@@ -1,4 +1,4 @@
-const cacheName='lidl-store-2.26-9f167631193c';
+const cacheName='lidl-store-2.27-20ce29c8808f';
 const scope=self.registration.scope;
 const appURL=new URL('./index.html',scope).href;
 const assets=['index.html','manifest.webmanifest','icon.png','total-32.png','total-180.png','total-192.png'].map(p=>new URL(p,scope).href);
@@ -12,7 +12,13 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys()){
-   if(name!==cacheName&&/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-|2[0123456]-)/.test(name))await caches.delete(name);
+   if(name===cacheName||!/^lidl-store-2\.(?:5$|[6-9]-|1[0-9]-|2[01234567]-)/.test(name))continue;
+   // Cache names are shared by every site on this origin, even across scopes.
+   const previous=await caches.open(name),requests=await previous.keys();
+   const ours=requests.filter(req=>assets.includes(req.url));
+   if(!ours.length)continue;
+   if(ours.length===requests.length)await caches.delete(name);
+   else for(const req of ours)await previous.delete(req);
   }
   await clients.claim();
  })());
@@ -56,5 +62,21 @@ self.addEventListener('notificationclick',event=>{
    }
   }
   return clients.openWindow(dest);
+ })());
+});
+
+// Replace the offline shell atomically. A failed fetch leaves the working copy intact.
+self.addEventListener('message',event=>{
+ if(event.data!=='refresh-total-cache'||!event.ports[0])return;
+ const port=event.ports[0];
+ event.waitUntil((async()=>{
+  try{
+   const cache=await caches.open(cacheName);
+   await cache.addAll(assets.map(url=>new Request(url,{cache:'no-store'})));
+   for(const req of await cache.keys()){
+    if(req.url.startsWith(scope)&&!assets.includes(req.url))await cache.delete(req);
+   }
+   port.postMessage('refreshed');
+  }catch{port.postMessage('failed')}
  })());
 });
