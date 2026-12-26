@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-zdsV2UYfi3Jh3qcquLZpWGcQkaleatzeuk95FyOvZbQ=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-Lpe2sthyvIGU3FDTu4+QV5ijlevT0Wq6O6L6QdXxUWg=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1131,23 +1131,188 @@ dialog:has(.routine-actions){padding-block-end:.8rem;scroll-padding-bottom:5rem}
  .routine-day button{gap:.2rem}
  .routine-day span{font-size:.84rem}
 }
+/* Day controls remain a single, labelled seven-day row at phone widths. */
+.schedule-days{padding:0;border:0;min-width:0;position:relative;margin:.55rem 0 .7rem}
+.schedule-days legend{font-size:.9rem;line-height:44px;font-weight:650;color:var(--muted);padding:0}
+.schedule-days button{position:absolute;right:0;bottom:44px;color:var(--blue);font-size:.9rem;min-height:44px}
+.schedule-days button[aria-pressed=true]{font-weight:720;text-decoration:underline}
+.schedule-days>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem}
+.schedule-days label{position:relative;cursor:pointer}
+.schedule-days input[type=checkbox]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;z-index:1}
+.schedule-days span{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--base);font-weight:600;font-size:clamp(.68rem,3.3vw,.9rem);height:44px;border-radius:.55rem}
+.schedule-days input:checked+span{color:#fff;background:#0757c5;border-color:#0757c5}
+.schedule-days input:focus-visible+span{outline:3px solid #539fff;outline-offset:2px}
+.schedule-custom{min-height:44px;font-weight:600;cursor:pointer}
+#routineRows .list-line{min-height:54px;padding:.68rem 0}
+#routineRows .list-line .copy strong{font-weight:570}
+#routineRows .list-line .copy small{margin-top:.18rem;color:var(--blue)}
+#routineRows .list-line .icon{color:var(--muted)}
+#routineRows:empty{height:1rem}
+#routineWeek>.btn{min-height:45px;flex-wrap:wrap}
+.routine-actions{bottom:-.75rem;margin-top:.5rem;padding:.65rem 0 .7rem;border-top:1px solid var(--line)}
+#routineRows+.routine-actions{margin:0}
+#routineDelete{max-width:30%}
+dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
+#routineAlert:not(:empty){position:relative}
+#extraAlert+.actions{flex-wrap:wrap}
+#extraAlert+.actions .btn{padding-inline:.6rem}
+@media(max-width:370px){
+ .schedule-days span{font-size:.69rem}
+ .schedule-days>div{gap:.12rem}
+ .routine-actions .btn{padding-inline:.55rem}
+}
 
-#hoPanel{padding-block:.75rem}
-#hoPanel .row{flex-wrap:wrap;gap:.2rem .65rem}
-#hoPanel .plain{min-height:44px}
-#hoChoice{margin:.32rem 0 .42rem}
-#hoPanel .ho-note{white-space:pre-wrap;margin:.45rem 0 .75rem;color:var(--ink)}
-.ho-task{display:flex;align-items:center;gap:.75rem;border-top:1px solid var(--line);min-height:48px;cursor:pointer;padding:.45rem .1rem}
-.ho-task input{width:22px;height:22px;margin:0}
-.ho-task input:checked+span{text-decoration:line-through;color:var(--muted)}
-#hoPanel .ho-bottom{border-top:1px solid var(--line)}
-#hoRefresh{color:var(--blue);padding-bottom:.4rem}
-.ho-form>.field{margin:.8rem 0}
-.ho-form>.actions{position:sticky;bottom:-1.5rem;background:var(--surface);margin-top:0;padding:.75rem 0}
-.ho-form .option{min-height:44px}
-#hoEditError,#hoError{color:var(--bad)}
-@media(max-width:670px){.ho-form>.actions{bottom:-1rem}}
-@media(max-height:440px){.ho-form textarea{max-height:4.25rem}}
+#hoHome,#hoChecks{max-width:42rem;margin:auto}
+#hoHome>.row{gap:.48rem;margin:.25rem 0 1.15rem}
+#hoHome>.row svg{width:1.05rem;height:1.05rem}
+.ho-choice{width:100%;justify-content:flex-start;text-align:left;gap:1rem;min-height:6.3rem;margin:.75rem 0}
+.ho-choice .copy strong{font-size:1.13rem}
+.ho-choice .copy small{font-size:.9rem;margin-top:.18rem}
+.ho-choice>.icon{color:var(--muted)}
+.ho-choice:disabled{color:var(--muted);opacity:1;background:transparent;box-shadow:none}
+.ho-symbol{display:grid;place-items:center;flex:none;width:3.1rem;height:3.1rem;border-radius:15px;color:var(--blue);background:var(--soft)}
+.ho-symbol .icon{width:1.6rem;height:1.6rem}
+[data-ho-open=Morning] .ho-symbol{color:#a95200;background:#fff1d6}
+[data-ho-open=Close] .ho-symbol{color:#5840c3;background:#ebe9ff}
+.ho-choice:disabled .ho-symbol{background:var(--line);color:var(--muted)}
+.ho-previous summary{cursor:pointer}
+.ho-previous strong{display:block;margin:1rem 0 .25rem}
+.ho-previous p{margin:.3rem 0}
+#hoChecks .row{flex-wrap:wrap}
+#hoChecks .page-heading .row{flex-wrap:nowrap}
+#hoChecks .page-heading h1{font-size:clamp(1.24rem,5.6vw,1.75rem)}
+#hoChecks .ho-progress{padding-block:.9rem}
+.ho-progress progress{margin-bottom:.15rem}
+#hoWarning .error{padding:.65rem 0}
+#hoChecks .ho-items{padding-block:0}
+.ho-item{padding:.55rem 0 1rem;scroll-margin-top:calc(var(--top) + 1rem)}
+.ho-item+.ho-item{border-top:1px solid var(--line)}
+.ho-item .row{gap:0 .6rem;margin-bottom:.24rem}
+.ho-item h2{font-size:1.03rem}
+.ho-item .plain{min-height:44px;font-size:.82rem;gap:.25rem}
+.ho-item .plain .icon{width:1rem;height:1rem}
+.ho-statuses{display:flex;gap:.35rem;flex-wrap:wrap}
+.ho-statuses button{flex:auto;font-size:.868rem;font-weight:550;min-height:44px;padding:.38rem .6rem;background:var(--base);border:1px solid var(--line);border-radius:10px}
+.ho-statuses button[aria-pressed=true]{background:var(--soft);color:var(--blue);border-color:currentColor;font-weight:700}
+.ho-statuses button.ho-caution{background:var(--surface);color:var(--bad)}
+.ho-item .field{margin:.85rem 0 0}
+.ho-details small{padding-top:.15rem}
+#hoPreview{display:block;width:100%;height:16rem;line-height:1.5;margin:1rem 0;background:var(--base)}
+.ho-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:.55rem}
+.ho-actions .primary{grid-column:1/-1}
+.ho-actions .btn{min-height:46px;padding:.65rem .5rem}
+#hoWhatsApp[aria-disabled=true]{opacity:.4;cursor:default}
+#hoWhatsApp[aria-disabled=false]{color:var(--good)}
+#hoResult:not(:empty){margin-top:.75rem}
+#hoMissing{margin:-.4rem auto .5rem}
+@media(max-width:380px){
+ .ho-statuses{gap:.25rem}
+ .ho-statuses button{font-size:.82rem;padding:.38rem .38rem}
+ .ho-item h2{font-size:.96rem}
+}
+@media(min-width:600px){
+ .ho-actions{grid-template-columns:1.2fr 1fr 1fr}
+ .ho-actions .primary{grid-column:auto}
+}
+
+.tr-app{--tr-color:#6740b9;--tr-soft:#f0ebff;max-width:720px;margin-inline:auto}
+[data-theme=dark] .tr-app{--tr-color:#c4acff;--tr-soft:#302553}
+.tr-heading{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem;flex-wrap:wrap}
+.tr-heading h1{font-size:1.45rem;flex:1;min-width:8rem}
+.tr-heading .plain:first-child{gap:1px;padding-right:8px}
+.tr-heading .plain:first-child svg{margin-left:-5px}
+.tr-app button{min-height:46px}
+.tr-app .btn.primary{background:#6341b7;color:#fff;border-color:#6341b7}
+.tr-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.25rem 0;margin-bottom:14px}
+.tr-summary>div{display:grid;text-align:center;gap:.32rem;padding:0 3px}
+.tr-summary>div+div{border-left:1px solid var(--line)}
+.tr-summary strong{font-size:1.7rem;line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums}
+.tr-summary span{font-size:.86rem;color:var(--muted);font-weight:550;letter-spacing:-.01em}
+.tr-summary .danger span{color:inherit}
+.tr-start{width:100%;font-size:1rem;min-height:52px!important;border-radius:14px}
+.tr-start .icon{width:1.3rem;height:1.3rem}
+.tr-badge{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--tr-soft);color:var(--tr-color);border-radius:13px}
+.tr-badge svg{width:1.35rem;height:1.35rem}
+.tr-menu button:nth-child(2) .tr-badge{background:var(--soft);color:var(--blue)}
+.tr-menu button:nth-child(3) .tr-badge{background:color-mix(in srgb,var(--good) 11%,var(--surface));color:var(--good)}
+.tr-menu button:nth-child(4) .tr-badge{background:var(--base);color:var(--ink)}
+.tr-app .list-line{gap:.74rem}
+.tr-app .list-line small{margin-top:.2rem}
+.tr-setup small{margin:.4rem 0 .8rem}
+.tr-totals{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+.tr-totals span{background:var(--surface);border:1px solid var(--line);font-weight:550;padding:.35rem .6rem;border-radius:.65rem;font-size:.85rem}
+.tr-totals b{font-weight:750;color:var(--tr-color);margin-left:3px}
+.tr-group{border:0;min-width:0;margin:0 0 .65rem;padding:0}
+.tr-group legend{font-weight:650;letter-spacing:-.02em;margin-bottom:.75rem}
+.tr-roles{display:flex;flex-wrap:wrap;gap:.4rem}
+.tr-roles label{position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer}
+.tr-roles input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.tr-roles span{background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:.59rem .68rem;font-size:.92rem;font-weight:550}
+.tr-roles input:checked+span{border-color:#8257cf;background:#6341b7;color:white;box-shadow:0 1px 4px #46257919}
+.tr-roles input:checked+span:before{content:'✓ ';font-weight:700}
+.tr-roles input:focus-visible+span{outline:3px solid var(--blue);outline-offset:1px}
+.tr-roles b{padding-left:2px;opacity:.85}
+#editor:has(.tr-group) .actions{flex-wrap:wrap}
+.tr-fields .field{margin-top:0}
+.tr-fields .field:last-child{margin-bottom:0}
+.tr-fields .field span{color:var(--muted);font-weight:450}
+.tr-fields input[type=date]{appearance:none;-webkit-appearance:none;min-width:0;max-width:100%}
+.tr-fields input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.5rem}
+.tr-people{padding:.8rem 0 .4rem}
+.tr-person{min-height:55px;padding:.8rem 0;border-top:1px solid var(--line)}
+.tr-person input{width:23px;height:23px;accent-color:#6341b7;margin:.15rem .25rem .15rem 0}
+.tr-person .copy small:empty{display:none}
+.tr-person:has(:checked) strong{color:var(--tr-color)}
+.tr-launch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;position:sticky;bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 5px);background:var(--surface);border:1px solid var(--line);padding:.7rem .9rem;border-radius:15px;box-shadow:0 3px 18px #142e571a;z-index:2}
+.tr-launch strong{font-size:.92rem}
+.tr-error{font-size:.9rem;color:var(--bad);margin:.75rem 0;grid-column:1/-1;scroll-margin-block:110px}
+.tr-error:empty{display:none}
+.tr-launch .tr-error{margin:0}
+.tr-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0}
+.tr-actions .btn{gap:6px;padding:.7rem .38rem}
+.tr-card{width:100%;display:block;text-align:left;cursor:pointer}
+.tr-late{border-left:4px solid var(--bad)}
+.tr-title,.tr-progress,.tr-time{display:flex;gap:.5rem;align-items:center}
+.tr-title{font-size:1.1rem;font-weight:680;letter-spacing:-.02em;justify-content:space-between}
+.tr-title .icon{color:var(--muted)}
+.tr-progress,.tr-time{font-size:.89rem;font-weight:500;color:var(--muted);flex-wrap:wrap}
+.tr-progress{margin:.94rem 0 .55rem;justify-content:space-between}
+.tr-progress b{color:var(--ink)}
+.tr-card progress{margin:0}
+.tr-time{margin-top:.65rem;gap:.4rem}
+.tr-time .icon{width:1rem;height:1rem}
+.tr-time strong{margin-left:auto}
+.tr-app progress::-webkit-progress-value{background:var(--tr-color);border-radius:9px}
+.tr-good,.tr-archived .icon{color:var(--good)}
+.tr-description{white-space:pre-wrap}
+.tr-app .tr-name{font-size:1.35rem}
+.tr-review-line{margin-top:.9rem;line-height:1.55;font-size:.92rem}
+.tr-review-line strong{display:block;font-size:.81rem;color:var(--muted)}
+.tr-warn,.tr-errors{border-left:4px solid #d98a22}
+.tr-errors{border-left-color:var(--bad)}
+.tr-errors strong{color:var(--bad)}
+.tr-confirm .option{margin:1rem 0}
+.tr-app textarea{scroll-margin-block:110px}
+@media(max-width:520px){
+ .tr-summary span{font-size:.76rem}
+ .tr-summary{padding:1.05rem .15rem}
+ .tr-summary strong{font-size:1.55rem}
+ .tr-app .panel{padding:1rem}
+ .tr-app .panel.stack{padding:.2rem 1rem}
+ .tr-actions .btn{font-size:.87rem}
+}
+@media(max-width:365px),(max-width:440px) and (min-resolution:1dppx){
+ [data-size=large] .tr-summary{grid-template-columns:repeat(2,1fr);row-gap:1rem}
+ [data-size=large] .tr-summary>div:nth-child(3){border-left:none}
+}
+@media(max-width:365px){
+ .tr-summary{grid-template-columns:repeat(2,1fr);row-gap:1rem}
+ .tr-summary>div:nth-child(3){border-left:none}
+ .tr-actions .btn{font-size:.81rem}
+ .tr-launch{padding:.55rem}
+ .tr-launch .btn{padding-inline:.5rem}
+}
+@media(max-height:430px){.tr-launch{position:static}}
 
 </style>
 </head>
@@ -1387,7 +1552,7 @@ setDefaults();
 // A preference or navigation save must never replace another tab’s work.
 const savedParts={training:JSON.stringify(db.training),lists:JSON.stringify(db.lists),notes:JSON.stringify(db.notes),handovers:JSON.stringify(db.handovers),links:JSON.stringify(db.links)};
 // Opening a shift creates an empty entry. That alone is not an edit.
-const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null||s.routineDate||s.routineSetup||s.routinePending?.length||s.handoverDate).sort());
+const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null||s.routineDate||s.routineSetup||s.catalog||s.routinePending?.length||s.handoverDate).sort());
 function storedHub(){
  const data=JSON.parse(localStorage.getItem(key)??'{}');
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
@@ -1528,7 +1693,7 @@ function home(){
  <footer><button class="plain" data-do="storeEdit">${icon('store')}${db.store?'Store '+esc(db.store):'Set store'}</button><span class="offline">${esc(offline)}</span></footer>`;
 }
 function previousTool(){
- return db.recent.map(id=>builtin.find(t=>t.id===id)).find(t=>t?.route&&t.route!==page()&&visible(t));
+ return db.recent.map(id=>builtin.find(t=>t.id===id)).find(t=>t?.route&&t.route!==page().split('/')[0]&&visible(t));
 }
 function lastTool(){const t=previousTool();if(t)go(t.route)}
 function openApps(){
@@ -1571,8 +1736,10 @@ function render(nav=false){
  window.renderNotifications?.dispose?.();
  syncShift();
  let p=page();
+ const inTraining=p.startsWith('training/');
+ if(inTraining)p='training';
  const tool=builtin.find(t=>t.route===p);
- if(nav&&tool)recent(tool.id);
+ if(nav&&tool&&!inTraining)recent(tool.id);
  if(nav)window.scrollTo(0,0);
  document.title=(tool?tool.name+' · Total':'Total · Store tools');
  $('homeTab').classList.toggle('active',p==='menu');
@@ -1703,7 +1870,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.28 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.29 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2257,7 +2424,7 @@ async function exportPhotos(){
 
 ;
 const shiftList=(d=day,s=shift)=>db.lists[d+s]??={r:[],a:[],note:''};
-const all=()=>[...shiftList().r,...shiftList().a];
+const all=()=>page()==='menu'?smartRoutines.preview():[...shiftList().r,...shiftList().a];
 const openTasks=()=>all().filter(x=>!x.done);
 const listFor=t=>t==='t'?db.training:shiftList()[t];
 const groupName={t:'Training',r:'Routine',a:'Additional tasks'};
@@ -2283,12 +2450,16 @@ function taskInfo(data){
 function sortDone(l){l.sort((a,b)=>Number(a.done)-Number(b.done))}
 function editTask(t,i=-1){
  if(t==='t')return trainingEditor(i);
+ if(t==='r')return smartRoutines.editCurrent(i);
  const list=listFor(t),task=list[i];
  modal(task?'Edit task':t==='t'?'Add training':t==='r'?'Add routine task':'Add task',
   '<label class="field">'+(t==='t'?'Course or follow-up':'Task')+'<textarea name="text" rows="3" autofocus required maxlength="4000">'+esc(task?.text)+'</textarea></label>'+
-  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+statusFields(task)+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" data-do="deleteTask '+t+' '+i+'">Delete</button>':''),data=>{
+  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+statusFields(task)+
+  (page()==='tasks'&&!task?.photo?'<button class="plain" type="button" id="scheduleExtra">'+icon('calendar')+'Set a schedule</button>':'')+
+  '<div class="error" role="alert" id="extraAlert"></div>'+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" data-do="deleteTask '+t+' '+i+'">Delete</button>':''),data=>{
     const v=taskInfo(data);
     if(!v.text){$('editor').elements.text.focus();return}
+    if(!task?.photo&&smartRoutines.repeated(v,task)){$('extraAlert').textContent='This task is already on this shift.';return}
     const before=list.slice();
     if(task)list[i]={...task,...v};else list.push({...v,done:false});
     sortDone(list);
@@ -2298,6 +2469,11 @@ function editTask(t,i=-1){
     }
     dlg.close();render();
   });
+ if($('scheduleExtra'))$('scheduleExtra').onclick=()=>{
+  const v=taskInfo(new FormData($('editor')));
+  if(!v.text){$('editor').elements.text.focus();return}
+  smartRoutines.scheduleExtra(v,i);
+ };
  if(task?.photo)showTaskPhoto(task.photo,$('savedPhoto'));
 }
 function deleteTask(t,i){
@@ -2381,47 +2557,24 @@ function resetRoutine(){
 }
 function restoreRoutine(){
  const b=db.backup;
- modal('Restore routine?','<p>Restore '+b.tasks.length+' tasks from '+esc(new Date(b.time).toLocaleString('en-GB'))+'? This replaces the current routine. You can undo this change.</p>'+actions('Restore'),()=>{
+ modal('Restore routine?','<p>Restore the saved ticks from '+esc(new Date(b.time).toLocaleString('en-GB'))+'? Your current schedule stays the same.</p>'+actions('Restore'),()=>{
   let list,old;
-  if(!commit('lists',()=>{list=shiftList();old=list.r;list.r=b.tasks.map(t=>({...t}))}))return;
+  if(!commit('lists',()=>{
+   list=shiftList();old=list.r;
+   list.r=old.map(t=>{
+    const match=b.tasks.find(x=>x.taskId?x.taskId===t.taskId:x.text===t.text);
+    return match?{...t,done:match.done,resolved:match.resolved}:t;
+   });
+   sortDone(list.r);
+  }))return;
   dlg.close();render();
   msg('Backup restored',()=>list.r=old);
  });
-}
-function buildMessage(){
- const pending=openTasks().filter(shareableTask);
- return [db.store?'Store '+db.store:'Handover',dateLabel(selectedDate())+' · '+shift,'',...handoverPlans.lines(),shiftList().note,'',pending.length?'Outstanding tasks':'No outstanding to-do items',...pending.map(x=>'• '+taskText(x))].join('\n').replace(/\n{3,}/g,'\n\n');
-}
-function addHandover(list,text){
- list.note=[list.note,text].filter(Boolean).join('\n');
- if(list.draft!=null)list.draft+='\n'+text;
-}
-const templates=[
- ['Delivery delay','Expected arrival','Actual arrival','What’s outstanding','Action needed'],
- ['Equipment fault','Equipment','Fault','Reported to','Next steps'],
- ['Staffing issue','Shift affected','Cover required','Cover arranged','Follow-up']
-];
-function handoverTemplate(){
- modal('Handover template','<label class="field">Template<select name="template" data-change="templateFields">'+templates.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label><div id="templateFields"></div>'+actions('Add to handover'),data=>{
-  const tpl=templates[+data.get('template')];
-  const filled=tpl.slice(1).map((label,i)=>data.get('v'+i).trim()?label+' — '+data.get('v'+i).trim():'').filter(Boolean);
-  if(!filled.length){$('editor').elements.v0.focus();return}
-  if(!commit('lists',()=>addHandover(shiftList(),[tpl[0],...filled].join('\n'))))return;
-  dlg.close();render();
- });
- templateFields(0);
-}
-function templateFields(i){
- $('templateFields').innerHTML=templates[i].slice(1).map((n,j)=>'<label class="field">'+n+'<input name="v'+j+'" maxlength="500"></label>').join('');
 }
 function historyEntry(text,date=selectedDate(),savedShift=shift,store=db.store){
  const latest=db.handovers[0];
  if(latest?.text===text&&latest.shift===savedShift&&latest.store===store&&dateLabel(latest.date,{dateStyle:'long'})===dateLabel(date,{dateStyle:'long'}))return;
  db.handovers.unshift({date:date.toISOString(),savedAt:Date.now(),shift:savedShift,text,store});
-}
-function archive(){
- const text=$('draft').value.trim();if(!text){msg('Enter a message first');return}
- historyEntry(text);if(save())msg('Saved in handover history');
 }
 async function sendText(button,share,id='draft'){
  const input=$(id),text=input.value.trim(),date=selectedDate(),savedShift=shift,store=db.store;
@@ -2429,36 +2582,12 @@ async function sendText(button,share,id='draft'){
  const sent=await publishText(text,{copy:!share,button,field:input});
  if(sent&&id==='draft'){historyEntry(text,date,savedShift,store);save()}
 }
-function refreshDraft(){
- const list=shiftList();
- if(list.draft==null){render();return}
- modal('Refresh message?','<p>Save your edited message in history and rebuild it from the latest notes and tasks.</p>'+actions('Save & refresh'),()=>{
-  if(list.draft.trim()){historyEntry(list.draft);if(!save())return}
-  if(!commit('lists',()=>delete shiftList().draft))return;
-  dlg.close();render();
- });
-}
 function workPage(p,nav=true){
- if(p==='training'){refreshCourses();app.innerHTML=section('Training','menu',taskPublishButton(true))+'<p>Track courses and follow-ups for your team across shifts.</p>'+taskList('t');return}
+ if(p==='training'){trainingApp.render();return}
  if(p==='history'){
   app.innerHTML=section('Handover history','handover')+(db.handovers.length?db.handovers.map((h,i)=>`<article class="panel"><h2>${dateLabel(h.date,{weekday:'short',month:'short',year:'numeric',day:'numeric'})} · ${esc(h.shift)}</h2><small>Saved ${new Date(h.savedAt).toLocaleString('en-GB')}</small><textarea aria-label="Saved handover" rows="6" readonly id="saved-${i}">${esc(h.text)}</textarea><div class="row"><button class="btn" data-do="sendText false saved-${i}">Copy</button><button class="btn" data-do="sendText true saved-${i}">${icon('share')}Publish</button></div></article>`).join(''):'<div class="panel">Save, copy or publish a handover to keep a dated copy here.</div>');return;
  }
- if(p==='handover'){
-  if(!handoverPlans.prepare())return;
-  const list=shiftList();
-  app.innerHTML=section('Handover','menu','<button class="plain" data-do="go history">'+icon('history')+'History</button>')+
-   shiftFields(true)+handoverPlans.panel()+`<section class="panel">
-   <div class="row spread"><h2>Shift notes</h2><button class="plain" data-do="handoverTemplate">${icon('plus')}Add update</button></div>
-   <textarea aria-label="Shift notes" rows="4" id="shiftNotes" placeholder="Delivery, gaps, follow-ups…">${esc(list.note)}</textarea>
-   <div class="row spread"><h2>Message</h2><button class="plain" data-do="refreshDraft">Refresh from shift</button></div>
-   <small id="draftState">${list.draft!=null?'Edited draft saved. Refresh to include new tasks and notes.':'Includes outstanding tasks from this shift.'}</small>
-   <textarea aria-label="Message" rows="8" id="draft">${esc(list.draft??buildMessage())}</textarea>
-   <div class="actions wrap"><button class="btn" data-do="archive">Save to history</button><button class="btn" data-do="sendText false">${icon('copy')}Copy</button><button class="btn primary" data-do="sendText true">${icon('share')}Publish</button></div>
-   </section><button class="plain" data-do="go tasks">${icon('back')}To-do list</button>`;
-  $('shiftNotes').oninput=e=>{list.note=e.target.value;if(list.draft==null)$('draft').value=buildMessage();if(!save())msg('Not saved. Copy your text before leaving.')};
-  $('draft').oninput=e=>{list.draft=e.target.value;$('draftState').textContent=save()?'Edited draft saved. Refresh to include new tasks and notes.':'Not saved. Copy your text before leaving.'};
-  return;
- }
+ if(p==='handover'){handoverPlans.render(nav);return}
  const routineUI=smartRoutines.panel(nav||manualShift);
  if(!smartRoutines.active()){
   app.innerHTML=section('To-do list','menu')+shiftFields(true)+routineUI;return;
@@ -2544,7 +2673,7 @@ function trainingEditor(i){
   });
  };
 }
-window.addEventListener('focus',()=>{if(page()==='training'&&!dlg.open)render()});
+
 
 // Photo bytes stay in this origin's IndexedDB. Only a reference goes into a task.
 function photoStore(op,id,blob){
@@ -2880,8 +3009,8 @@ function reviewShots(shots){
 }
 
 ;
-// A routine belongs to a weekday and a shift. Progress belongs to the last
-// calendar date that was actually opened in To-do. Home never activates it.
+// Each task has one definition. An opened shift has a dated snapshot, including
+// the task ID, text at the time, ticks and resolution of any unfinished work.
 const smartRoutines=(()=>{
  const book='routineBook';
  const shifts=days.flatMap((weekday,d)=>['Morning','Close'].map((s,i)=>({
@@ -2894,36 +3023,127 @@ const smartRoutines=(()=>{
   return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  };
  const order=(stamp,id)=>stamp+(id.endsWith('Close')?'B':'A');
- const signature=t=>t.photo?'photo:'+t.photo:JSON.stringify([t.text,t.assigned].map(x=>String(x||'').toLowerCase().trim().replace(/\s+/g,' ')));
- const fresh=t=>({...t,done:false,photoCompletedAt:undefined,resolved:undefined,routineSeen:undefined});
+ const signature=t=>t.photo?'photo:'+t.photo:String(t.text||'').trim().replace(/\s+/g,' ').toLowerCase();
  const root=id=>db.lists[id]??={r:[],a:[],note:''};
+ const catalog=()=>db.lists[book]?.catalog;
+ const scheduled=id=>catalog().filter(t=>t.slots.includes(id));
+ const fresh=t=>({taskId:t.id,text:t.text,assigned:t.assigned,priority:t.priority,done:false});
  function change(fn){
   if(commit('lists',fn))return true;
   const alert=$('routineAlert');
   if(alert)alert.textContent='Could not save. Copy any changes before reopening Total.';
   return false;
  }
- function activate(){
-  const stamp=date(),list=shiftList();
-  if(list.routineDate===stamp&&all().every(t=>t.routineSeen===stamp))return true;
-  return change(()=>{
-   // Migrate old checklists in place on first use, preserving existing ticks.
-   if(list.routineDate&&list.routineDate!==stamp)list.r=list.r.map(fresh);
-   list.routineDate=stamp;
-   for(const task of all())task.routineSeen=stamp;
+ function seed(){
+  const store=root(book);
+  if(store.catalog)return;
+  const defs=store.catalog=[];
+  const add=(text,slots=[],base={})=>{
+   const task={id:uid(),text,slots,priority:base.priority||'',assigned:base.assigned||''};
+   defs.push(task);
+   return task;
+  };
+  const weekly=[
+   ['Review EASY PLU','HR checks','Cash audit','Sign off inventory checklist'],
+   ['Fire alarm test','Scale checks','Scam','Maintenance walk'],
+   ['Posters / poster pack','Condense LO freezer','Condense LO chiller','Condense LO ambient'],
+   ['Posters / poster pack','Price file update','Review CIR','PAM sign off'],
+   ['Review EASY PLU','Scam'],[],['Review EASY PLU','Consumable order']
+  ];
+  add('Delivery checklist',days.map((_,d)=>d+'Morning'));
+  weekly.forEach((tasks,d)=>{
+   for(const text of tasks)(defs.find(t=>t.text===text)||add(text)).slots.push(d+'Morning');
   });
+  for(const text of [
+   'Check PEP day end','Prepare freshness trolley, decard cage and waste box','Newspapers',
+   'Check LO chiller dates and tidy','Check reduction tray','Tidy LO meat','Check tickets on eggs',
+   'Tidy LO ambient','Magazines at front of store','Check flowers','Check Select & Go','Count safe',
+   'Quality check FV & Convenience','Fit for trade walk (FFT)','Count gaps','Score your store',
+   'Alarm back door','Clear warehouse and reset write-off area','Stock correction',
+   'Send PROD & W/O figures','Inventory checklist','TIV 46 analysis','Build floor plan','Print FFT',
+   'Mailbag','Build basket with 5 headsets, 5 bands, 3 cameras and 2 clips',
+   'Check LO MP & chiller tickets','Defensive merchandising','ZTG report','TIV 47 analysis',
+   'Bags around FV','Order change','Clear back office','Write-offs','Item maintenance and SHC check',
+   'Work ambient backstock','Work frozen backstock','Complete SCO observations','HACCP',
+   'Clear Retail Now','Organise warehouse'
+  ])add(text);
+  // Adopt each old routine once. Preserve user-created rows, photos and ticks.
+  // Keep a superseded day assignment out of a newly scheduled morning.
+  for(const id of [...shifts.map(s=>s.key),book]){
+   const list=db.lists[id];
+   if(!list)continue;
+   for(const row of list.r){
+    let t=defs.find(t=>signature(t)===signature(row));
+    if(!t)t=add(row.text,[],row);
+    if(!t.slots.includes(id)){
+     if(id.endsWith('Morning')&&['Fire alarm test','Consumable order'].includes(t.text))row.resolved=true;
+     else t.slots.push(id);
+    }
+    row.taskId=t.id;
+   }
+  }
+ }
+ // Preserve ordinary additional tasks and photos on the weekday list. Custom
+ // and carried rows sit alongside the dated checklist for one shift only.
+ const oneOff=t=>t.instanceOnly&&!t.photo&&t.routineSeen;
+ function preview(){
+  const list=shiftList();
+  if(!catalog())return [...list.r,...list.a];
+  const current=list.routineDate===date();
+  const extras=list.a.filter(t=>current||!oneOff(t));
+  const rows=scheduled(slot()).map(def=>current&&list.r.find(t=>t.taskId===def.id)||fresh(def));
+  return [...rows,...extras.filter(t=>!rows.some(r=>signature(r)===signature(t)))];
+ }
+ function rotate(list,stamp){
+  if(!list.routineDate||list.routineDate===stamp)return;
+  const past={routineDate:list.routineDate,r:list.r,a:list.a.filter(oneOff),note:''};
+  const pastKey='day@'+past.routineDate+'@'+slot();
+  const stored=db.lists['day@'+stamp+'@'+slot()];
+  list.r=stored?.r||[];
+  list.a=[...(stored?.a||[]),...list.a.filter(t=>!oneOff(t))];
+  if(stored)delete db.lists['day@'+stamp+'@'+slot()];
+  if(past.r.length||past.a.length)db.lists[pastKey]=past;
+ }
+ function sync(){
+  const list=shiftList(),stamp=date(),defs=scheduled(slot());
+  const byId=new Map(defs.map(t=>[t.id,t]));
+  const seen=new Set(),rows=[];
+  for(const row of list.r){
+   const def=byId.get(row.taskId);
+   if(!def||seen.has(def.id)){
+    if(row.photo)list.a.push(row);
+    continue;
+   }
+   seen.add(def.id);
+   rows.push({...row,text:def.text,routineSeen:stamp});
+  }
+  for(const task of defs){
+   if(seen.has(task.id))continue;
+   const twin=list.a.findIndex(t=>!t.photo&&signature(task)===signature(t));
+   const prior=twin<0?{}:list.a.splice(twin,1)[0];
+   rows.push({...fresh(task),...prior,taskId:task.id,routineSeen:stamp});
+  }
+  list.r=rows;sortDone(rows);
+  for(const t of list.a)t.routineSeen=stamp;
+  list.routineDate=stamp;
+ }
+ function activate(){
+  const list=shiftList(),stamp=date();
+  if(catalog()&&list.routineDate===stamp&&all().every(t=>t.routineSeen===stamp)){
+   const defs=scheduled(slot());
+   if(defs.length===list.r.length&&defs.every(d=>list.r.some(t=>t.taskId===d.id&&t.text===d.text)))return true;
+  }
+  return change(()=>{seed();rotate(list,stamp);sync()});
  }
  function previous(){
   const current=order(date(),slot()),items=[];
-  for(const {key,label} of shifts){
-   const list=db.lists[key];
-   if(!list?.routineDate||order(list.routineDate,key)>=current)continue;
+  for(const [key,list] of Object.entries(db.lists)){
+   const id=key.split('@').at(-1);
+   if(!list.routineDate||order(list.routineDate,id)>=current||!shifts.some(s=>s.key===id))continue;
    for(const kind of ['r','a']){
     for(const task of list[kind]){
-     // A photo or note sent to a shift from elsewhere has not yet been
-     // opened in To-do. It must never generate a rollover on a day off.
      if(task.done||task.resolved||task.routineSeen!==list.routineDate)continue;
-     items.push({task,kind,list,label,stamp:list.routineDate});
+     items.push({task,kind,list,label:title(id),stamp:list.routineDate});
     }
    }
   }
@@ -2931,13 +3151,14 @@ const smartRoutines=(()=>{
  }
  function addUnique(tasks){
   const seen=new Set(all().map(signature));
+  const ids=new Set(all().map(t=>t.taskId).filter(Boolean));
   const list=shiftList().a;
   let count=0;
   for(const task of tasks){
    const id=signature(task);
-   if(seen.has(id))continue;
-   seen.add(id);
-   list.push({...fresh(task),routineSeen:date()});
+   if(seen.has(id)||(task.taskId&&ids.has(task.taskId)))continue;
+   seen.add(id);if(task.taskId)ids.add(task.taskId);
+   list.push({...task,done:false,instanceOnly:!task.photo,resolved:undefined,photoCompletedAt:undefined,routineSeen:date()});
    count++;
   }
   sortDone(list);
@@ -2988,87 +3209,150 @@ const smartRoutines=(()=>{
   dlg.scrollTop=0;
  }
  function panel(opened=false){
-  // An unattended To-do screen can refresh at 14:00 or midnight.
-  const active=shiftList().routineDate===date();
-  if(!active&&!opened){
+  if(!opened&&shiftList().routineDate!==date()){
    return '<button class="btn primary routine-start" data-routine="start">Start '+title(slot())+' routine</button>';
   }
   if(!activate())return '<div class="panel danger" role="alert">Could not open this routine. Reopen Total before editing.</div>';
   const rows=previous();
   let html='';
+  if(!root(book).routineSetup){
+   html='<section class="panel routine-welcome"><h2>Set up your routines</h2><p>Morning tasks are ready. Choose your days, set up closing shifts or create a custom list.</p><div class="row"><button class="btn primary" data-routine="manage">'+icon('calendar')+'Set up routines</button><button class="plain" data-routine="later">Later</button></div></section>';
+  }else{
+   html='<div class="routine-bar"><button class="plain" data-routine="manage">'+icon('calendar')+'Manage routines</button>'+
+    '<button class="plain" data-routine="bank">'+icon('tasks')+'Task bank</button>'+
+    (scheduled(book).length?'<button class="plain" data-routine="custom">'+icon('plus')+'Use custom</button>':'')+'</div>';
+  }
   if(rows.length){
    const labels=[...new Set(rows.map(r=>r.label))];
    const origin=labels.length===1?labels[0]:labels.length+' earlier shifts';
-   html='<section class="panel routine-outstanding"><h2>Outstanding tasks</h2><p>'+rows.length+' unfinished task'+(rows.length===1?'':'s')+' from '+origin+'.</p>'+
+   html+='<section class="panel routine-outstanding"><h2>Outstanding tasks</h2><p>'+rows.length+' unfinished task'+(rows.length===1?'':'s')+' from '+origin+'.</p>'+
     '<div><button class="btn primary" data-routine="carry">'+icon('plus')+(date()===localDay()?'Add to today’s list':'Add to this shift')+'</button><button class="plain" data-routine="review">Review for deletion</button></div></section>';
-  }
-  if(!db.lists[book]?.routineSetup){
-   html+='<section class="panel routine-welcome"><h2>Set up your routines</h2><p>Save a checklist for each AM or PM shift, or create a custom list. Only shifts you open here count.</p><div class="row"><button class="btn primary" data-routine="manage">'+icon('calendar')+'Set up routines</button><button class="plain" data-routine="later">Later</button></div></section>';
-  }else{
-   html+='<div class="routine-bar"><button class="plain" data-routine="manage">'+icon('calendar')+'Manage routines</button>'+
-    (db.lists[book].r.length?'<button class="plain" data-routine="custom">'+icon('plus')+'Use custom</button>':'')+'</div>';
   }
   return html;
  }
  function manage(){
   const rows=days.map((label,d)=>{
    const buttons=shifts.slice(d*2,d*2+2).map(s=>{
-    const count=db.lists[s.key]?.r.length||0;
-    return '<button type="button" aria-label="'+s.label+'" data-slot="'+s.key+'"'+(s.key===slot()?' aria-current="true"':'')+'>'+s.short+(count?'<small>'+count+'</small>':'')+'</button>';
+    const count=scheduled(s.key).length;
+    return '<button type="button" aria-label="'+s.label+'" data-slot="'+s.key+'"'+(s.key===slot()?' aria-current="true"':'')+'>'+s.short+'<small>'+count+'</small></button>';
    });
    return '<div class="routine-day"><span>'+label+'</span>'+buttons.join('')+'</div>';
   }).join('');
-  modal('Routines','<small>Choose a shift to edit its checklist. AM is the morning shift. PM starts at 14:00.</small><div id="routineWeek">'+rows+
-   '<button type="button" class="btn" data-slot="'+book+'">'+icon('edit')+'Custom routine</button></div><div class="actions routine-actions"><button id="routineDone" class="btn primary">Done</button></div><div role="alert" class="error" id="routineAlert"></div>',()=>{
+  modal('Routines','<small>Choose a shift to edit. AM is the morning shift. PM starts at 14:00.</small><div id="routineWeek">'+rows+
+   '<button type="button" class="btn" data-slot="'+book+'">'+icon('edit')+'Custom routine</button>'+
+   '<button type="button" class="btn" id="routineBank">'+icon('tasks')+'Morning task bank · '+catalog().filter(t=>!t.slots.length).length+' unassigned</button></div>'+
+   '<div class="actions routine-actions"><button id="routineDone" class="btn primary">Done</button></div>'+alertBox,()=>{
    if(!change(()=>{root(book).routineSetup=true}))return;
    dlg.close();render();
   });
   $('routineWeek').onclick=e=>{const button=e.target.closest('[data-slot]');if(button)edit(button.dataset.slot)};
+  $('routineBank').onclick=()=>edit('bank');
   dlg.scrollTop=0;
  }
+ const alertBox='<div role="alert" class="error" id="routineAlert"></div>';
+ const labels=t=>['Morning','Close'].map((s,i)=>{
+  const selected=days.filter((_,d)=>t.slots.includes(d+s));
+  return selected.length?(selected.length===7?'Daily':selected.map(d=>d.slice(0,3)).join(', '))+(i?' PM':' AM'):'';
+ }).concat(t.slots.includes(book)?'Custom':'').filter(Boolean).join(' · ');
  function edit(id){
-  const custom=id===book;
-  if(!custom&&!shifts.some(s=>s.key===id))return;
-  const tasks=db.lists[id]?.r||[];
-  const rows=tasks.map((t,i)=>'<div class="routine-editor"><textarea rows="2" required name="task'+i+'" aria-label="Task '+(i+1)+'" maxlength="4000">'+esc(t.text)+'</textarea><button class="iconbtn danger" type="button" aria-label="Remove task '+(i+1)+'" data-remove="'+i+'">'+icon('trash')+'</button></div>').join('');
-  modal(title(id)+' routine',
-   '<small>'+(custom?'Save a checklist to add to any shift.':'Recurring tasks reset the next time this shift comes around.')+'</small>'+
-   '<div id="routineRows">'+rows+'</div><label class="field">New tasks<textarea name="new" rows="4" placeholder="One task per line" maxlength="16000"></textarea></label>'+
-   '<div class="error" role="alert" id="routineAlert"></div><div class="actions routine-actions"><button type="button" class="plain" id="routineBack">Back</button><button class="btn'+(custom?'':' primary')+'">Save</button>'+
-   (custom?'<button class="btn primary" type="button" id="routineUse">Save &amp; use</button>':'')+'</div>',
-   data=>submit(data,false));
-  function submit(data,use){
-   const keep=[],seen=new Set(),removed=[];
-   for(const [i,t] of tasks.entries()){
-    if(!data.has('task'+i)){removed.push(t);continue}
-    const text=data.get('task'+i).trim();
-    if(!text){$('routineAlert').textContent='Enter a task or tap its delete button.';return}
-    const updated=text===t.text?{...t}:{...t,text};
-    if(text!==t.text&&seen.has(signature(updated))){$('routineAlert').textContent='This task already appears in the routine.';return}
-    seen.add(signature(updated));keep.push(updated);
-   }
-   for(const text of data.get('new').split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){
-    if(text.length>4000){$('routineAlert').textContent='Keep each task under 4,000 characters.';return}
-    const t={text,assigned:'',priority:'Today',done:false};
-    if(!seen.has(signature(t))){keep.push(t);seen.add(signature(t))}
-   }
-   if(use&&!keep.length){$('routineAlert').textContent='Enter a task to use this routine.';return}
-   if(removed.length&&!confirm('Remove '+removed.length+' task'+(removed.length===1?'':'s')+' from the recurring routine?'))return;
-   let count;
-   if(!change(()=>{
-    root(book).routineSetup=true;
-    root(id).r=keep;
-    sortDone(keep);
-    if(use)count=addUnique(keep);
-   }))return;
-   for(const t of removed)if(t.photo)removeUnusedPhoto(t.photo);
-   if(use){dlg.close();render();msg(count?'Custom tasks added.':'Already on this list.')}
-   else{render();manage()}
+  const bank=id==='bank'||id==='all',custom=id===book;
+  const tasks=id==='all'?catalog():id==='bank'?catalog().filter(t=>!t.slots.length):scheduled(id);
+  modal(bank?'Morning task bank':title(id)+' routine',
+   (bank?'<div class="segments"><button type="button" id="routineUnassigned" aria-pressed="'+(id==='bank')+'">Unassigned</button><button type="button" id="routineAll" aria-pressed="'+(id==='all')+'">All tasks</button></div>':
+    '<small>Tap a task to change its schedule or details.</small>')+
+   '<div class="row spread"><strong>'+tasks.length+' task'+(tasks.length===1?'':'s')+'</strong><button type="button" class="plain" id="routineAdd">'+icon('plus')+'Add task</button></div>'+
+   '<div id="routineRows">'+tasks.map((t,i)=>'<button type="button" class="list-line" data-task="'+i+'"><span class="copy"><strong>'+esc(t.text)+'</strong>'+(t.slots.length?'<small>'+labels(t)+'</small>':'')+'</span>'+icon('next')+'</button>').join('')+'</div>'+
+   '<div class="actions routine-actions"><button type="button" class="plain" id="routineBack">'+icon('back')+'Routines</button>'+
+   (custom&&tasks.length?'<button class="btn primary" type="button" id="routineUse">Use custom</button>':'<button class="btn primary">Done</button>')+'</div>'+alertBox,()=>{
+    if(change(()=>{root(book).routineSetup=true})){dlg.close();render()}
+   });
+  if(bank){
+   $('routineUnassigned').onclick=()=>edit('bank');
+   $('routineAll').onclick=()=>edit('all');
   }
-  $('routineRows').onclick=e=>{const b=e.target.closest('[data-remove]');if(b)b.closest('.routine-editor').remove()};
+  const returnToList=()=>edit(id);
+  $('routineAdd').onclick=()=>editor(null,bank?[]:[id],returnToList);
+  $('routineRows').onclick=e=>{
+   const target=e.target.closest('[data-task]');
+   if(target)editor(tasks[+target.dataset.task],[],returnToList);
+  };
   $('routineBack').onclick=manage;
-  if(custom)$('routineUse').onclick=()=>submit(new FormData($('editor')),true);
+  if($('routineUse'))$('routineUse').onclick=applyCustom;
   dlg.scrollTop=0;
+ }
+ function applyCustom(){
+  let n=0;
+  if(!change(()=>{n=addUnique(scheduled(book).map(fresh));root(book).routineSetup=true}))return;
+  dlg.close();render();msg(n?'Custom tasks added.':'Already on this list.');
+ }
+ const schedulePicker=selected=>['Morning','Close'].map((s,k)=>{
+  const label=k?'PM':'AM';
+  return '<fieldset class="schedule-days"><legend>'+label+'</legend>'+
+   '<button type="button" data-every="'+s+'">Daily '+label+'</button>'+
+   '<div>'+days.map((name,i)=>'<label><input aria-label="'+name+' '+label+'" type="checkbox" name="slot" value="'+i+s+'" '+(selected.includes(i+s)?'checked':'')+'><span>'+name.slice(0,3)+'</span></label>').join('')+'</div></fieldset>';
+ }).join('')+'<label class="option schedule-custom"><input type="checkbox" name="slot" value="'+book+'" '+(selected.includes(book)?'checked':'')+'>Custom routine</label>';
+ function editor(task,initial=[],back=null,prefill=null,extra=-1){
+  const slots=task?.slots||initial;
+  const leave=()=>{if(back)back();else dlg.close()};
+  const done=()=>{render();leave()};
+  modal(task?'Edit routine task':'Add routine task',
+   '<label class="field">Task<textarea name="text" rows="2" required maxlength="4000">'+esc(task?.text??prefill?.text)+'</textarea></label>'+
+   '<strong>Repeat on</strong>'+schedulePicker(slots)+'<small>Leave all days clear to keep this task in the bank. Changes apply to each selected shift.</small>'+
+   statusFields(task||prefill)+alertBox+
+   '<div class="actions routine-actions">'+(task?'<button type="button" class="plain danger" id="routineDelete">Delete</button>':'')+
+   '<button type="button" class="btn" id="routineCancel">Cancel</button><button class="btn primary">Save</button></div>',data=>{
+    const v=taskInfo(data);
+    if(!v.text){$('editor').elements.text.focus();return}
+    const match=catalog().find(t=>signature(t)===signature(v)&&t.id!==task?.id);
+    if(match){
+     $('routineAlert').textContent='This task already exists. Edit its schedule instead.';
+     const btn=document.createElement('button');
+     btn.type='button';btn.className='plain';btn.textContent='Edit existing task';btn.onclick=()=>editor(match,[],back);
+     $('routineAlert').append(btn);btn.scrollIntoView({block:'nearest'});return;
+    }
+    if(!change(()=>{
+     const t={...v,id:task?.id||uid(),slots:data.getAll('slot')};
+     if(task)Object.assign(catalog().find(x=>x.id===t.id),t);
+     else catalog().push(t);
+     root(book).routineSetup=true;
+     for(const {key} of shifts){
+      const list=db.lists[key];
+      if(!list||list.routineDate&&list.routineDate<date())continue;
+      for(const row of list.r)if(row.taskId===t.id)Object.assign(row,v);
+     }
+     if(extra>=0&&t.slots.includes(slot())){
+      const original=shiftList().a[extra];
+      if(original)Object.assign(original,v);
+     }
+     sync();
+    }))return;
+    done();
+   });
+  for(const b of $('editor').querySelectorAll('[data-every]')){
+   const boxes=[...b.parentNode.querySelectorAll('input')];
+   const update=()=>b.setAttribute('aria-pressed',String(boxes.every(x=>x.checked)));
+   b.onclick=()=>{const on=boxes.some(x=>!x.checked);for(const c of boxes)c.checked=on;update()};
+   for(const c of boxes)c.onchange=update;
+   update();
+  }
+  $('routineCancel').onclick=leave;
+  if(task)$('routineDelete').onclick=()=>{
+   if(!confirm('Delete this task from the bank and all recurring routines?'))return;
+   if(!change(()=>{
+    root(book).catalog=catalog().filter(t=>t.id!==task.id);
+    for(const list of Object.values(db.lists)){
+     for(const row of list.r)if(row.taskId===task.id)row.resolved=true;
+    }
+    sync();
+   }))return;
+   done();
+  };
+  dlg.scrollTop=0;
+ }
+ function editCurrent(i){
+  const task=i<0?null:catalog().find(t=>t.id===shiftList().r[i]?.taskId);
+  if(i>=0&&!task){msg('This routine has changed. Reopen it before editing.');return}
+  editor(task,[slot()]);
  }
  app.addEventListener('click',e=>{
   const action=e.target.closest('[data-routine]')?.dataset.routine;
@@ -3076,169 +3360,877 @@ const smartRoutines=(()=>{
   if(action==='start')render(true);
   if(action==='later'&&change(()=>{root(book).routineSetup=true}))render();
   if(action==='manage')manage();
-  if(action==='custom')edit(book);
+  if(action==='bank')edit('bank');
+  if(action==='custom')applyCustom();
   if(action==='carry')carry();
   if(action==='review')review();
  });
- return {panel,active:()=>shiftList().routineDate===date()};
+ function scheduleExtra(v,index){
+  const def=catalog().find(t=>signature(t)===signature(v));
+  editor(def,[slot()],null,v,index);
+ }
+ function repeated(next,except){
+  return all().some(t=>t!==except&&signature(t)===signature(next));
+ }
+ return {panel,preview,editCurrent,scheduleExtra,repeated,active:()=>!!catalog()&&shiftList().routineDate===date()};
 })();
 
 ;
-// A template belongs to a weekday or a named plan. Its ticks, selection and
-// one-off edits belong only to the actual date and shift where they were made.
+// A handover belongs to a local calendar day, independently of the To-do
+// shift picker. One record per draft avoids overwriting a different shift.
 const handoverPlans=(()=>{
- const storageKey='total.handoverPlans.v1';
- const names=[...days.flatMap(d=>[d+' AM',d+' PM']),'Custom','PAM'];
- const suggested=()=>days[day]+(shift==='Morning'?' AM':' PM');
- const stamp=d=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
- const slot=()=>day+shift;
- const blank=()=>({instructions:'',tasks:[]});
- const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
- let baseline,plans;
- function read(){
+ const common=['Done','Partial','Not done','N/A'];
+ const launch=['Launched','Condensed','Ticketed','Outstanding','N/A'];
+ const promo=['Done','Partial','Outstanding','No change','N/A'];
+ const recall=['Complete','Partial','Outstanding','N/A'];
+ const check=(name,options=common)=>({name,options,multiple:options===launch});
+ const sets={
+  Morning:[
+   check('Warehouse'),check('Pick list'),check('HACCP'),check('Task app'),
+   check('Outstanding recalls',['None','Outstanding','Not checked']),
+   check('Inventory controls'),check('Stock correction'),check('Stock monitoring')
+  ],
+  Close:[
+   check('Day end'),check('HACCP'),check('Zap The Gap',['Sent','Partial','Not done','N/A']),
+   check('Retail Now'),check('Write off'),check('Warehouse'),check('Decard'),check('Putbacks')
+  ],
+  PAM:[
+   check('LO Ambient',launch),check('LO Chiller',launch),check('LO Freezer',launch),check('LO MPF',launch),
+   check('Lidl Plus end cap',promo),check('Non Food',promo),
+   check('Bakery',['Planogram sent','Complete','Outstanding','N/A']),check('Wine tour',promo),
+   check('Wine of the week',promo),check('Bake off presenter',promo),check('Posters',promo),
+   check('Blue recall',recall),check('Green recall',recall),check('White recall',recall)
+  ]
+ };
+ const titles={Morning:'Morning handover',Close:'Closing handover',PAM:'PAM handover'};
+ const needs=status=>['Partial','Not done','Outstanding','Not checked'].includes(status);
+ const missing=row=>row.status.some(needs)&&!row.context.trim();
+ const complete=row=>row.status.length>0&&!missing(row);
+ const allowed=type=>Object.hasOwn(sets,type)&&(type!=='PAM'||new Date().getDay()===3);
+ const storageKey=(date,type)=>'total.handoverDrafts.v2:'+date+':'+type;
+ const unsaved=new Map();
+ let current,shownDay,timer;
+ function read(type,date){
+  const key=storageKey(date,type);
+  if(unsaved.has(key))return unsaved.get(key);
   try{
-   baseline=localStorage.getItem(storageKey);
-   const raw=baseline===null?{templates:{},shifts:{}}:JSON.parse(baseline);
-   if(!record(raw.templates)||!record(raw.shifts))throw Error();
-   plans=raw;
-  }catch{plans=null}
+   const raw=localStorage.getItem(key);
+   const data=raw===null?{info:'',rows:sets[type].map(()=>({status:[],context:'',comment:''}))}:JSON.parse(raw);
+   if(typeof data.info!=='string'||!Array.isArray(data.rows)||data.rows.length!==sets[type].length)throw Error();
+   for(const [i,row] of data.rows.entries()){
+    const config=sets[type][i];
+    if(typeof row.context!=='string'||typeof row.comment!=='string'||!Array.isArray(row.status)||
+      row.status.some(value=>!config.options.includes(value))||new Set(row.status).size!==row.status.length||
+      (row.status.length>1&&(!config.multiple||row.status.includes('N/A'))))throw Error();
+   }
+   return {key,type,date,raw,data,error:''};
+  }catch{return null}
  }
- function active(data){
-  const current=data.shifts[slot()],date=stamp(selectedDate());
-  return current?.date===date&&names.includes(current.name)&&record(current.edits)&&record(current.done)
-   ?current:{date,name:suggested(),edits:{},done:{}};
- }
- function clean(v){
-  if(!record(v)||typeof v.instructions!=='string'||!Array.isArray(v.tasks))return blank();
-  return {instructions:v.instructions,tasks:v.tasks.filter(t=>typeof t==='string'&&t.trim())};
- }
- function view(data){
-  const session=active(data),name=session.name,template=clean(data.templates[name]);
-  const custom=!!session.edits[name],plan=custom?clean(session.edits[name]):template;
-  const done=Array.isArray(session.done[name])?session.done[name]:[];
-  return {session,name,template,custom,plan,done:plan.tasks.filter(t=>done.includes(t))};
- }
- function write(change,error){
-  let reason;
+ function store(draft){
   try{
-   if(!plans||localStorage.getItem(storageKey)!==baseline)reason='The templates changed in another tab. Reopen Handover before editing.';
-   else{
-    const next=JSON.parse(JSON.stringify(plans)),session=active(next);
-    change(next,session);
-    next.shifts[slot()]=session;
-    const raw=JSON.stringify(next);
-    localStorage.setItem(storageKey,raw);
-    baseline=raw;plans=next;
+   if(localStorage.getItem(draft.key)!==draft.raw){
+    draft.error='Another window changed this handover. Copy any unsaved text before loading the saved version.';
+   }else{
+    const raw=JSON.stringify(draft.data);
+    localStorage.setItem(draft.key,raw);
+    draft.raw=raw;
+    draft.error='';
+    unsaved.delete(draft.key);
     return true;
    }
-  }catch{reason='Could not save. Check available storage and try again.'}
-  error.textContent=reason;
+  }catch{draft.error='Draft not saved. Check your available storage, then retry.'}
+  // The editor may be scrolled well past the progress and retry controls.
+  if(!unsaved.has(draft.key)&&!dlg.open)msg(draft.error);
+  unsaved.set(draft.key,draft);
   return false;
  }
- // Date the existing note and draft without moving any legacy text on upgrade.
- // Archive last week's text in the same transaction as opening a fresh shift.
- function prepare(d=day,s=shift){
-  const date=selectedDate();
-  date.setDate(date.getDate()+d-day);
-  const next=stamp(date),key=d+s,list=shiftList(d,s);
-  if(list.handoverDate===next)return true;
-  const previous=list.handoverDate,history=db.handovers;
-  const updated={...list,handoverDate:next};
-  if(previous&&/^\d{4}-\d{2}-\d{2}$/.test(previous)&&!isNaN(Date.parse(previous))){
-   db.handovers=history.slice();
-   for(const text of new Set([list.note,list.draft])){
-    if(typeof text==='string'&&text.trim())historyEntry(text,new Date(previous+'T12:00:00'),s);
-   }
-   updated.note='';delete updated.draft;
+ // The original Quick note stays intact. Route its text to the actual
+ // destination date, including when a different weekday was chosen in Notes.
+ function addNote(d,s,text){
+  if(!['Morning','Close'].includes(s)||!days[d])return false;
+  const when=selectedDate();
+  when.setDate(when.getDate()+d-day);
+  const date=new Date(+when-when.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const draft=read(s,date);
+  const original=draft?.data.info;
+  if(draft&&!draft.error){
+   draft.data.info=[original,text].filter(Boolean).join('\n');
+   if(store(draft))return true;
+   draft.data.info=original;unsaved.delete(draft.key);
   }
-  db.lists[key]=updated;
-  if(save())return true;
-  db.lists[key]=list;db.handovers=history;
-  const warning='Could not open this shift safely. Check storage or reopen Total. Previous notes are still saved.';
-  if(dlg.open){
-   if(!$('hoDateError'))$('editor').insertAdjacentHTML('beforeend','<p id="hoDateError" role="alert" class="error"></p>');
-   $('hoDateError').textContent=warning;
-  }else app.innerHTML=section('Handover')+'<p role="alert" class="error">'+warning+'</p>';
+  if(!$('hoNoteError'))$('editor').insertAdjacentHTML('beforeend','<p id="hoNoteError" role="alert" class="error"></p>');
+  $('hoNoteError').textContent='Could not add this note. Check the saved handover and available storage.';
   return false;
  }
- function lines(){
-  if(!plans)return [];
-  const {plan,done}=view(plans);
-  if(!plan.instructions&&!plan.tasks.length)return [];
-  const remaining=plan.tasks.filter(t=>!done.includes(t));
-  return [plan.instructions,...(remaining.length?['Handover tasks',...remaining.map(t=>'• '+t)]:[]),''];
- }
- function content(){
-  if(!plans)return '<small role="alert">Templates could not be loaded. Your saved templates have been left untouched.</small>';
-  const {name,template,custom,plan,done}=view(plans);
-  const hasTemplate=template.instructions||template.tasks.length;
-  return `<div class="row spread"><h2><label for="hoChoice">Shift template</label></h2>
-   <button class="plain" id="hoEdit">${icon(hasTemplate?'edit':'plus')}${hasTemplate?'Edit template':'Create template'}</button></div>
-   <select id="hoChoice">${names.map(n=>`<option value="${n}" ${n===name?'selected':''}>${n}${n===suggested()?' · Suggested':''}</option>`).join('')}</select>
-   ${plan.instructions?`<p class="ho-note">${esc(plan.instructions)}</p>`:''}
-   ${plan.tasks.map((t,i)=>`<label class="ho-task"><input type="checkbox" data-ho="${i}" ${done.includes(t)?'checked':''}><span>${esc(t)}</span></label>`).join('')}
-   <div class="row spread ho-bottom"><small>${plan.tasks.length?done.length+' of '+plan.tasks.length+' complete':plan.instructions?'Instructions only':'No checklist yet'}${custom?' · Shift copy':''}</small>
-   <button class="plain" id="hoOnce">Edit this shift</button></div>
-   <small role="alert" id="hoError" class="error"></small>
-   <small id="hoRefresh" hidden>Edited message unchanged. Use Refresh from shift to include these changes.</small>`;
- }
- function panel(){
-  read();
-  return '<section class="panel" id="hoPanel">'+content()+'</section>';
- }
- function refresh(selector){
-  $('hoPanel').innerHTML=content();
-  if(shiftList().draft==null)$('draft').value=buildMessage();
-  else $('hoRefresh').hidden=false;
-  $('hoPanel').querySelector(selector)?.focus({preventScroll:true});
- }
- function edit(once){
-  const {name,template,plan,custom}=view(plans),src=once?plan:template;
-  const heading=once?'Edit this shift':name+' template';
-  const caption=once?'Changes apply only to this handover. The saved template stays the same.':'Save these instructions and tasks for each use of '+name+'.';
-  modal(heading,`<div class="ho-form">
-   <small>${esc(caption)}</small>
-   <label class="field">Instructions<textarea name="instructions" rows="3" maxlength="3000" placeholder="What should the next shift know?">${esc(src.instructions)}</textarea></label>
-   <label class="field">Tasks <small>One task per line</small><textarea name="tasks" rows="5" maxlength="6000" placeholder="Check stock levels&#10;Confirm delivery time">${esc(src.tasks.join('\n'))}</textarea></label>
-   ${!once&&custom?'<label class="option"><input type="checkbox" name="replace">Also replace this shift’s edits</label>':''}
-   <small class="error" id="hoEditError" role="alert"></small>
-   <div class="actions"><button type="button" class="btn" id="hoCancel">Cancel</button>
-    <button type="submit" class="btn primary">${once?'Save for this shift':'Save template'}</button></div></div>`,data=>{
-   const tasks=[...new Set(data.get('tasks').split(/\r?\n/).map(t=>t.trim()).filter(Boolean))];
-   const entry={instructions:data.get('instructions').trim(),tasks};
-   if(!write((next,current)=>{
-    if(once)current.edits[name]=entry;
-    else{
-     next.templates[name]=entry;
-     if(data.has('replace'))delete current.edits[name];
-    }
-    if(once||!current.edits[name])current.done[name]=view(plans).done.filter(t=>tasks.includes(t));
-   },$('hoEditError')))return;
-   dlg.close();refresh(once?'#hoOnce':'#hoEdit');
-   msg(once?'Saved for this shift':'Template saved');
+ function message(draft){
+  const {type,data}=draft;
+  const lines=data.rows.map((row,i)=>{
+   const values=row.status.map(v=>v==='N/A'?v:v.toLowerCase());
+   const status=values.length>1?values.slice(0,-1).join(', ')+' and '+values.at(-1):values[0]||'—';
+   const detail=row.status.some(needs)&&row.context.trim()?' – '+row.context.trim():'';
+   const comment=row.comment.trim()?' ('+row.comment.trim()+')':'';
+   return '*'+sets[type][i].name+'*: '+status+detail+comment;
   });
-  $('hoCancel').onclick=()=>dlg.close();
+  if(data.info.trim())lines.push('*Additional information*\n'+data.info.trim());
+  return ['*'+titles[type]+'*',...lines].join('\n\n');
+ }
+ // Read-only access to earlier templates, edited checklists and notes.
+ // Never seed a new day's answers or comments from these records.
+ function earlier(){
+  const entries=[];
+  function add(label,text){
+   if(typeof text==='string'&&text.trim())entries.push('<strong>'+esc(label)+'</strong><p class="note-text">'+esc(text)+'</p>');
+  }
+  function oldPlan(name,plan,done=[]){
+   if(!Array.isArray(plan?.tasks)||!Array.isArray(done))return;
+   add(name,[plan.instructions,...plan.tasks.map(t=>(done.includes(t)?'✓ ':'• ')+t)].filter(Boolean).join('\n'));
+  }
+  for(const [d,weekday] of days.entries())for(const s of ['Morning','Close']){
+   const old=db.lists[d+s];
+   if(old)for(const text of new Set([old.note,old.draft]))add((old.handoverDate||weekday)+' · '+s,text);
+  }
+  try{
+   const saved=JSON.parse(localStorage.getItem('total.handoverPlans.v1')||'{}');
+   for(const [name,plan] of Object.entries(saved.templates||{}))oldPlan(name,plan);
+   for(const record of Object.values(saved.shifts||{})){
+    for(const name of new Set([...Object.keys(record.edits||{}),record.name])){
+     oldPlan(record.date+' · '+name,record.edits?.[name]||saved.templates?.[name],record.done?.[name]);
+    }
+   }
+  }catch{entries.push('<small>Unable to read earlier templates. Saved data has been left intact.</small>')}
+  return entries.length?'<details class="panel ho-previous"><summary>Earlier drafts and templates</summary>'+entries.join('')+'</details>':'';
+ }
+ function home(){
+  const symbols={
+   Morning:'M2 17h20M5 21h14M7 17a5 5 0 1 1 10 0M12 2v6m-3-3 3-3 3 3M2.8 9.6l2.1 1.6m14.2 0 2.1-1.6',
+   Close:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+   PAM:'m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M8 4.5l9 5'
+  };
+  const buttons=Object.entries(sets).map(([type,checks])=>{
+   const enabled=allowed(type),draft=enabled?read(type,shownDay):null;
+   const count=draft?.data.rows.filter(row=>row.status.length).length;
+   const info=!enabled?'Wednesdays only':!draft?'Unavailable':draft.error?'Unsaved changes':draft.raw?
+    count+' of '+checks.length+' updated':checks.length+' checks';
+   return `<button class="ho-choice panel" data-ho-open="${type}" ${enabled?'':'disabled'}>
+    <span class="ho-symbol"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[type]}"/></svg></span>
+    <span class="copy"><strong>${type}</strong><small>${info}</small></span>${icon(enabled?'next':'calendar')}
+   </button>`;
+  }).join('');
+  app.innerHTML=section('Handover','menu','<button class="plain" data-do="go history">'+icon('history')+'History</button>')+
+   '<div id="hoHome"><small class="row">'+icon('calendar')+dateLabel(new Date())+'</small>'+buttons+earlier()+'</div>';
+ }
+ function item(row,i){
+  const config=sets[current.type][i];
+  const buttons=config.options.map((value,j)=>`<button data-ho-value="${j}" aria-pressed="${row.status.includes(value)}">${value}</button>`).join('');
+  return `<article class="ho-item" data-ho-id="${i}">
+   <div class="row spread"><h2 id="hoLabel${i}">${config.name}</h2>
+    <button class="plain" data-ho-comment aria-controls="hoComment${i}" aria-expanded="${!!row.comment}">${icon('note')}Comment</button></div>
+   <div class="ho-statuses" role="group" aria-labelledby="hoLabel${i}">${buttons}</div>
+   <label class="field ho-details" ${row.status.some(needs)?'':'hidden'}>What’s outstanding? <small>Required. Include the circumstances and who will finish the work, where relevant.</small>
+    <textarea data-ho-field="context" aria-label="${config.name} explanation" rows="2">${esc(row.context)}</textarea></label>
+   <label class="field" id="hoComment${i}" ${row.comment?'':'hidden'}>Optional comment
+    <textarea data-ho-field="comment" aria-label="${config.name} comment" rows="2" placeholder="${config.multiple?'Missing products, tickets or launch details':'Add a comment'}">${esc(row.comment)}</textarea></label>
+  </article>`;
+ }
+ function checklist(){
+  const {type,data}=current;
+  app.innerHTML=`<div id="hoChecks">
+   <div class="page-heading"><div class="row"><button class="iconbtn" aria-label="Back" data-ho-back>${icon('back')}</button><h1>${titles[type]}</h1></div></div>
+   <div class="panel ho-progress"><div class="row spread"><strong id="hoCount" role="status"></strong><small>${dateLabel(new Date(),{weekday:'short',day:'numeric',month:'short'})}</small></div>
+    <progress id="hoMeter" aria-label="Checks updated" max="${data.rows.length}"></progress>
+    <div id="hoWarning" hidden><small class="error" role="alert"></small><div class="row">
+     <button class="plain" id="hoRetry">Retry</button><button class="plain" id="hoReload">Load saved version</button></div></div>
+   </div>
+   ${type==='PAM'?'<small>Select all that apply for the four LO checks. N/A clears the other choices.</small>':''}
+   <div class="panel ho-items">${data.rows.map(item).join('')}</div>
+   <label class="field">Additional information <small>Optional</small><textarea rows="3" id="hoInfo">${esc(data.info)}</textarea></label>
+   <section class="panel ho-out"><h2>Message preview</h2>
+    <textarea id="hoPreview" aria-label="Message preview" readonly rows="9"></textarea>
+    <button class="plain" id="hoMissing"></button>
+    <div class="ho-actions"><button class="btn primary" id="hoPublish">${icon('share')}Publish</button>
+     <a class="btn" id="hoWhatsApp" role="button">WhatsApp</a><button class="btn" id="hoCopy">${icon('copy')}Copy</button></div>
+    <small id="hoResult" role="status"></small>
+   </section></div>`;
+  update();
+ }
+ function update(){
+  const {data,error}=current,rows=data.rows;
+  const count=rows.filter(row=>row.status.length).length;
+  $('hoCount').textContent=count+' of '+rows.length+' updated';
+  $('hoMeter').value=count;
+  $('hoWarning').hidden=!error;
+  $('hoWarning').querySelector('small').textContent=error;
+  const index=rows.findIndex(row=>!complete(row)),blocked=!!error||index>=0;
+  $('hoMissing').hidden=index<0;
+  $('hoMissing').textContent=index<0?'':(missing(rows[index])?'Explain ':'Select a status for ')+sets[current.type][index].name;
+  $('hoCopy').disabled=$('hoPublish').disabled=blocked||publishingText;
+  $('hoWhatsApp').setAttribute('aria-disabled',String(blocked||publishingText));
+  $('hoWhatsApp').removeAttribute('href');
+  const preview=message(current);
+  if($('hoPreview').value!==preview)$('hoPreview').value=preview;
+  if(!blocked&&!publishingText)$('hoWhatsApp').href='whatsapp://send?text='+encodeURIComponent($('hoPreview').value);
+  $('hoResult').textContent=error||'';
+  for(const el of app.querySelectorAll('[data-ho-id]')){
+   const row=rows[+el.dataset.hoId],required=row.status.some(needs);
+   const label=el.querySelector('.ho-details');
+   label.hidden=!required;
+   label.querySelector('textarea').required=required;
+   for(const b of el.querySelectorAll('[data-ho-value]')){
+    const active=row.status.includes(b.textContent);
+    b.setAttribute('aria-pressed',String(active));
+    b.classList.toggle('ho-caution',active&&needs(b.textContent));
+   }
+  }
+ }
+ function select(el,b){
+  const i=+el.dataset.hoId,config=sets[current.type][i],row=current.data.rows[i];
+  const value=config.options[+b.dataset.hoValue];
+  if(row.status.includes(value))row.status=row.status.filter(v=>v!==value);
+  else if(!config.multiple||value==='N/A')row.status=[value];
+  else row.status=config.options.filter(v=>v!=='N/A'&&(v===value||row.status.includes(v)));
+  store(current);update();
+ }
+ async function publish(b,event){
+  const draft=current;
+  if(publishingText||draft.error||!draft.data.rows.every(complete)||!allowed(draft.type)||draft.date!==localDay()){
+   event.preventDefault();return;
+  }
+  try{
+   if(localStorage.getItem(draft.key)!==draft.raw)throw Error();
+  }catch{
+   event.preventDefault();draft.error='Check the latest saved version before sharing.';update();return;
+  }
+  const text=message(draft),storeNumber=db.store,whatsapp=b.id==='hoWhatsApp';
+  if(!whatsapp){
+   const sent=await publishText(text,{button:b,field:$('hoPreview'),copy:b.id==='hoCopy'});
+   if(current===draft&&$('hoChecks'))update();
+   if(!sent)return;
+  }
+  // A share request, copy or app hand-off is not a delivery receipt.
+  // Two windows can legitimately publish independent shifts. Append to the
+  // current archive when another window added history since this one opened.
+  try{
+   const latest=storedHub().handovers;
+   if(Array.isArray(latest)&&JSON.stringify(db.handovers)===savedParts.handovers){
+    db.handovers=latest;
+    savedParts.handovers=JSON.stringify(latest);
+   }
+  }catch{} // The guarded commit below handles unreadable storage.
+  const saved=commit('handovers',()=>historyEntry(text,new Date(draft.date+'T12:00:00'),draft.type,storeNumber));
+  if(current===draft&&$('hoChecks'))$('hoResult').textContent=saved?
+   (whatsapp?'Copy saved in history. Finish sharing in WhatsApp.':'Copy saved in history.'):'Could not save a copy in history. Your draft is still saved.';
+ }
+ function checkDay(){
+  if(page()!=='handover')return false;
+  if(shownDay===localDay())return true;
+  render();return false;
+ }
+ function render(){
+  clearTimeout(timer);
+  const now=new Date(),next=new Date(now);
+  next.setHours(24,0,0,0);
+  timer=setTimeout(checkDay,Math.max(1,next-now+25));
+  shownDay=localDay();
+  const type=history.state?.ho;
+  current=null;
+  if(!allowed(type)||history.state?.hoDate!==shownDay){
+   // If the day changed while the checklist was open, its Back button
+   // should now leave Handover instead of showing a second copy of Home.
+   if(type)history.replaceState(null,'','#handover');
+   home();return;
+  }
+  current=read(type,shownDay);
+  if(current)checklist();
+  else app.innerHTML='<div id="hoChecks"><button class="plain" data-ho-back>'+icon('back')+'Back</button><p class="error" role="alert">Could not read the draft. Your saved data has been left untouched.</p></div>';
+ }
+ app.addEventListener('input',e=>{
+  const t=e.target;
+  if(!current||!t.closest('#hoChecks')||!checkDay())return;
+  if(t.id==='hoInfo')current.data.info=t.value;
+  else if(['context','comment'].includes(t.dataset.hoField))current.data.rows[+t.closest('[data-ho-id]').dataset.hoId][t.dataset.hoField]=t.value;
+  else return;
+  store(current);update();
+ });
+ app.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');
+  if(!b?.closest('#hoChecks,#hoHome'))return;
+  if(!checkDay()){e.preventDefault();return}
+  const type=b.dataset.hoOpen;
+  if(allowed(type)){
+   history.pushState({totalPage:'handover',from:'handover',ho:type,hoDate:shownDay},'','#handover');
+   render();window.scrollTo(0,0);return;
+  }
+  if(b.hasAttribute('data-ho-back')){
+   if(history.length>1)history.back();
+   else{history.replaceState(null,'','#handover');render()}
+   return;
+  }
+  if(!current)return;
+  const el=b.closest('[data-ho-id]');
+  if(b.hasAttribute('data-ho-value'))select(el,b);
+  else if(b.hasAttribute('data-ho-comment')){
+   const target=$(b.getAttribute('aria-controls'));
+   target.hidden=!target.hidden;
+   b.setAttribute('aria-expanded',String(!target.hidden));
+   if(!target.hidden)target.querySelector('textarea').focus();
+  }else if(b.id==='hoMissing'){
+   const i=current.data.rows.findIndex(r=>!complete(r)),row=$('hoLabel'+i)?.closest('[data-ho-id]');
+   if(!row)return;
+   row.scrollIntoView({block:'center'});
+   row.querySelector(missing(current.data.rows[i])?'.ho-details textarea':'button[data-ho-value]').focus({preventScroll:true});
+  }else if(b.id==='hoRetry'){store(current);update()}
+  else if(b.id==='hoReload'){
+   if(confirm('Load the saved handover and discard unsaved changes to this draft?')){unsaved.delete(current.key);render()}
+  }else if(['hoCopy','hoPublish','hoWhatsApp'].includes(b.id))publish(b,e);
+ });
+ window.addEventListener('popstate',()=>{
+  if(page()==='handover'&&($('hoChecks')||$('hoHome')))render();
+ });
+ for(const name of ['focus','pageshow'])window.addEventListener(name,checkDay);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
+ return {render,addNote};
+})();
+
+;
+// Manual Training updates. Dates are civil dates, never elapsed hours or
+// instructions from a received message to change local deadlines.
+const trainingExchange=(()=>{
+ const clean=s=>String(s??'').normalize('NFC').replace(/[\u200B\u200E\u200F\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+ const key=s=>clean(s).toLowerCase();
+ const title=s=>/^(six|6) monthly refresher$/i.test(clean(s))?'6 monthly refresher':clean(s);
+ const dayNumber=iso=>{
+  const d=new Date(iso+'T00:00:00Z');
+  if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==iso)throw Error('Check the completion date.');
+  return +d/86400000;
+ };
+ const days=(deadline,today)=>dayNumber(deadline)-dayNumber(today);
+ const wording=n=>n===0?'Due today':Math.abs(n)+(Math.abs(n)===1?' day':' days')+(n>0?' left':' overdue');
+ const due=s=>/^(due today|[0-9]+ days? (left|overdue))$/i.test(s);
+
+ function message(courses,today){
+  const groups=new Map(),seen=new Set();
+  for(const c of courses){
+   if(c.archived||seen.has(c.id))continue;
+   seen.add(c.id);
+   const outstanding=new Map();
+   for(const p of c.people)if(!p.done)outstanding.set(p.id,clean(p.name));
+   if(!outstanding.size)continue;
+   // A different display order does not make a different set of people.
+   // Keep the first course's display order for the shared list.
+   const people=[...outstanding].map(([id,name])=>JSON.stringify([id,key(name)])).sort();
+   const group=JSON.stringify([c.deadline,people]);
+   if(!groups.has(group))groups.set(group,{titles:[],n:days(c.deadline,today),names:[...outstanding.values()]});
+   groups.get(group).titles.push(title(c.title));
+  }
+  return [...groups.values()].sort((a,b)=>a.n-b.n).map(g=>
+   '*'+g.titles.join(' & ')+'*\n'+wording(g.n)+'\n\n'+g.names.join('\n')
+  ).join('\n\n');
+ }
+
+ // A title can itself contain "&". Accept only an unambiguous partition
+ // into active titles. Never pick an instance by its relative deadline.
+ function titleIndex(active){
+  const root=new Map();
+  for(const c of active){
+   let part=root;
+   for(const word of title(c.title).split('&')){
+    const token=key(title(word));
+    if(!part.has(token))part.set(token,new Map());
+    part=part.get(token);
+   }
+   if(!part.has(null))part.set(null,[]);
+   part.get(null).push(c);
+  }
+  return root;
+ }
+ function resolveTitles(heading,index,errors){
+  const raw=heading.split('&').map(clean),tokens=raw.map(s=>key(title(s)));
+  const paths=[];
+  paths[tokens.length]={count:1};
+  for(let i=tokens.length-1;i>=0;i--){
+   let part=index;
+   for(let j=i;j<tokens.length;j++){
+    part=part.get(tokens[j]);
+    if(!part)break;
+    const tail=paths[j+1],hits=part.get(null);
+    if(!hits||!tail)continue;
+    const count=(paths[i]?.count||0)+hits.length*tail.count;
+    paths[i]={count,course:hits[0],next:j+1};
+    if(count>1)break;
+   }
+  }
+  if(!paths[0]){
+   // Report recognised members in the review even if a grouped title
+   // includes an unknown one. Any such error blocks the whole import.
+   const recognised=[];
+   tokens.forEach((token,i)=>{
+    const hits=index.get(token)?.get(null);
+    if(!hits)errors.push(token?'Unrecognised course “'+raw[i]+'”.':'Missing course title in “'+heading+'”.');
+    else if(hits.length>1)errors.push('Ambiguous course “'+raw[i]+'”. Check the active courses.');
+    else recognised.push(hits[0]);
+   });
+   return recognised;
+  }
+  if(paths[0].count>1){
+   errors.push('Ambiguous course “'+heading+'”. Check the active courses.');
+   return [];
+  }
+  const matches=[];
+  for(let i=0;i<tokens.length;i=paths[i].next)matches.push(paths[i].course);
+  return matches;
+ }
+
+ function review(text,courses){
+  const errors=[],warnings=[],blocks=[],seen=new Set(),edits=[];
+  const active=courses.filter(c=>!c.archived),index=titleIndex(active);
+  if(new Set(courses.map(c=>c.id)).size!==courses.length)
+   errors.push('Duplicate course identifiers. Check your saved courses before importing.');
+  const lines=String(text??'').split(/\r\n?|\n|\u2028|\u2029/).map(line=>clean(line.replace(/\*/g,''))).filter(Boolean);
+  // Blank lines are optional. A deadline marks the end of a heading.
+  // Misplaced lines cannot be skipped as that could change a snapshot.
+  for(let i=0;i<lines.length;){
+   const heading=lines[i++];
+   if(!due(lines[i])){
+    errors.push('Expected a course title and deadline wording near “'+heading+'”.');
+    continue;
+   }
+   i++;
+   const names=[];
+   while(i<lines.length&&!due(lines[i+1])){
+    if(due(lines[i]))errors.push('Missing course title before “'+lines[i]+'”.');
+    else names.push(lines[i]);
+    i++;
+   }
+   if(!names.length)errors.push('No outstanding names for “'+heading+'”. Paste the complete list.');
+   const matches=resolveTitles(heading,index,errors);
+   if(new Set(matches.map(c=>c.deadline)).size>1)warnings.push('“'+heading+'” has different local deadlines. Each date will stay as saved.');
+   for(const course of matches){
+    const {id,title,people}=course;
+    if(seen.has(id)){errors.push('Repeated course “'+title+'”. Keep just one complete list.');continue}
+    seen.add(id);
+    const byName=new Map(),ids=new Set(),remaining=new Set();
+    const block={id,title,outstanding:[],trained:[],reopened:[]};
+    blocks.push(block);
+    for(const p of people){
+     const name=key(p.name);
+     if(!name||byName.has(name)||ids.has(p.id))errors.push('Ambiguous assignment “'+p.name+'” in “'+title+'”. Check this course manually.');
+     byName.set(name,p);ids.add(p.id);
+    }
+    const start=errors.length;
+    for(const name of names){
+     const p=byName.get(key(name));
+     if(!p){errors.push('Unrecognised name “'+name+'” for “'+title+'”. Check the spelling and assignments.');continue}
+     if(remaining.has(p.id)){warnings.push('Ignored repeated name “'+name+'” in “'+title+'”.');continue}
+     remaining.add(p.id);
+     block.outstanding.push(p.name);
+    }
+    // A misspelt or missing list must not propose training everyone.
+    if(!remaining.size||errors.length!==start||byName.size!==people.length||ids.size!==people.length)continue;
+    for(const p of people){
+     const done=!remaining.has(p.id);
+     if(p.done===done)continue;
+     (done?block.trained:block.reopened).push(p.name);
+     edits.push({course:id,employee:p.id,before:{done:p.done,completedAt:p.completedAt},done});
+    }
+    if(block.reopened.length)warnings.push('“'+title+'” would move trained employees back to outstanding. Approve this change separately.');
+   }
+  }
+  if(!lines.length)errors.push('Paste a complete training update.');
+  const needsApproval=blocks.some(b=>b.reopened.length);
+  const snapshot=JSON.stringify(active.filter(c=>seen.has(c.id)));
+  return {text,blocks,errors:[...new Set(errors)],warnings:[...new Set(warnings)],needsApproval,
+   canApply:!errors.length&&edits.length>0,changes:edits.length,edits,snapshot};
+ }
+
+ function apply(state,proposal,approveReopens=false){
+  if(!proposal?.canApply)throw Error('No valid changes to import. Check the review.');
+  // Recompute from the original message and compare the reviewed courses
+  // before writing anything. Newly ambiguous matches must be reviewed too.
+  const fresh=review(proposal.text,state.courses);
+  if(!fresh.canApply||fresh.snapshot!==proposal.snapshot||JSON.stringify(fresh.blocks)!==JSON.stringify(proposal.blocks))
+   throw Error('Training changed. Review the message again before importing.');
+  if(fresh.needsApproval&&approveReopens!==true)throw Error('Approve moving trained employees back to outstanding first.');
+  const now=Date.now(),edits=fresh.edits.map(({course,employee,before,done})=>({
+   course,employee,before,after:{done,completedAt:done?now:null}
+  }));
+  patch(state,edits,false);
+  state.undo=edits;
+ }
+
+ function undo(state){
+  if(!Array.isArray(state.undo)||!state.undo.length)throw Error('No import to undo.');
+  patch(state,state.undo,true);
+  state.undo=null;
+ }
+
+ // Only touch completion fields. An edit to some other employee or course
+ // survives Undo. If a target was edited later, leave the entire import alone.
+ function patch(state,edits,restore){
+  const courses=new Map(state.courses.filter(c=>!c.archived).map(c=>[c.id,new Map(c.people.map(p=>[p.id,p]))]));
+  const changes=edits.map(e=>{
+   const p=courses.get(e.course)?.get(e.employee);
+   const expected=restore?e.after:e.before;
+   const next=restore?e.before:e.after;
+   if(!p||!next||typeof next.done!=='boolean'||(next.completedAt!=null&&!Number.isFinite(next.completedAt))||
+      !expected||p.done!==expected.done||p.completedAt!==expected.completedAt)
+    throw Error('A course or completion record has changed. Check it manually.');
+   return [p,next];
+  });
+  for(const [p,{done,completedAt}] of changes){p.done=done;p.completedAt=completedAt}
+ }
+
+ return {message,review,days,wording,apply,undo};
+})();
+
+;
+// Training uses its own atomic snapshot. Neither opening Training nor importing
+// a WhatsApp list can change a rota profile, a hub setting or an older follow-up.
+const trainingApp=(()=>{
+ const storeKey='total.training.v1';
+ const seed=null;
+ const roles=['SM','CAT 5','ShM','Baker','SCO','Non Food','Night shift','Caretaker'];
+ const templates=['Six monthly refresher','Bullying and harassment','Modern slavery'];
+ const normal=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+ const courseName=s=>normal(s).replace(/^6 monthly refresher$/,'six monthly refresher');
+ const text=s=>esc(s);
+ const nav=part=>go(part?'training/'+part:'training');
+ const prev=()=>page().split('/')[1]||'';
+ const badge=ic=>'<span class="tr-badge">'+icon(ic)+'</span>';
+ const btn=(action,label,ic='',cls='btn')=>'<button type="button" class="'+cls+'" data-tr="'+esc(action)+'">'+(ic?icon(ic):'')+label+'</button>';
+ const row=(action,label,ic='',detail='')=>'<button type="button" class="list-line" data-tr="'+esc(action)+'">'+(ic?badge(ic):'')+'<span class="copy"><strong>'+text(label)+'</strong>'+(detail?'<small>'+text(detail)+'</small>':'')+'</span>'+icon('next')+'</button>';
+ const errorBox='<div class="tr-error" id="trError" role="alert"></div>';
+ const date=d=>dateLabel(d+'T12:00:00',{day:'numeric',month:'short',year:'numeric'});
+ const current=()=>localDay();
+ const due=c=>trainingExchange.days(c.deadline,current());
+ const remaining=c=>c.people.filter(p=>!p.done);
+ const active=()=>state.courses.filter(c=>!c.archived);
+ const completed=()=>state.courses.filter(c=>c.archived);
+ const teamCount=role=>state.employees.filter(p=>!role||p.roles.includes(role)).length;
+ const validLabel=(s,max)=>typeof s==='string'&&!!s.trim()&&s.trim().length<=max&&!/[\r\n*\u0000-\u001f]/.test(s);
+ let state,base,review,paste='',reviewBase;
+ function roster(data){
+  if(data?.format!=='total-training-team-v1'||!Array.isArray(data.employees)||!data.employees.length||data.employees.length>2000)throw Error('Choose the private Training team file.');
+  const seen=new Set();
+  return data.employees.map(p=>{
+   if(!validLabel(p?.name,100)||seen.has(normal(p.name))||!Array.isArray(p.roles)||p.roles.some(r=>!roles.includes(r)))throw Error('The file contains a duplicate, invalid name or unknown role. No changes made.');
+   seen.add(normal(p.name));
+   return {id:uid(),name:p.name.trim(),roles:[...new Set(p.roles)]};
+  });
+ }
+ function read(){
+  base=localStorage.getItem(storeKey);
+  if(base===null){
+   const initial={version:1,employees:seed?roster(seed):[],initialised:!!seed,templates:templates.slice(),courses:[],undo:null};
+   base=JSON.stringify(initial);
+   localStorage.setItem(storeKey,base);
+  }
+  const s=JSON.parse(base);
+  if(s?.version!==1||!Array.isArray(s.employees)||!Array.isArray(s.courses)||!Array.isArray(s.templates)||
+     s.employees.some(p=>typeof p.id!=='string'||!validLabel(p.name,100)||!Array.isArray(p.roles))||
+     s.templates.some(t=>!validLabel(t,160))||s.courses.some(c=>!c.id||!c.title||!c.deadline||!Array.isArray(c.people)||!c.people.length||c.people.some(p=>!p.id||!p.name)))throw Error();
+  return s;
+ }
+ function warn(message){
+  const el=$('trModalError')||$('trError');
+  if(!el){msg(message);return false}
+  el.textContent=message;el.scrollIntoView({block:'nearest'});return false;
+ }
+ function unchanged(){return localStorage.getItem(storeKey)===base}
+ function saveTraining(change){
+  try{
+   if(!unchanged())return warn('Training changed in another window. Reopen this screen to use the latest records.');
+   const next=JSON.parse(base);
+   change(next);
+   const raw=JSON.stringify(next);
+   localStorage.setItem(storeKey,raw);
+   base=raw;state=next;return true;
+  }catch(err){
+   return warn(err instanceof DOMException?'Training was not saved. Check available storage and try again.':err.message||'Could not save training.');
+  }
+ }
+ function heading(title,parent='',right=''){
+  return '<header class="tr-heading">'+btn(parent,'Back','back','plain')+'<h1>'+text(title)+'</h1>'+right+'</header>';
+ }
+ function show(html){
+  app.innerHTML='<div class="tr-app">'+html+'</div>';
+ }
+ function home(){
+  const overdue=active().filter(c=>due(c)<0&&remaining(c).length).length;
+  const stats=[['Active',active().length],['Overdue',overdue],['Employees',state.employees.length],['Completed',completed().length]];
+  show(section('Training')+
+   '<section class="tr-summary" aria-label="Training overview">'+stats.map(([label,value])=>'<div'+(label==='Overdue'&&value?' class="danger"':'')+'><strong>'+value+'</strong><span>'+label+'</span></div>').join('')+'</section>'+
+   btn('new','New training','plus','btn primary tr-start')+
+   '<section class="panel stack tr-menu">'+row('templates','Existing courses','training',state.templates.length+' reusable courses')+
+   row('active','Active training','tasks','Update progress, publish or import')+
+   row('archive','Completed training','history','Course history')+
+   row('team','Manage employees','team','Names and specialist roles')+'</section>'+
+   (!state.initialised?setup():'')+
+   (db.training.length?'<section class="panel stack">'+row('previous','Previous follow-ups','note',db.training.length+' saved before the course update')+'</section>':'')+errorBox);
+ }
+ function setup(){
+  return '<div class="panel tr-setup"><strong>Set up your team</strong><small>Load your private Training team file once on this device, or add employees in Manage employees.</small>'+
+   btn('setup','Load team file','file')+'<input hidden type="file" id="trFile" accept=".json,application/json"></div>';
+ }
+ async function loadTeam(input){
+  const file=input.files[0],snapshot=base;
+  if(!file||state.initialised)return;
+  input.value='';
+  try{
+   if(file.size>500000||!file.name.toLowerCase().endsWith('.json'))throw Error('Choose a Training team JSON file under 500 KB.');
+   const rows=roster(JSON.parse(await file.text()));
+   if(!input.isConnected||base!==snapshot||state.initialised)return;
+   if(!confirm('Set up Training with '+rows.length+' employees on this device?'))return;
+   if(saveTraining(s=>{s.employees=rows;s.initialised=true})){render();msg('Training team saved')}
+  }catch(err){warn(err instanceof SyntaxError?'The file is not valid JSON. Choose the Training team file.':err.message)}
+ }
+ function team(){
+  show(heading('Manage employees')+errorBox+btn('employee','Add employee','plus','btn primary tr-start')+
+   (!state.initialised?setup():'')+
+   '<div class="tr-totals">'+['',...roles].map(r=>'<span>'+text(r||'All employees')+' <b>'+teamCount(r)+'</b></span>').join('')+'</div>'+
+   (state.employees.length?'<div class="panel stack">'+state.employees.map(p=>row('employee/'+p.id,p.name,'',p.roles.join(' · ')||'No specialist categories')).join('')+'</div>':''));
+ }
+ function roleInputs(checked,counts){
+  return '<fieldset class="tr-group"><legend>Specialist categories</legend><div class="tr-roles">'+(counts?['All employees',...roles]:roles).map((r,i)=>
+   '<label><input type="checkbox" name="roles" value="'+esc(r)+'"'+(checked.includes(r)?' checked':'')+'><span>'+esc(r)+(counts?' <b>'+teamCount(i?r:null)+'</b>':'')+'</span></label>').join('')+'</div></fieldset>';
+ }
+ const modalError='<div class="tr-error" id="trModalError" role="alert"></div>';
+ function employee(id){
+  const original=state.employees.find(p=>p.id===id);
+  modal(original?'Edit employee':'Add employee',
+   '<label class="field">Employee name<input name="name" maxlength="100" autocomplete="off" required value="'+esc(original?.name)+'"></label>'+
+   roleInputs(original?.roles||[],false)+modalError+actions(original?'Save changes':'Add employee',original?'<button type="button" class="plain danger" id="trRemove">Remove</button>':''),data=>{
+    const name=data.get('name').trim(),selected=data.getAll('roles');
+    if(!validLabel(name,100))return warn('Enter a name without asterisks.');
+    if(state.employees.some(p=>p.id!==id&&normal(p.name)===normal(name)))return warn('Use a distinct name for each employee.');
+    if(original&&active().some(c=>c.people.some(p=>p.id===id)&&c.people.some(p=>p.id!==id&&normal(p.name)===normal(name))))return warn('This name already belongs to someone on the same course.');
+    if(!saveTraining(s=>{
+     s.initialised=true;
+     if(original){
+      const old=s.employees.find(p=>p.id===id);
+      old.name=name;old.roles=selected;
+      for(const c of s.courses.filter(c=>!c.archived)){
+       const p=c.people.find(p=>p.id===id);
+       if(p)p.name=name;
+      }
+     }else s.employees.push({id:uid(),name,roles:selected});
+    }))return;
+    dlg.close();team();
+   });
+  if(original)$('trRemove').onclick=()=>{
+   if(!confirm('Remove '+original.name+' from the current team? Existing course records will be kept.'))return;
+   if(saveTraining(s=>{s.employees=s.employees.filter(p=>p.id!==id)})){dlg.close();team()}
+  };
+ }
+ function catalogue(){
+  show(heading('Existing courses')+'<div class="panel stack">'+state.templates.map((title,i)=>row('new/'+i,title,'training')).join('')+'</div>'+btn('template','Add course template','plus','btn tr-start')+errorBox);
+ }
+ function addTemplate(){
+  modal('Add course template','<label class="field">Course title<input name="title" maxlength="160" required autocomplete="off"></label>'+modalError+actions('Save template'),data=>{
+   const title=data.get('title').trim();
+   if(!validLabel(title,160))return warn('Enter a title without asterisks.');
+   if(state.templates.some(t=>courseName(t)===courseName(title)))return warn('This course template is already available.');
+   if(saveTraining(s=>s.templates.push(title))){dlg.close();catalogue()}
+  });
+ }
+ function newCourse(index){
+  const template=index!==undefined?state.templates[index]:null;
+  const title=template||'';
+  if(!state.employees.length){
+   show(heading('New training',template?'templates':'')+'<div class="panel"><p>Add employees before launching a course.</p>'+btn('team','Manage employees','team','btn primary')+'</div>'+(!state.initialised?setup():'')+errorBox);return;
+  }
+  show(heading('New training',template?'templates':'')+
+   '<form id="trNew"><div class="panel tr-fields"><label class="field">Training title<input required name="title" maxlength="160" autocomplete="off" value="'+esc(title)+'"'+(template?' readonly':'')+'></label>'+
+   '<label class="field">Instructions <span>(optional)</span><textarea name="instructions" maxlength="4000" rows="2"></textarea></label>'+
+   '<label class="field">Completion deadline<input type="date" name="deadline" min="0001-01-01" max="9999-12-31" required></label></div>'+
+   '<div class="panel">'+roleInputs(template?['All employees']:[],true)+'<small>Select categories, then adjust individual names below.</small></div>'+
+   '<div class="panel stack"><h2 class="tr-people">Employees</h2>'+state.employees.map(p=>'<label class="list-line tr-person"><input type="checkbox" name="people" value="'+esc(p.id)+'"'+(template?' checked':'')+'><span class="copy"><strong>'+text(p.name)+'</strong><small>'+text(p.roles.join(' · '))+'</small></span></label>').join('')+'</div>'+
+   '<div class="tr-launch">'+errorBox+'<strong id="trCount" aria-live="polite"></strong><button class="btn primary">Launch course</button></div></form>');
+  const form=$('trNew'),staff=[...form.querySelectorAll('[name=people]')];
+  const updateCount=()=>{$('trCount').textContent=staff.filter(i=>i.checked).length+' selected'};
+  updateCount();
+  form.onchange=e=>{
+   if(e.target.name==='roles'){
+    const boxes=[...form.querySelectorAll('[name=roles]')];
+    if(e.target===boxes[0])boxes.slice(1).forEach(b=>b.checked=false);
+    else boxes[0].checked=false;
+    const cats=boxes.filter(b=>b.checked).map(b=>b.value);
+    staff.forEach((box,i)=>box.checked=cats.includes('All employees')||state.employees[i].roles.some(r=>cats.includes(r)));
+   }
+   updateCount();
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const fd=new FormData(form),title=fd.get('title').trim(),deadline=fd.get('deadline'),ids=new Set(fd.getAll('people'));
+   if(!validLabel(title,160))return warn('Enter a course title without asterisks.');
+   if(!/^\d{4}-\d\d-\d\d$/.test(deadline)||!Number.isFinite(Date.parse(deadline)))return warn('Choose a completion deadline.');
+   if(!ids.size)return warn('Select at least one employee.');
+   if(active().some(c=>courseName(c.title)===courseName(title)))return warn('This course is already active. Archive the completed course before launching it again.');
+   const people=state.employees.filter(p=>ids.has(p.id)).map(({id,name})=>({id,name,done:false,completedAt:null}));
+   const course={id:uid(),title,deadline,people,instructions:fd.get('instructions').trim(),archived:false,createdAt:Date.now()};
+   if(saveTraining(s=>s.courses.push(course)))nav('active');
+  };
+ }
+ function stats(c){
+  const total=c.people.length,left=remaining(c).length,trained=total-left;
+  const percent=left?Math.min(99.9,Math.round(trained*1000/total)/10):100;
+  return '<div class="tr-progress"><span>'+trained+' trained · '+left+' outstanding</span><b>'+percent+'%</b></div><progress aria-label="Course completion" value="'+trained+'" max="'+total+'"></progress>';
+ }
+ function deadline(c){
+  const left=remaining(c).length,n=due(c);
+  return '<div class="tr-time">'+icon('calendar')+'<span>'+date(c.deadline)+'</span><strong class="'+(left&&n<0?'danger':!left?'tr-good':'')+'">'+(!left?'Complete':trainingExchange.wording(n))+'</strong></div>';
+ }
+ function courses(archive){
+  const list=archive?completed().sort((a,b)=>b.archivedAt-a.archivedAt):active().sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  show(heading(archive?'Completed training':'Active training')+
+   (archive?'':'<div class="tr-actions">'+btn('publish','Publish','share','btn primary')+btn('import','Import update','file')+'</div>'+
+    (state.undo?btn('undo','Undo last import','history','plain'):'')+errorBox)+
+   (list.length?list.map(c=>'<button class="panel tr-card'+(due(c)<0&&remaining(c).length?' tr-late':'')+'" data-tr="course/'+esc(c.id)+'"><span class="tr-title">'+text(c.title)+icon('next')+'</span>'+deadline(c)+stats(c)+'</button>').join(''):
+    '<div class="panel empty"><p>'+(archive?'Completed courses will appear here.':'No active training yet.')+'</p>'+(archive?'':btn('new','New training','plus'))+'</div>'));
+ }
+ function course(id){
+  const c=state.courses.find(c=>c.id===id);
+  if(!c){home();return}
+  const left=remaining(c);
+  function group(label,people){
+   if(!people.length)return '';
+   return '<div class="panel stack"><h2 class="tr-people">'+label+' · '+people.length+'</h2>'+people.map(p=>{
+    const stamp=p.completedAt?'<small>Trained '+text(dateLabel(p.completedAt,{day:'numeric',month:'short',year:'numeric'}))+'</small>':'';
+    const line='<span class="copy"><strong>'+text(p.name)+'</strong>'+stamp+'</span>';
+    return c.archived?'<div class="list-line tr-archived">'+icon('check')+line+'</div>':
+     '<label class="list-line tr-person"><input type="checkbox" aria-label="'+esc(p.name)+'" data-progress="'+esc(p.id)+'"'+(p.done?' checked':'')+'>'+line+'</label>';
+   }).join('')+'</div>';
+  }
+  show(heading(c.archived?'Course history':'Course',c.archived?'archive':'active')+
+   '<section class="panel"><h2 class="tr-name">'+text(c.title)+'</h2>'+deadline(c)+
+   (c.instructions?'<p class="tr-description">'+text(c.instructions)+'</p>':'')+stats(c)+'</section>'+errorBox+
+   (c.archived?'':left.length?'<div class="tr-actions">'+btn('publish/'+c.id,'Publish','share','btn primary')+btn('copy/'+c.id,'Copy','copy')+'</div>':
+    btn('complete/'+c.id,'Complete and archive','check','btn primary tr-start'))+
+   group('Outstanding',left)+group('Trained',c.people.filter(p=>p.done)));
+  app.querySelectorAll('[data-progress]').forEach(box=>box.onchange=()=>{
+   const id=box.dataset.progress;
+   // Keep the next row under the user's finger when one moves between lists.
+   const at=box.closest('label').getBoundingClientRect().top;
+   if(!saveTraining(s=>{
+    const item=s.courses.find(item=>item.id===c.id&&!item.archived).people.find(p=>p.id===id);
+    item.done=box.checked;item.completedAt=box.checked?Date.now():null;
+   })){box.checked=!box.checked;return}
+   course(c.id);
+   const focus=Array.from(app.querySelectorAll('[data-progress]')).find(b=>Math.abs(b.closest('label').getBoundingClientRect().top-at)<15);
+   focus?.focus({preventScroll:true});
+  });
+ }
+ function archiveCourse(id){
+  const c=state.courses.find(c=>c.id===id&&!c.archived);
+  if(!c||remaining(c).length)return;
+  if(!confirm('Archive '+c.title+' with its completion records?'))return;
+  if(saveTraining(s=>{
+   const item=s.courses.find(v=>v.id===id);
+   item.archived=true;item.archivedAt=Date.now();
+  }))nav('archive');
+ }
+ function publish(id,button,copy){
+  try{
+   if(!unchanged())return warn('Training changed. Reopen it before sharing.');
+   const message=trainingExchange.message(active().filter(c=>!id||c.id===id),current());
+   if(!message)return msg('No outstanding training to share');
+   publishText(message,{button,copy});
+  }catch{return warn('Reopen Training to check the latest records.')}
+ }
+ function importPage(){
+  show(heading('Import update','active')+'<div class="panel"><label class="field">WhatsApp message<textarea id="trPaste" maxlength="100000" rows="10" placeholder="Paste the full training update">'+text(paste)+'</textarea></label><small>Saved deadlines stay the same. Review changes before applying them.</small>'+
+   errorBox+'<div class="actions wrap">'+btn('cancel','Cancel')+btn('analyse','Analyse message','','btn primary')+'</div></div>');
+  $('trPaste').oninput=e=>paste=e.target.value;
+ }
+ function analyse(){
+  paste=$('trPaste').value;
+  if(!paste.trim())return warn('Paste the complete message first.');
+  review=trainingExchange.review(paste,state.courses);
+  reviewBase=base;
+  nav('review');
+ }
+ function reviewPage(){
+  if(!review){importPage();return}
+  const r=review,stale=reviewBase!==base;
+  const line=(label,names)=>'<div class="tr-review-line"><strong>'+label+' · '+names.length+'</strong><div>'+text(names.join(', ')||'None')+'</div></div>';
+  show(heading('Review import','import')+
+   (stale?'<div class="tr-error">Training changed. Analyse the message again.</div>':'')+
+   (r.errors.length?'<div role="alert" class="panel tr-errors"><strong>Correct the message before importing</strong>'+r.errors.map(t=>'<p>'+text(t)+'</p>').join('')+'</div>':'')+
+   (r.warnings.length?'<div class="panel tr-warn"><strong>Check before continuing</strong>'+r.warnings.map(t=>'<p>'+text(t)+'</p>').join('')+'</div>':'')+
+   r.blocks.map(b=>'<article class="panel tr-review"><h2>'+text(b.title)+'</h2>'+line('Remaining outstanding',b.outstanding)+line('Newly trained',b.trained)+
+   (b.reopened.length?line('Back to outstanding',b.reopened):'')+'</article>').join('')+
+   '<div class="panel tr-confirm">'+
+   (r.canApply&&!stale?'<strong>'+r.changes+' status change'+(r.changes===1?'':'s')+'</strong><p>Check that each list is complete. Missing names on these courses will be marked trained. Other courses and all deadlines stay unchanged.</p>'+
+   (r.needsApproval?'<label class="option"><input type="checkbox" id="trApprove">I approve moving the listed trained employees back to outstanding.</label>':''):
+     !r.errors.length&&!stale?'<p>Already up to date. No changes to apply.</p>':'')+
+   errorBox+'<div class="actions wrap">'+btn('cancel','Cancel')+btn('import','Edit message')+
+   (r.canApply&&!stale?btn('confirm','Confirm import','','btn primary'):'')+'</div></div>');
+  const box=$('trApprove');
+  if(box){
+   const button=app.querySelector('[data-tr=confirm]');button.disabled=true;
+   box.onchange=()=>button.disabled=!box.checked;
+  }
+ }
+ function accept(){
+  if(!review||base!==reviewBase||!review.canApply)return warn('Review the message again.');
+  const allowed=$('trApprove')?.checked===true;
+  if(review.needsApproval&&!allowed)return warn('Review the outstanding employees first.');
+  if(saveTraining(s=>trainingExchange.apply(s,review,allowed))){
+   paste='';review=null;nav('active');msg('Training updated');
+  }
+ }
+ function undo(){
+  if(confirm('Restore completion records changed by the last import?')&&saveTraining(s=>trainingExchange.undo(s))){
+   render();msg('Import undone');
+  }
+ }
+ function render(){
+  try{
+   state=read();
+   const [,screen,id]=page().split('/');
+   switch(screen){
+    case 'templates':return catalogue();
+    case 'team':return team();
+    case 'new':return newCourse(id);
+    case 'active':return courses(false);
+    case 'archive':return courses(true);
+    case 'course':return course(id);
+    case 'import':return importPage();
+    case 'review':return reviewPage();
+    case 'previous':
+     refreshCourses();
+     return show(heading('Previous follow-ups','',taskPublishButton(true))+taskList('t'));
+    default:refreshCourses();home();
+   }
+  }catch{
+   show(section('Training')+'<div class="panel"><p role="alert">Training could not open. Check device storage and retry. Your saved records have not been reset.</p>'+btn('retry','Retry')+'</div>');
+  }
  }
  app.addEventListener('click',e=>{
-  const b=e.target.closest('#hoEdit,#hoOnce');
-  if(b)edit(b.id==='hoOnce');
- });
- app.addEventListener('change',e=>{
-  const el=e.target;
-  if(!el.closest('#hoPanel')||!plans)return;
-  const {name,plan,done}=view(plans);
-  if(el.id==='hoChoice'){
-   if(!names.includes(el.value)||!write((_,s)=>s.name=el.value,$('hoError'))){el.value=name;return}
-   refresh('#hoChoice');
-  }else if(el.hasAttribute('data-ho')){
-   const i=Number(el.dataset.ho),task=plan.tasks[i];
-   if(!task||!write((_,s)=>s.done[name]=el.checked?[...done,task]:done.filter(t=>t!==task),$('hoError'))){
-    el.checked=!el.checked;return;
-   }
-   refresh('[data-ho="'+i+'"]');
+  const button=e.target.closest('[data-tr]');
+  if(!button||!button.closest('.tr-app')||button.disabled)return;
+  const [action,id]=button.dataset.tr.split('/');
+  switch(action){
+   case 'retry':return render();
+   case 'setup':return $('trFile').click();
+   case 'employee':return employee(id);
+   case 'template':return addTemplate();
+   case 'complete':return archiveCourse(id);
+   case 'publish':case 'copy':return publish(id,button,action==='copy');
+   case 'analyse':return analyse();
+   case 'confirm':return accept();
+   case 'undo':return undo();
+   case 'cancel':paste='';review=null;return nav('active');
+   default:nav(button.dataset.tr);
   }
  });
- return {prepare,panel,lines};
+ app.addEventListener('change',e=>{if(e.target.id==='trFile')loadTeam(e.target)});
+ function resume(){
+  if(['training','training/active','training/archive','training/team'].includes(page())&&!dlg.open&&!document.hidden)render();
+ }
+ window.addEventListener('focus',resume);
+ window.addEventListener('pageshow',resume);
+ document.addEventListener('visibilitychange',resume);
+ return {render};
 })();
 
 ;
@@ -3279,14 +4271,19 @@ function publishNote(i){
 function noteTo(i,task){
  const note=db.notes[i];
  modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+statusFields():'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
-  if(!task&&!handoverPlans.prepare(+data.get('day'),data.get('shift')))return;
-  const v=task?taskInfo(data):null;
-  if(task&&!v.text){$('editor').elements.text.focus();return}
+  if(!task){
+   if(handoverPlans.addNote(+data.get('day'),data.get('shift'),note.text)){
+    dlg.close();msg('Added to handover. Original note kept.');
+   }
+   return;
+  }
+  const v=taskInfo(data);
+  if(!v.text){$('editor').elements.text.focus();return}
   if(!commit('lists',()=>{
    const list=shiftList(+data.get('day'),data.get('shift'));
-   if(task){list.a.push({...v,done:false});sortDone(list.a)}else addHandover(list,note.text);
+   list.a.push({...v,done:false});sortDone(list.a);
   }))return;
-  dlg.close();msg(task?'Task added. Original note kept.':'Added to handover. Original note kept.');
+  dlg.close();msg('Task added. Original note kept.');
  });
 }
 function notesPage(){
@@ -5969,7 +6966,7 @@ const rota=(()=>{
 (()=>{
  const controls={
   go,back:goBack,close:()=>dlg.close(),lastTool,quickCapture,storeEdit,shiftPicker,useCurrentShift,
-  openQuickNote,deleteNote,noteTo,publishNote,archive,refreshDraft,handoverTemplate,
+  openQuickNote,deleteNote,noteTo,publishNote,
   deleteTask,editTask,move,publishTasks,resetRoutine,restoreRoutine,toggleTask,
   deleteLink,editLink,setAllApps,pinApp,reorder
  };
@@ -6000,7 +6997,6 @@ const rota=(()=>{
    case 'toggleVisibility':toggleVisibility(+id,target.checked);break;
    case 'shiftDay':chooseShift(+target.value,shift);break;
    case 'shiftTime':chooseShift(day,target.value);break;
-   case 'templateFields':templateFields(+target.value);break;
    case 'rota.pick':rota.pick(target.value);break;
   }
  });
