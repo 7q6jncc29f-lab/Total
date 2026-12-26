@@ -43,6 +43,7 @@
     progress('Loading the online photo reader…');
     if (!window.Tesseract) {
       const script = document.createElement('script');
+      script.integrity = 'sha256-EP/3hIQGd1nEMCigKnLXbQuQ6xcwK7I7WKnsVBC8kos=';
       script.src = path('tesseract.min.js');
       try {
         await limited(new Promise((resolve, reject) => {
@@ -81,6 +82,7 @@
     let w,h,rgba,c;
     try {
       await limited(img.decode(),20000,'The photo could not be opened. Try a smaller JPEG.');
+      if(img.naturalWidth*img.naturalHeight>80000000)throw new ReaderError('Choose a smaller photo.');
       const scale = Math.min(1, 2100 / Math.max(img.naturalWidth, img.naturalHeight));
       w = Math.round(img.naturalWidth * scale); h = Math.round(img.naturalHeight * scale);
       if (w < 480 || h < 110) throw new ReaderError('This photo is too small. Choose a larger photo of the full rota page.');

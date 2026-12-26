@@ -1,6 +1,6 @@
 {
-  "name": "Lidl",
-  "short_name": "Lidl",
+  "name": "Total",
+  "short_name": "Total",
   "display": "standalone",
   "start_url": "./",
   "scope": "./",
