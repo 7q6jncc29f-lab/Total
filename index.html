@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ppQ1Sw4npM9pONOB54qXHX9Q99x6/g83ljQRajLh4Hs=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-zpmKqzYw/0SfutQsGuPIZl9qgPmShpiOpekeGMgOskg=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1103,12 +1103,12 @@ body:has(.reminders .rm-pending) #notice {
  #salesPreview{margin:.25rem 0 .7rem;line-height:1.4;padding:.6rem .85rem}
 }
 
-.routine-bar,.routine-outstanding>div,.routine-welcome .row{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem}
+.routine-bar,.routine-outstanding>div{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem}
 .routine-bar{justify-content:space-between}
-.routine-welcome,.routine-outstanding{background:var(--soft);border-color:transparent}
-.routine-welcome .row,.routine-outstanding>div{margin-top:.8rem}
-.routine-welcome p,.routine-outstanding p{line-height:1.45;margin:.4rem 0;color:var(--ink)}
-.routine-outstanding .btn,.routine-welcome .btn{min-height:46px}
+.routine-outstanding{background:var(--soft);border-color:transparent}
+.routine-outstanding>div{margin-top:.8rem}
+.routine-outstanding p{line-height:1.45;margin:.4rem 0;color:var(--ink)}
+.routine-outstanding .btn{min-height:46px}
 #routineWeek{margin-top:.8rem}
 .routine-day{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));align-items:center;gap:.45rem;padding:.22rem 0}
 .routine-day span{font-size:.9rem;font-weight:600}
@@ -1160,6 +1160,42 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
  .schedule-days span{font-size:.69rem}
  .schedule-days>div{gap:.12rem}
  .routine-actions .btn{padding-inline:.55rem}
+}
+
+/* The daily list is the landing view, with the shift switch above the rows. */
+.todo-when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:.5rem}
+.todo-when select{min-height:50px;padding-inline:.6rem;font-weight:600}
+.todo-when .segments{margin:0;background:var(--surface);border:1px solid var(--line);padding:3px}
+.todo-when .segments button{min-height:44px;line-height:1.2;font-size:.89rem;padding:.15rem}
+.todo-when .segments button[aria-pressed=true]{background:#0757c5;color:white}
+.routine-bar{gap:0 .6rem;margin:.2rem 0}
+.routine-bar button,.todo-list .plain{min-height:44px}
+.todo-list{margin-top:.1rem;padding:.4rem 1rem .7rem}
+.todo-list .row{flex-wrap:wrap;gap:0 .4rem}
+.todo-list progress{height:7px;margin:.15rem 0 .85rem}
+.todo-list .task{margin:0;padding:.55rem 0;gap:.4rem;align-items:center}
+.todo-list .task-edit{padding:.35rem .3rem .35rem 0;min-height:44px;line-height:1.35}
+.todo-list .task-edit strong{font-weight:600}
+.todo-list .tick,.todo-later{min-height:44px;padding:.4rem .7rem;font-size:.88rem;border-radius:.7rem}
+.todo-list .tick{background:#0757c5;color:white}
+.todo-later{color:var(--blue);background:var(--soft)}
+.todo-complete{margin:1rem 0 .55rem;color:var(--muted)}
+.todo-list .done .tick{background:transparent;color:var(--muted);border:1px solid var(--line);gap:.4rem}
+.todo-list .done .tick span{width:1.05rem;height:1.05rem;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit}
+.todo-list .done strong{font-weight:450}
+.todo-options details{margin-top:.5rem}
+@media(max-width:400px){
+ .todo-list{padding-inline:.8rem}
+ .todo-list .tick,.todo-later{padding-inline:.6rem}
+ .todo-when select{padding-inline:.4rem}
+ .todo-when .segments button{font-size:.82rem}
+ .routine-bar .plain{font-size:.85rem}
+}
+@media(max-width:355px){
+ .todo-when{grid-template-columns:1fr}
+ .todo-when select{min-height:44px}
+ .routine-bar .icon{display:none}
+ .todo-list .tick,.todo-later{padding-inline:.45rem}
 }
 
 #hoHome,#hoChecks{max-width:42rem;margin:auto}
@@ -1529,8 +1565,11 @@ function useCurrentShift(){
 function syncShift(){
  if(manualShift||dlg.open)return false;
  const now=new Date();
- if(shiftDate.toDateString()===now.toDateString()&&shift===currentShift(now))return false;
- shiftDate=now;day=today(now);shift=currentShift(now);
+ // The daily checklist stays available after 14:00. Keep the rest of
+ // Total on the clock, and respect an explicitly selected day or shift.
+ const next=page()==='tasks'?'Morning':currentShift(now);
+ if(shiftDate.toDateString()===now.toDateString()&&shift===next)return false;
+ shiftDate=now;day=today(now);shift=next;
  return true;
 }
 function refreshShift(){
@@ -1633,7 +1672,7 @@ const builtin=[
  {id:'availability',name:'Availability',desc:'Track stock gaps',color:'#009b79',route:'tool-1'},
  {id:'training',name:'Training',desc:'Colleague development',color:'#8653db',route:'training'},
  {id:'writeoffs',name:'Write-off analysis',desc:'Review stock losses',color:'#f3762c',route:'tool-3'},
- {id:'tasks',name:'To-do list',desc:'Shift checklist',color:'#1799d6',route:'tasks'},
+ {id:'tasks',name:'To-do list',desc:'Daily tasks & closing',color:'#1799d6',route:'tasks'},
  {id:'handover',name:'Handover',desc:'Notes for the next shift',color:'#db5084',route:'handover'},
  {id:'plu',name:'Easy PLU',url:'https://easy-plu.knowledge-hero.com/login'},
  {id:'mylidl',name:'MyLidl',url:'https://federation.auth.lidl.com/nidp/saml2/sso?id=AAFDYNAMICLIDL&sid=0&option=credential&sid=0'},
@@ -1675,7 +1714,7 @@ function tileGrid(list,small=false){
 }
 function home(){
  const list=ordered().filter(visible),tools=list.filter(t=>!t.url||pinned(t)),links=list.filter(t=>t.url&&!pinned(t));
- const done=all().filter(t=>t.done).length,count=all().length,task=visible(builtin[4]);
+ const tasks=smartRoutines.preview(),done=tasks.filter(t=>t.done).length,count=tasks.length,task=visible(builtin[4]);
  const label=shift==='Close'?'Closing shift':'Morning shift';
  app.innerHTML=`
  <section class="hero">
@@ -1684,7 +1723,7 @@ function home(){
    <div class="date-row"><span>${icon('calendar')}${dateLabel(selectedDate())}</span>${manualShift?'<span class="manual-label">Manual</span>':''}</div>
    <h1><button aria-label="Choose day and shift" data-do="shiftPicker">${label}${icon('down')}</button></h1>
    <div class="hero-actions">
-   ${task?`<button class="checklist" data-do="go tasks">View checklist ${icon('arrow')}</button>`:''}
+   ${task?`<button class="checklist" data-do="go tasks">${manualShift&&shift==='Close'?'Closing tasks':'Daily tasks'} ${icon('arrow')}</button>`:''}
    ${task&&count?`<button class="count" data-do="go tasks"><span>${done} of ${count} complete</span><progress value="${done}" max="${count}"></progress></button>`:''}
    </div>
   </div>
@@ -1875,7 +1914,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.30 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.31 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2429,16 +2468,29 @@ async function exportPhotos(){
 
 ;
 const shiftList=(d=day,s=shift)=>db.lists[d+s]??={r:[],a:[],note:''};
-const all=()=>page()==='menu'?smartRoutines.preview():[...shiftList().r,...shiftList().a];
+// Tasks share one visible queue, but recurring definitions and additional
+// tasks still have different editors and lifetimes. Keep the order on this
+// shift's rows only. Never move an extra into the recurring master list.
+function taskQueue(){
+ const list=shiftList();
+ const entries=['a','r'].flatMap(t=>list[t].map((task,i)=>({task,t,i})));
+ const pos=row=>row.task.queuePosition??(row.t==='a'?-1:entries.length);
+ return entries.sort((a,b)=>Number(!!a.task.done)-Number(!!b.task.done)||pos(a)-pos(b));
+}
+const all=()=>page()==='menu'?smartRoutines.preview():taskQueue().map(row=>row.task);
 const openTasks=()=>all().filter(x=>!x.done);
 const listFor=t=>t==='t'?db.training:shiftList()[t];
 const groupName={t:'Training',r:'Routine',a:'Additional tasks'};
 const priorityList=['Urgent','Today','When possible'];
 function shiftFields(live=false){
+ if(live)return `<div class="todo-when">
+ <select aria-label="Day" name="day" data-change="shiftDay">${days.map((d,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>'+d+'</option>').join('')}</select>
+ <div class="segments" role="group" aria-label="Shift">
+ <button data-routine="morning" aria-pressed="${shift==='Morning'}">Daily tasks</button>
+ <button data-routine="close" aria-pressed="${shift==='Close'}">Close (PM)</button></div></div>`;
  return `<div class="pair">
- <label class="field">Day<select name="day" ${live?'data-change="shiftDay"':''}>${days.map((d,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>'+d+'</option>').join('')}</select></label>
- <label class="field">Shift<select name="shift" ${live?'data-change="shiftTime"':''}><option value="Morning">Morning (AM)</option><option value="Close" ${shift==='Close'?'selected':''}>Close (PM)</option></select></label></div>
- ${live&&manualShift?currentShiftButton():''}`;
+ <label class="field">Day<select name="day">${days.map((d,i)=>'<option value="'+i+'" '+(i===day?'selected':'')+'>'+d+'</option>').join('')}</select></label>
+ <label class="field">Shift<select name="shift"><option value="Morning">Morning (AM)</option><option value="Close" ${shift==='Close'?'selected':''}>Close (PM)</option></select></label></div>`;
 }
 const currentShiftButton=()=>'<button type="button" class="plain" data-do="useCurrentShift">Use current shift</button>';
 function shiftPicker(){
@@ -2487,23 +2539,39 @@ function deleteTask(t,i){
  if(task.photo)setTimeout(()=>removeUnusedPhoto(task.photo),10000);
  dlg.close();render();msg('Task deleted',()=>{list.splice(i,0,task);sortDone(list)});
 }
+function saveQueue(rows){
+ rows.forEach(({task},i)=>task.queuePosition=i);
+ for(const list of [shiftList().r,shiftList().a])list.sort((a,b)=>a.queuePosition-b.queuePosition);
+}
 function toggleTask(t,i){
  if(t==='t')return toggleCourse(i);
- const list=listFor(t),before=list.slice();list[i]={...list[i],done:!list[i].done};
- delete list[i].resolved;
- if(list[i].photo){
-  if(list[i].done)list[i].photoCompletedAt=Date.now();
-  else delete list[i].photoCompletedAt;
- }
- sortDone(list);
- if(!save())list.splice(0,list.length,...before);
+ const rows=taskQueue(),index=rows.findIndex(row=>row.t===t&&row.i===i);
+ if(index<0)return;
+ const [row]=rows.splice(index,1),task=row.task;
+ if(!commit('lists',()=>{
+  task.done=!task.done;
+  delete task.resolved;
+  if(task.photo){
+   if(task.done)task.photoCompletedAt=Date.now();
+   else delete task.photoCompletedAt;
+  }
+  if(task.done)rows.push(row);
+  else rows.unshift(row);
+  saveQueue(rows);
+ }))return;
  render();
 }
 function move(t,i){
- const list=listFor(t);
- if(t==='t'||!list[i]||list[i].done)return;
- commit('lists',()=>{const [task]=list.splice(i,1);list.splice(t==='r'?list.length:i+5,0,task);sortDone(list)});
+ const rows=taskQueue(),index=rows.findIndex(row=>row.t===t&&row.i===i);
+ if(index<0||rows[index].task.done)return;
+ const end=rows.filter(r=>!r.task.done).length-1;
+ const target=Math.min(index+10,end);
+ if(index===target)return;
+ const [row]=rows.splice(index,1);
+ rows.splice(target,0,row);
+ if(!commit('lists',()=>saveQueue(rows)))return;
  render();
+ msg('Moved down '+(target-index)+(target-index===1?' place':' places'));
 }
 function taskText(task){
  return task.text+[task.assigned,task.priority,courseDue(task)].filter(Boolean).map(x=>' · '+x).join('');
@@ -2532,15 +2600,36 @@ function taskPublishButton(training){
  const available=!training||db.training.length;
  return `<button class="btn primary" data-do="publishTasks ${training}" ${available?'':'disabled'}>${icon('share')}Publish</button>`;
 }
+function taskLabel(task,t,i){
+ const details=[t==='a'?'Additional task':'',task.priority?'<span class="'+(task.priority==='Urgent'?'danger':'')+'">'+esc(task.priority)+'</span>':'',esc(task.assigned)].filter(Boolean);
+ return `<button class="task-edit" data-do="editTask ${t} ${i}"><strong>${task.photo?icon('camera')+' ':''}${esc(task.text)}</strong>${details.length?'<small>'+details.join(' · ')+'</small>':''}${task.due?'<small class="'+(isLate(task)?'danger':'')+'">'+esc(courseDue(task))+'</small>':''}</button>`;
+}
+// Keep the old Training follow-up list independent from To Do.
 function taskList(t){
  const list=listFor(t);
  return `<div class="panel"><div class="row spread"><h2>${groupName[t]}</h2>
  <button class="plain" aria-label="Add to ${groupName[t]}" data-do="editTask ${t}">${icon('plus')}Add</button></div>
  ${list.length?list.map((task,i)=>`<div class="task ${task.done?'done':''}" data-type="${t}" data-index="${i}">
- <button class="iconbtn tick" data-do="toggleTask ${t} ${i}" aria-label="${task.done?'Reopen':'Complete'} ${esc(task.text)}${t==='t'&&task.assigned?' for '+esc(task.assigned):''}"><span>${task.done?icon('check'):''}</span></button>
- <button class="task-edit" data-do="editTask ${t} ${i}"><strong>${task.photo?icon('camera')+' ':''}${esc(task.text)}</strong><small>${task.priority?'<span class="'+(task.priority==='Urgent'?'danger':'')+'">'+esc(task.priority)+'</span>':''}${task.assigned?' · '+esc(task.assigned):''}</small>${task.due?'<small class="'+(isLate(task)?'danger':'')+'">'+esc(courseDue(task))+'</small>':''}</button>
- ${t!=='t'&&!task.done&&i<list.filter(x=>!x.done).length-1?`<button class="iconbtn" aria-label="Move down" data-do="move ${t} ${i}">${icon('down')}</button>`:''}
- </div>`).join(''):'<p>No '+(t==='t'?'training items':t==='r'?'routine tasks':'additional tasks')+' yet.</p>'}</div>`;
+ <button class="iconbtn tick" data-do="toggleTask ${t} ${i}" aria-label="${task.done?'Reopen':'Complete'} ${esc(task.text)}${task.assigned?' for '+esc(task.assigned):''}"><span>${task.done?icon('check'):''}</span></button>
+ ${taskLabel(task,t,i)}</div>`).join(''):'<p>No training items yet.</p>'}</div>`;
+}
+function checklist(){
+ const rows=taskQueue(),total=rows.length,open=rows.filter(r=>!r.task.done).length,done=total-open;
+ const items=rows.map(({task,t,i},index)=>{
+  const name=esc(task.text),jump=Math.min(10,open-index-1);
+  return (index===open?'<h2 class="todo-complete">Completed ('+done+')</h2>':'')+
+   `<div class="task ${task.done?'done':''}" data-type="${t}" data-index="${i}">
+   ${taskLabel(task,t,i)}
+   ${!task.done&&jump>0?`<button class="todo-later" data-do="move ${t} ${i}" aria-label="Later, move ${name} down ${jump} ${jump===1?'place':'places'}">Later</button>`:''}
+   <button class="tick" data-do="toggleTask ${t} ${i}" aria-label="${task.done?'Reopen':'Done'} · ${name}">${task.done?'<span></span>Reopen':'Done'}</button>
+   </div>`;
+ }).join('');
+ return `<section class="panel todo-list">
+  <div class="row spread"><h2 aria-live="polite">${done} of ${total} done</h2>
+  <button class="plain" data-do="editTask a">${icon('plus')}Add task</button></div>
+  <progress aria-label="Tasks completed" value="${done}" max="${total||1}"></progress>
+  ${items||'<p>No tasks scheduled for this shift.</p>'}
+  </section>`;
 }
 let touch;
 app.addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true});
@@ -2597,13 +2686,14 @@ function workPage(p,nav=true){
  if(!smartRoutines.active()){
   app.innerHTML=section('To-do list','menu')+shiftFields(true)+routineUI;return;
  }
- const n=all().length,k=n-openTasks().length;
- app.innerHTML=section('To-do list','menu',taskPublishButton(false))+shiftFields(true)+routineUI+
-  `<div class="panel"><div class="row spread"><strong>${k} of ${n} complete</strong><button class="plain" ${shiftList().r.length?'':'disabled'} data-do="resetRoutine">Reset routine</button></div>
-  <progress value="${k}" max="${n||1}"></progress>
-  ${db.backup?.day===day&&db.backup.shift===shift?'<button class="plain" data-do="restoreRoutine">Restore last backup</button>':''}
-  ${openTasks().length?'<details><summary>Next five tasks</summary><ol>'+openTasks().slice(0,5).map(x=>'<li>'+esc(taskText(x))+'</li>').join('')+'</ol></details>':''}</div>`+
-  taskList('r')+taskList('a')+'<button class="btn primary" data-do="go handover">Create handover '+icon('arrow')+'</button>';
+ const next=openTasks().slice(0,5);
+ app.innerHTML=section('To-do list','menu',taskPublishButton(false))+shiftFields(true)+routineUI+checklist()+
+  `<section class="panel todo-options">
+   <div class="row spread wrap"><button class="plain" data-do="editTask r">${icon('plus')}Add routine task</button>
+   <button class="plain" ${shiftList().r.length?'':'disabled'} data-do="resetRoutine">Reset routine</button></div>
+   ${db.backup?.day===day&&db.backup.shift===shift?'<button class="plain" data-do="restoreRoutine">Restore last backup</button>':''}
+   ${next.length?'<details><summary>Next five tasks</summary><ol>'+next.map(x=>'<li>'+esc(taskText(x))+'</li>').join('')+'</ol></details>':''}
+  </section><button class="btn primary" data-do="go handover">Create handover ${icon('arrow')}</button>`;
 }
 
 // Training is shared between shifts. A new assignment can be appended to a
@@ -3040,27 +3130,7 @@ const smartRoutines=(()=>{
   if(alert)alert.textContent='Could not save. Copy any changes before reopening Total.';
   return false;
  }
- function seed(){
-  const store=root(book);
-  if(store.catalog)return;
-  const defs=store.catalog=[];
-  const add=(text,slots=[],base={})=>{
-   const task={id:uid(),text,slots,priority:base.priority||'',assigned:base.assigned||''};
-   defs.push(task);
-   return task;
-  };
-  const weekly=[
-   ['Review EASY PLU','HR checks','Cash audit','Sign off inventory checklist'],
-   ['Fire alarm test','Scale checks','Scam','Maintenance walk'],
-   ['Posters / poster pack','Condense LO freezer','Condense LO chiller','Condense LO ambient'],
-   ['Posters / poster pack','Price file update','Review CIR','PAM sign off'],
-   ['Review EASY PLU','Scam'],[],['Review EASY PLU','Consumable order']
-  ];
-  add('Delivery checklist',days.map((_,d)=>d+'Morning'));
-  weekly.forEach((tasks,d)=>{
-   for(const text of tasks)(defs.find(t=>t.text===text)||add(text)).slots.push(d+'Morning');
-  });
-  for(const text of [
+ const extraMornings=new Set([
    'Check PEP day end','Prepare freshness trolley, decard cage and waste box','Newspapers',
    'Check LO chiller dates and tidy','Check reduction tray','Tidy LO meat','Check tickets on eggs',
    'Tidy LO ambient','Magazines at front of store','Check flowers','Check Select & Go','Count safe',
@@ -3072,7 +3142,45 @@ const smartRoutines=(()=>{
    'Bags around FV','Order change','Clear back office','Write-offs','Item maintenance and SHC check',
    'Work ambient backstock','Work frozen backstock','Complete SCO observations','HACCP',
    'Clear Retail Now','Organise warehouse'
-  ])add(text);
+ ]);
+ const everyMorning=()=>days.map((_,d)=>d+'Morning');
+ function defaults(){
+  const weekly=[
+   ['Review EASY PLU','HR checks','Cash audit','Sign off inventory checklist'],
+   ['Fire alarm test','Scale checks','Scam','Maintenance walk'],
+   ['Posters / poster pack','Condense LO freezer','Condense LO chiller','Condense LO ambient'],
+   ['Posters / poster pack','Price file update','Review CIR','PAM sign off'],
+   ['Review EASY PLU','Scam'],[],['Review EASY PLU','Consumable order']
+  ];
+  const tasks=new Map([['Delivery checklist',everyMorning()]]);
+  weekly.forEach((texts,d)=>{
+   for(const text of texts){
+    if(!tasks.has(text))tasks.set(text,[]);
+    tasks.get(text).push(d+'Morning');
+   }
+  });
+  for(const text of extraMornings)tasks.set(text,everyMorning());
+  return Array.from(tasks,([text,slots])=>({text,slots}));
+ }
+ // v2.29 and v2.30 stored the extra morning tasks without a schedule.
+ // Upgrade those exact, still-unassigned defaults only once. Never re-add
+ // a deleted task or replace a schedule that someone has already set.
+ const needsDaily=t=>!t.slots.length&&extraMornings.has(t.text);
+ function seed(){
+  const store=root(book);
+  if(store.dailyAM&&store.catalog)return;
+  store.dailyAM=true;
+  if(store.catalog){
+   for(const task of store.catalog)if(needsDaily(task))task.slots=everyMorning();
+   return;
+  }
+  const defs=store.catalog=[];
+  const add=(text,slots=[],base={})=>{
+   const task={id:uid(),text,slots,priority:base.priority||'',assigned:base.assigned||''};
+   defs.push(task);
+   return task;
+  };
+  for(const {text,slots} of defaults())add(text,slots);
   // Adopt each old routine once. Preserve user-created rows, photos and ticks.
   // Keep a superseded day assignment out of a newly scheduled morning.
   for(const id of [...shifts.map(s=>s.key),book]){
@@ -3093,12 +3201,17 @@ const smartRoutines=(()=>{
  // and carried rows sit alongside the dated checklist for one shift only.
  const oneOff=t=>t.instanceOnly&&!t.photo&&t.routineSeen;
  function preview(){
-  const list=shiftList();
-  if(!catalog())return [...list.r,...list.a];
+  // Home can display today's count without creating an opened routine.
+  const time=manualShift?shift:'Morning',list=db.lists[day+time]||{r:[],a:[]};
   const current=list.routineDate===date();
-  const extras=list.a.filter(t=>current||!oneOff(t));
-  const rows=scheduled(slot()).map(def=>current&&list.r.find(t=>t.taskId===def.id)||fresh(def));
-  return [...rows,...extras.filter(t=>!rows.some(r=>signature(r)===signature(t)))];
+  const extra=list.a.filter(t=>current||!oneOff(t));
+  const defs=(catalog()||defaults()).filter(t=>t.slots.includes(day+time)||
+   (time==='Morning'&&!db.lists[book]?.dailyAM&&needsDaily(t)));
+  const existing=!catalog()?list.r:current?list.r:[];
+  const rows=defs.map(def=>existing.find(t=>def.id?t.taskId===def.id:signature(t)===signature(def))||
+   extra.find(t=>signature(t)===signature(def))||fresh(def));
+  if(!catalog())extra.push(...list.r);
+  return [...rows,...extra.filter(t=>!rows.some(r=>signature(r)===signature(t)))];
  }
  function rotate(list,stamp){
   if(!list.routineDate||list.routineDate===stamp)return;
@@ -3130,12 +3243,15 @@ const smartRoutines=(()=>{
    rows.push({...fresh(task),...prior,taskId:task.id,routineSeen:stamp});
   }
   list.r=rows;sortDone(rows);
-  for(const t of list.a)t.routineSeen=stamp;
+  for(const t of list.a){
+   if(t.routineSeen!==stamp)delete t.queuePosition;
+   t.routineSeen=stamp;
+  }
   list.routineDate=stamp;
  }
  function activate(){
   const list=shiftList(),stamp=date();
-  if(catalog()&&list.routineDate===stamp&&all().every(t=>t.routineSeen===stamp)){
+  if(db.lists[book]?.dailyAM&&catalog()&&list.routineDate===stamp&&all().every(t=>t.routineSeen===stamp)){
    const defs=scheduled(slot());
    if(defs.length===list.r.length&&defs.every(d=>list.r.some(t=>t.taskId===d.id&&t.text===d.text)))return true;
   }
@@ -3164,7 +3280,7 @@ const smartRoutines=(()=>{
    const id=signature(task);
    if(seen.has(id)||(task.taskId&&ids.has(task.taskId)))continue;
    seen.add(id);if(task.taskId)ids.add(task.taskId);
-   list.push({...task,done:false,instanceOnly:!task.photo,resolved:undefined,photoCompletedAt:undefined,routineSeen:date()});
+   list.push({...task,queuePosition:undefined,done:false,instanceOnly:!task.photo,resolved:undefined,photoCompletedAt:undefined,routineSeen:date()});
    count++;
   }
   sortDone(list);
@@ -3220,14 +3336,12 @@ const smartRoutines=(()=>{
   }
   if(!activate())return '<div class="panel danger" role="alert">Could not open this routine. Reopen Total before editing.</div>';
   const rows=previous();
-  let html='';
-  if(!root(book).routineSetup){
-   html='<section class="panel routine-welcome"><h2>Set up your routines</h2><p>Morning tasks are ready. Choose your days, set up closing shifts or create a custom list.</p><div class="row"><button class="btn primary" data-routine="manage">'+icon('calendar')+'Set up routines</button><button class="plain" data-routine="later">Later</button></div></section>';
-  }else{
-   html='<div class="routine-bar"><button class="plain" data-routine="manage">'+icon('calendar')+'Manage routines</button>'+
-    '<button class="plain" data-routine="bank">'+icon('tasks')+'Task bank</button>'+
-    (scheduled(book).length?'<button class="plain" data-routine="custom">'+icon('plus')+'Use custom</button>':'')+'</div>';
-  }
+  const setup=!root(book).routineSetup;
+  let html='<div class="routine-bar'+(setup?' routine-welcome':'')+'">'+
+   '<button class="plain" data-routine="manage">'+icon('calendar')+(setup?'Set up routines':'Manage routines')+'</button>'+
+   '<button class="plain" data-routine="bank">'+icon('tasks')+'All tasks ('+catalog().length+')</button>'+
+   (manualShift?'<button class="plain" data-do="useCurrentShift">Today</button>':'')+
+   (scheduled(book).length?'<button class="plain" data-routine="custom">'+icon('plus')+'Use custom</button>':'')+'</div>';
   if(rows.length){
    const labels=[...new Set(rows.map(r=>r.label))];
    const origin=labels.length===1?labels[0]:labels.length+' earlier shifts';
@@ -3244,15 +3358,15 @@ const smartRoutines=(()=>{
    });
    return '<div class="routine-day"><span>'+label+'</span>'+buttons.join('')+'</div>';
   }).join('');
-  modal('Routines','<small>Choose a shift to edit. AM is the morning shift. PM starts at 14:00.</small><div id="routineWeek">'+rows+
+  modal('Routines','<small>Choose a shift to edit. AM is the morning shift. Choose Close for PM tasks.</small><div id="routineWeek">'+rows+
    '<button type="button" class="btn" data-slot="'+book+'">'+icon('edit')+'Custom routine</button>'+
-   '<button type="button" class="btn" id="routineBank">'+icon('tasks')+'Morning task bank · '+catalog().filter(t=>!t.slots.length).length+' unassigned</button></div>'+
+   '<button type="button" class="btn" id="routineBank">'+icon('tasks')+'All tasks ('+catalog().length+')</button></div>'+
    '<div class="actions routine-actions"><button id="routineDone" class="btn primary">Done</button></div>'+alertBox,()=>{
    if(!change(()=>{root(book).routineSetup=true}))return;
    dlg.close();render();
   });
   $('routineWeek').onclick=e=>{const button=e.target.closest('[data-slot]');if(button)edit(button.dataset.slot)};
-  $('routineBank').onclick=()=>edit('bank');
+  $('routineBank').onclick=()=>edit('all');
   dlg.scrollTop=0;
  }
  const alertBox='<div role="alert" class="error" id="routineAlert"></div>';
@@ -3267,6 +3381,7 @@ const smartRoutines=(()=>{
    (bank?'<div class="segments"><button type="button" id="routineUnassigned" aria-pressed="'+(id==='bank')+'">Unassigned</button><button type="button" id="routineAll" aria-pressed="'+(id==='all')+'">All tasks</button></div>':
     '<small>Tap a task to change its schedule or details.</small>')+
    '<div class="row spread"><strong>'+tasks.length+' task'+(tasks.length===1?'':'s')+'</strong><button type="button" class="plain" id="routineAdd">'+icon('plus')+'Add task</button></div>'+
+   (id==='bank'&&!tasks.length?'<p>All tasks have a schedule.</p>':'')+
    '<div id="routineRows">'+tasks.map((t,i)=>'<button type="button" class="list-line" data-task="'+i+'"><span class="copy"><strong>'+esc(t.text)+'</strong>'+(t.slots.length?'<small>'+labels(t)+'</small>':'')+'</span>'+icon('next')+'</button>').join('')+'</div>'+
    '<div class="actions routine-actions"><button type="button" class="plain" id="routineBack">'+icon('back')+'Routines</button>'+
    (custom&&tasks.length?'<button class="btn primary" type="button" id="routineUse">Use custom</button>':'<button class="btn primary">Done</button>')+'</div>'+alertBox,()=>{
@@ -3364,9 +3479,10 @@ const smartRoutines=(()=>{
   const action=e.target.closest('[data-routine]')?.dataset.routine;
   if(!action||page()!=='tasks')return;
   if(action==='start')render(true);
-  if(action==='later'&&change(()=>{root(book).routineSetup=true}))render();
+  if(action==='morning')chooseShift(day,'Morning');
+  if(action==='close')chooseShift(day,'Close');
   if(action==='manage')manage();
-  if(action==='bank')edit('bank');
+  if(action==='bank')edit('all');
   if(action==='custom')applyCustom();
   if(action==='carry')carry();
   if(action==='review')review();
