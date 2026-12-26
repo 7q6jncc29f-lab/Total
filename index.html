@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-Lpe2sthyvIGU3FDTu4+QV5ijlevT0Wq6O6L6QdXxUWg=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ppQ1Sw4npM9pONOB54qXHX9Q99x6/g83ljQRajLh4Hs=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -494,7 +494,7 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
 }
 
 .dock{gap:0;padding-inline:4px}
-.dock button{width:min(24.5%,9.6rem);flex-direction:column;gap:3px;font-size:clamp(11px,.78rem,14px);line-height:1.1;padding:3px 0}
+.dock button{flex:1 1 0;max-width:9.6rem;flex-direction:column;gap:3px;font-size:clamp(11px,.78rem,14px);line-height:1.1;padding:3px 0}
 .dock button svg{width:21px;height:21px}
 .dock #cameraTab{color:var(--blue)}
 dialog:has(.course-actions){padding:0;overflow:hidden}
@@ -1338,7 +1338,7 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 <nav class="dock" aria-label="App navigation">
  <button id="homeTab" data-do="go menu"><span data-icon="home"></span>Home</button>
  <button id="lastTab" data-do="lastTool"><span data-icon="history"></span>Last app</button>
- <button id="cameraTab" data-do="quickCapture"><span data-icon="camera"></span>Camera</button>
+ <button hidden id="cameraTab" data-do="quickCapture"><span data-icon="camera"></span>Camera</button>
  <button id="notesTab" data-do="go notes"><span data-icon="note"></span>Notes</button>
 </nav>
 <div id="notice" role="status" hidden></div>
@@ -1499,6 +1499,8 @@ function icon(name){
 }
 
 ;
+// Capture can be restored in a later release without touching photos or preferences.
+const cameraEnabled=false;
 const $=id=>document.getElementById(id),app=$('app'),dlg=$('dlg'),key='total.store.v2';
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -1857,6 +1859,9 @@ function deleteLink(i){
  dlg.close();render();msg('Link deleted',()=>db.links.splice(i,0,link));
 }
 function settingsPage(p){
+ if(!cameraEnabled&&p==='camera-options'){
+  history.replaceState(null,'','#settings');p='settings';
+ }
  if(p==='photo-storage'){photoSettings();return}
  const allApps=catalog();
  const options=[
@@ -1864,13 +1869,13 @@ function settingsPage(p){
   ['add-remove','apps','Add / Remove','Choose which apps appear'],
   ['arrange','arrange','Arrange apps','Pin favourites and change the order'],
   ['links','link','Custom links','Add your own website shortcuts'],
-  ['camera-options','camera','Camera','Choose how to take photos'],
+  ...(cameraEnabled?[['camera-options','camera','Camera','Choose how to take photos']]:[]),
   ['notifications','bell','Notifications','Schedule or mute reminders'],
   ['appearance','theme','Appearance','Dark mode and text size'],
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.29 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.30 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2719,6 +2724,7 @@ function validPhotoFile(file){
 }
 // Each opening owns its stream. Only a shutter tap or a chosen file saves a task.
 async function quickCapture(){
+ if(!cameraEnabled)return;
  const shots=[];
  if($('capturePanel'))return;
  syncShift();
@@ -6166,12 +6172,13 @@ const rota=(()=>{
   modal('Import rota',`<p>Select all pages together. Total will read the shifts and build a floor plan for each day.</p><div class="rt-pick">
    ${btn('Import photos','select photos','btn primary','camera')}
    ${btn('Load team','select team','btn','file')}
-   ${btn('Take a photo','select camera','btn','camera')}
+   ${cameraEnabled?btn('Take a photo','select camera','btn','camera'):''}
    ${btn('Load rota file','select file','btn','file')}
    </div><small>Internet required. Photos stay on your device.</small>`);
  }
  function offlineMessage(){modal('You’re offline','<p>'+needInternet+'</p>')}
  function select(type){
+  if(type==='camera'&&!cameraEnabled)return;
   if(!navigator.onLine)return offlineMessage();
   // Mobile Safari can discard a detached picker while the camera is open.
   $('rt-picker')?.remove();
@@ -7006,6 +7013,8 @@ const rota=(()=>{
 })();
 
 ;
+if(cameraEnabled)$('cameraTab').hidden=false;
+else $('cameraTab').remove();
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 document.addEventListener('click',event=>{
  const a=event.target.closest('a[data-app]');
