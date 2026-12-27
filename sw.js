@@ -1,12 +1,21 @@
 const scope=self.registration.scope;
 const namespace='total-shell-'+new URL(scope).pathname+'-';
-const cacheName=namespace+'2.33-8613b3ac79ac';
+const cacheName=namespace+'2.34-cf08ac2c4966';
 const appURL=new URL('./index.html',scope).href;
-const assets=['index.html','manifest.webmanifest','icon.png','total-32.png','total-180.png','total-192.png'].map(p=>new URL(p,scope).href);
+const files={"index.html":"sha256-zwisLElmucIfA41c8mltJhHHOmru58Zhb2BMISYTb30=","manifest.webmanifest":"sha256-OPeA5EmQwlFeRIZZ1kpZpRuWqcKrWrlcjvf8AFKSI88=","icon.png":"sha256-kodIhT1JeZaIvdQfSJFJqCW6IOWOntJB7WAb5Unx/D0=","total-32.png":"sha256-wG/TpxagqH9HxlICquEE9IUdRWl2BIw36VWFMkeGQ7o=","total-180.png":"sha256-BjABsF4uV6bGoXRt/K+urqzWzDsf+Migg6nBIlbEgOk=","total-192.png":"sha256-EQeqdVX9k1g25eY2OvnTSGle9w/s077ziD3KEJQH4xY="};
+const assets=Object.keys(files).map(p=>new URL(p,scope).href);
+async function refreshShell(cache){
+ // A successful HTTP response can contain a maintenance page or a file
+ // from a different release. Integrity failures reject the entire batch.
+ const requests=Object.entries(files).map(([name,integrity])=>new Request(new URL(name,scope),{
+  cache:'no-store',redirect:'error',credentials:'omit',integrity
+ }));
+ await cache.addAll(requests);
+}
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);
-  await cache.addAll(assets.map(url=>new Request(url,{cache:'reload',redirect:'error',credentials:'omit'})));
+  await refreshShell(cache);
   await self.skipWaiting();
  })());
 });
@@ -33,10 +42,16 @@ self.addEventListener('activate',event=>{
  })());
 });
 self.addEventListener('message',event=>{
- if(event.data!=='check-cache')return;
+ if(event.data!=='check-cache'&&event.data!=='check-total')return;
  event.waitUntil((async()=>{
-  const cache=await caches.open(cacheName);
-  if(await cache.match(appURL))event.ports[0]?.postMessage('offline-ready');
+  let ready=false;
+  try{
+   const cache=await caches.open(cacheName);
+   const matches=await Promise.all(assets.map(url=>cache.match(url)));
+   ready=matches.every(response=>response?.ok);
+  }catch{}
+  event.ports[0]?.postMessage(event.data==='check-total'?{ready,release:'2.34'}:
+    ready?'offline-ready':'offline-incomplete');
  })());
 });
 self.addEventListener('fetch',event=>{
@@ -81,7 +96,7 @@ self.addEventListener('message',event=>{
  event.waitUntil((async()=>{
   try{
    const cache=await caches.open(cacheName);
-   await cache.addAll(assets.map(url=>new Request(url,{cache:'no-store',redirect:'error',credentials:'omit'})));
+   await refreshShell(cache);
    await cleanOldFiles();
    for(const req of await cache.keys()){
     if(req.url.startsWith(scope)&&!assets.includes(req.url))await cache.delete(req);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-55jr0juTLT6qlMIHNfF0Dl/wAG6BiOEubc1VnwW2pTo=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-wnHoHp9WQBsqYnr1v21Curmzj9wA+QTd7A38bB+N9+k=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -274,6 +274,7 @@ li{margin-top:.5rem}
 .task-edit strong{font-size:1rem;font-weight:560}
 .task-edit small{margin-top:.3rem}
 .done strong{color:var(--muted);text-decoration:line-through}
+#matches article button{min-height:44px;min-width:44px}
 .note-text,.quote{color:var(--ink);white-space:pre-wrap;font-size:1rem}
 .quote{max-height:15rem;overflow:auto}
 .find{display:flex;gap:.75rem;align-items:center;padding:.12rem .9rem;color:var(--muted)}
@@ -436,6 +437,8 @@ html[data-offline="ready"] .offline:before{background:#17ab7c}
 @media(min-width:901px){
  footer{position:fixed;bottom:0;left:50%;width:min(1120px,91%);height:var(--dock);transform:translateX(-50%);margin:0;z-index:12;pointer-events:none}
  footer button{pointer-events:auto}
+ footer .offline{max-width:calc(50% - 14.4rem - 10px);font-size:min(.8rem,13px);line-height:1.16}
+ footer .offline:before{flex:none}
  .store-scene{mask-image:linear-gradient(to right, transparent,black 11%)}
 }
 @media(min-width:901px) and (max-height:870px){
@@ -1624,7 +1627,7 @@ setDefaults();
 // A preference or navigation save must never replace another tab’s work.
 // Missing drafts and backups must remain absent, even when another tab
 // previously had one. Only the collection fields need empty defaults.
-const partDefaults={training:[],lists:{},notes:[],handovers:[],links:[],backup:undefined,noteDraft:undefined};
+const partDefaults={training:[],lists:{},notes:[],handovers:[],links:[],backup:undefined,noteDraft:undefined,noteEdits:undefined};
 const savedParts=Object.fromEntries(Object.keys(partDefaults).map(part=>[part,JSON.stringify(db[part])]));
 // Opening a shift creates an empty entry. That alone is not an edit.
 const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null||s.routineDate||s.routineSetup||s.catalog||s.routinePending?.length||s.handoverDate).sort());
@@ -1667,7 +1670,7 @@ function commit(part,change){
  msg('Not saved. Nothing was changed. Copy any typed text, then reopen Total.');
  return false;
 }
-function msg(text,undo){
+function msg(text,undo,afterUndo){
  const n=$('notice');n.textContent=text;n.hidden=false;clearTimeout(timer);
  if(undo){
   const b=document.createElement('button');b.textContent='Undo';
@@ -1676,10 +1679,11 @@ function msg(text,undo){
    // These Undo handlers change local arrays before save. On failure, no
    // later action may accidentally commit the unsuccessful restoration.
    const before=JSON.stringify({lists:db.lists,notes:db.notes,links:db.links});
+   const edits=db.noteEdits;
    if(undo()===false)return;
    const ok=save();
-   if(!ok)Object.assign(db,JSON.parse(before));
-   render();msg(ok?'Restored':'Undo not saved. Reopen Total and check.');
+   if(!ok)Object.assign(db,JSON.parse(before),{noteEdits:edits});
+   render();if(ok)afterUndo?.();msg(ok?'Restored':'Undo not saved. Reopen Total and check.');
   };n.append(b);
  }
  timer=setTimeout(()=>n.hidden=true,undo?9000:3200);
@@ -1959,7 +1963,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.33 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.34 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2417,7 +2421,7 @@ async function refreshFiles(){
   const delta=before===null||after===null?null:Math.max(0,before-after);
   status.textContent='Cache refreshed. '+(delta===null?'Space recovered is unavailable.':delta?'About '+storageSize(delta)+' recovered.':'No measurable space recovered.')+' Your saved records and photos are unchanged.';
  }catch{status.textContent='Could not verify refresh. Reopen online and retry.'}
- finally{channel.port1.close();button.disabled=false}
+ finally{channel.port1.close();button.disabled=false;checkOffline()}
 }
 
 // ZIP store mode. JPEGs are already compressed. Keep only one source buffer
@@ -3871,23 +3875,59 @@ const handoverPlans=(()=>{
   unsaved.set(draft.key,draft);
   return false;
  }
- // The original Quick note stays intact. Route its text to the actual
- // destination date, including when a different weekday was chosen in Notes.
+ // Past handovers are read-only. Keep each weekday paired with the exact
+ // upcoming date shown in the picker, even across midnight and clock changes.
+ function noteFields(){
+  const now=new Date();
+  const dates=days.map((_,offset)=>{
+   const when=new Date(now);
+   when.setHours(12,0,0,0);
+   when.setDate(when.getDate()+offset);
+   const date=new Date(+when-when.getTimezoneOffset()*60000).toISOString().slice(0,10);
+   const label=dateLabel(when,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+   return `<option value="${today(when)}" data-date="${date}">${esc(label)}</option>`;
+  });
+  return `<div id="hoNoteTarget">
+   <label class="field">Day<select name="day">${dates.join('')}</select></label>
+   <label class="field">Shift<select name="shift"><option value="Morning">Morning (AM)</option>
+    <option value="Close" ${currentShift(now)==='Close'?'selected':''}>Close (PM)</option></select></label>
+   <div id="hoNoteError" role="alert" class="error"></div>
+   <label class="row" hidden><input type="checkbox" id="hoRepeatNote">Add another copy to this shift</label>
+  </div>`;
+ }
+ dlg.addEventListener('change',({target})=>{
+  if(!target.matches('#hoNoteTarget select'))return;
+  $('hoNoteError').textContent='';
+  $('hoRepeatNote').checked=false;
+  $('hoRepeatNote').parentElement.hidden=true;
+ });
  function addNote(d,s,text){
-  if(!['Morning','Close'].includes(s)||!days[d])return false;
-  const when=selectedDate();
-  when.setDate(when.getDate()+d-day);
-  const date=new Date(+when-when.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const date=$('editor').elements.day.selectedOptions[0]?.dataset.date;
+  const repeat=$('hoRepeatNote'),error=$('hoNoteError');
+  function warn(message,duplicate=false){
+   repeat.parentElement.hidden=!duplicate;
+   repeat.checked=false;
+   error.textContent=message;
+   error.scrollIntoView({block:'nearest'});
+   return false;
+  }
+  if(!date||date<localDay()||today(new Date(date+'T12:00:00'))!==d||!['Morning','Close'].includes(s)){
+   return warn('Choose today or an upcoming shift. Earlier handovers are read-only.');
+  }
   const draft=read(s,date);
   const original=draft?.data.info;
   if(draft&&!draft.error){
+   // Match only complete lines so a short phrase inside a longer note is
+   // still allowed. Keep the original spelling and formatting on save.
+   const lines=value=>'\n'+value.trim().split(/\r?\n/).map(line=>line.trim()).join('\n')+'\n';
+   if(lines(original).includes(lines(text))&&!repeat.checked){
+    return warn('This note is already in the selected handover.',true);
+   }
    draft.data.info=[original,text].filter(Boolean).join('\n');
    if(store(draft))return true;
    draft.data.info=original;unsaved.delete(draft.key);
   }
-  if(!$('hoNoteError'))$('editor').insertAdjacentHTML('beforeend','<p id="hoNoteError" role="alert" class="error"></p>');
-  $('hoNoteError').textContent='Could not add this note. Check the saved handover and available storage.';
-  return false;
+  return warn('Could not add this note. Check the saved handover and available storage.');
  }
  function message(draft){
   const {type,data}=draft;
@@ -4149,7 +4189,7 @@ const handoverPlans=(()=>{
  function shareFinished(){
   if(current&&page()==='handover'&&$('hoChecks')&&$('hoPublish')&&checkDay())update();
  }
- return {render,addNote,refreshHistory,shareFinished};
+ return {render,noteFields,addNote,refreshHistory,shareFinished};
 })();
 
 ;
@@ -4697,41 +4737,154 @@ const trainingApp=(()=>{
 ;
 const noteTypes=['General note','Delivery','Equipment','Staffing','Other'];
 let searchNotes='';
+const noteChanged='This note changed or was deleted in another tab. Keep any edits, then close and reopen Notes.';
+const editKey=note=>note.id?'id:'+note.id:'legacy:'+note.createdAt+':'+note.text;
+function currentNote(note){
+ // The visible index can move when another window inserts or removes a row.
+ try{
+  const notes=storedHub().notes;
+  return !!note&&Array.isArray(notes)&&notes.some(row=>
+   row.id===note.id&&JSON.stringify(row)===JSON.stringify(note));
+ }catch{return false}
+}
+function latestNoteDraft(note){
+ const read=data=>note?data.noteEdits?.[editKey(note)]:data.noteDraft;
+ try{return JSON.stringify(read(storedHub()))===JSON.stringify(read(db))}
+ catch{return false}
+}
+function refreshNotes(){
+ if(dlg.open)return;
+ try{
+  const saved=storedHub();
+  for(const part of ['noteDraft','noteEdits','notes']){
+   const latest=saved[part]??partDefaults[part],json=JSON.stringify(latest);
+   if(json===savedParts[part]||JSON.stringify(db[part])!==savedParts[part])continue;
+   if(part==='notes'&&!Array.isArray(latest))continue;
+   db[part]=latest;savedParts[part]=json;
+   if(part==='notes'&&page()==='notes'&&$('matches'))renderMatches();
+  }
+ }catch{} // Leave the current view intact. Writes and sharing check storage again.
+}
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refreshNotes()});
+window.addEventListener('pageshow',refreshNotes);
+window.addEventListener('focus',refreshNotes);
+dlg.addEventListener('close',refreshNotes);
+function checkSource(note){
+ if(currentNote(note))return true;
+ refreshNotes();msg(noteChanged);return false;
+}
+function focusNote(index){
+ const controls=[...document.querySelectorAll('#matches [data-do^="openQuickNote "]')];
+ const target=controls.find(el=>Number(el.dataset.do.split(' ')[1])>=index)||controls.at(-1)||$('query');
+ if(!target)return;
+ target.focus({preventScroll:true});
+ const rect=target.getBoundingClientRect();
+ if(rect.top<document.querySelector('.top').getBoundingClientRect().bottom+8||
+    rect.bottom>document.querySelector('.dock').getBoundingClientRect().top-70){
+  target.scrollIntoView({block:'center'});
+ }
+}
+function setEdit(note,draft){
+ const edits={...db.noteEdits},id=editKey(note);
+ if(draft)edits[id]={...draft,base:JSON.stringify(note)};
+ else delete edits[id];
+ if(Object.keys(edits).length)db.noteEdits=edits;
+ else delete db.noteEdits;
+}
 function openQuickNote(i=-1){
- const existing=db.notes[i],draft=existing||db.noteDraft||{type:'General note',text:''};
+ const existing=db.notes[i];
+ if(i>=0&&!checkSource(existing))return;
+ if(!existing)refreshNotes();
+ const pending=existing&&db.noteEdits?.[editKey(existing)];
+ const recovered=pending&&pending.base===JSON.stringify(existing);
+ const draft=recovered?pending:existing||db.noteDraft||{type:'General note',text:''};
  const types=[...new Set([draft.type||'General note',...noteTypes])];
- modal(existing?'Edit note':'Quick note','<label class="field">What is it?<select name="type">'+types.map(type=>'<option>'+esc(type)+'</option>').join('')+'</select></label><label class="field">Note<textarea name="text" placeholder="Type a note or use dictation…" rows="6" maxlength="4000" required autofocus>'+esc(draft.text)+'</textarea></label>'+actions('Save note'),data=>{
+ const notice=recovered?'<small>Unfinished edit recovered. Save to keep the changes or Cancel to discard them.</small>':'';
+ const warning=message=>{
+  $('noteError').textContent=message;
+  $('noteError').scrollIntoView({block:'nearest'});
+ };
+ function canWrite(){
+  if(existing&&!currentNote(existing)){warning(noteChanged);return false}
+  if(!latestNoteDraft(existing)){
+   warning('Another tab changed this draft or storage is unavailable. Keep a copy of your edits before reopening.');
+   return false;
+  }
+  return true;
+ }
+ modal(existing?'Edit note':'Quick note',notice+'<label class="field">What is it?<select name="type">'+types.map(type=>'<option>'+esc(type)+'</option>').join('')+'</select></label><label class="field">Note<textarea name="text" placeholder="Type a note or use dictation…" rows="6" maxlength="4000" required autofocus>'+esc(draft.text)+'</textarea></label><div id="noteError" class="error" role="alert"></div>'+actions('Save note'),data=>{
   const text=data.get('text').trim(),type=data.get('type');
   if(!text){$('editor').elements.text.focus();return}
-  const before=db.notes.slice(),draftBefore=db.noteDraft;
-  if(existing)db.notes[i]={...existing,text,type,updatedAt:new Date().toISOString()};
-  else{db.notes.unshift({id:uid(),text,type,createdAt:new Date().toISOString()});delete db.noteDraft}
+  if(!canWrite())return;
+  const before=db.notes.slice(),draftBefore=db.noteDraft,editsBefore=db.noteEdits;
+  if(existing){
+   db.notes[i]={...existing,text,type,updatedAt:new Date().toISOString()};
+   setEdit(existing,null);
+  }else{db.notes.unshift({id:uid(),text,type,createdAt:new Date().toISOString()});delete db.noteDraft}
   if(!save()){
-   db.notes=before;db.noteDraft=draftBefore;
+   db.notes=before;db.noteDraft=draftBefore;db.noteEdits=editsBefore;
    $('editor').querySelector('.primary').textContent='Retry';
-   msg('Not saved. Copy your note, then reopen Total.');return;
+   warning('Not saved. Check storage or changes in another tab. Keep a copy before closing.');return;
   }
   dlg.close();
-  if(page()==='notes'){searchNotes='';notesPage()}
+  if(page()==='notes'){
+   if(!existing)searchNotes='';
+   notesPage();focusNote(existing?i:0);
+  }
   msg('Note saved');
  });
- if(!existing)$('editor').oninput=e=>{
-  const fields=e.currentTarget.elements;
-  db.noteDraft={type:fields.type.value,text:fields.text.value};save();
+ const editor=$('editor');
+ editor.oninput=()=>{
+  const fields=editor.elements,editing={type:fields.type.value,text:fields.text.value};
+  if(!canWrite())return;
+  const prior=db.noteDraft,edits=db.noteEdits;
+  if(existing)setEdit(existing,editing.text===existing.text&&editing.type===existing.type?null:editing);
+  else db.noteDraft=editing;
+  if(save())$('noteError').textContent='';
+  else{
+   db.noteDraft=prior;db.noteEdits=edits;
+   warning('Draft not saved. Check storage or changes in another tab. Try Save note before closing.');
+  }
+ };
+ if(existing)editor.querySelector('.actions [data-do=close]').onclick=e=>{
+  if(!db.noteEdits?.[editKey(existing)])return;
+  const previous=db.noteEdits;
+  setEdit(existing,null);
+  if(!save()){
+   db.noteEdits=previous;e.stopPropagation();
+   warning('Could not discard the draft. Close to leave it saved or retry Cancel.');
+  }
  };
 }
 function deleteNote(i){
  const note=db.notes[i];
- if(!commit('notes',()=>db.notes.splice(i,1)))return;
- notesPage();msg('Note deleted',()=>db.notes.splice(i,0,note));
+ if(!checkSource(note))return;
+ if(!latestNoteDraft(note)){refreshNotes();msg('Check the latest draft before deleting.');return}
+ const edits=db.noteEdits,draft=edits?.[editKey(note)];
+ db.notes.splice(i,1);setEdit(note,null);
+ if(!save()){
+  db.notes.splice(i,0,note);db.noteEdits=edits;
+  msg('Could not delete the note. Check storage or changes in another tab.');return;
+ }
+ notesPage();focusNote(i);
+ msg('Note deleted',()=>{
+  if(db.notes.some(row=>note.id?row.id===note.id:JSON.stringify(row)===JSON.stringify(note)))return false;
+  db.notes.splice(i,0,note);
+  if(draft)setEdit(note,draft);
+ },()=>focusNote(i));
 }
 function publishNote(i){
  const note=db.notes[i];
- if(note)openPublishPreview('Publish note',note.text);
+ if(checkSource(note))openPublishPreview('Publish note',note.text,()=>currentNote(note),noteChanged);
 }
 function noteTo(i,task){
  const note=db.notes[i];
- modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+taskDeadlines.fields()+statusFields()+'<div id="noteTaskError" class="error" role="alert"></div>':'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
+ if(!checkSource(note))return;
+ modal(task?'Create task':'Add to handover',(task?shiftFields():handoverPlans.noteFields())+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+taskDeadlines.fields()+statusFields()+'<div id="noteTaskError" class="error" role="alert"></div>':'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
+  if(!currentNote(note)){
+   const error=$(task?'noteTaskError':'hoNoteError');
+   error.textContent=noteChanged;error.scrollIntoView({block:'nearest'});return;
+  }
   if(!task){
    if(handoverPlans.addNote(+data.get('day'),data.get('shift'),note.text)){
     dlg.close();msg('Added to handover. Original note kept.');
@@ -4757,6 +4910,7 @@ function noteTo(i,task){
  });
 }
 function notesPage(){
+ refreshNotes();
  app.innerHTML=section('Quick notes')+`<label class="find">${icon('search')}<input type="search" aria-label="Search notes" placeholder="Search by keyword, date or category" value="${esc(searchNotes)}" id="query"></label><div id="matches"></div>`;
  $('query').oninput=e=>{searchNotes=e.target.value;renderMatches()};
  renderMatches();
@@ -4765,14 +4919,15 @@ function renderMatches(){
  const query=searchNotes.toLowerCase().trim();
  $('matches').innerHTML=db.notes.map((n,i)=>{
   const date=new Date(n.createdAt),label=date.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  if(![n.text,n.type,n.createdAt,label,dateLabel(date),date.toLocaleDateString('en-GB')].join(' ').toLowerCase().includes(query))return '';
+  const local=Number.isFinite(+date)?new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,10):'';
+  if(![n.text,n.type,local,label,dateLabel(date),date.toLocaleDateString('en-GB')].join(' ').toLowerCase().includes(query))return '';
   return `<article class="panel">
   <div class="row spread"><strong>${esc(n.type)}</strong><small>${esc(label)}</small></div>
   <p class="note-text">${esc(n.text)}</p>
   <div class="row spread">
    <button class="plain" data-do="openQuickNote ${i}">Edit</button>
    <button class="btn primary" data-do="publishNote ${i}">${icon('share')}Publish</button>
-   <button class="iconbtn danger" aria-label="Delete note" data-do="deleteNote ${i}">${icon('trash')}</button>
+   <button class="iconbtn danger" aria-label="Delete note ${i+1}, ${esc(n.type)}, ${esc(label)}" data-do="deleteNote ${i}">${icon('trash')}</button>
   </div>
   <div class="row spread">
    <button class="plain" data-do="noteTo ${i} false">Add to handover</button>
@@ -7436,7 +7591,7 @@ const rota=(()=>{
 // No string-to-JavaScript execution or global property lookup is required.
 (()=>{
  const controls={
-  go,back:goBack,close:()=>dlg.close(),lastTool,quickCapture,storeEdit,shiftPicker,useCurrentShift,
+  go,back:goBack,close:()=>{dlg.close();refreshNotes()},lastTool,quickCapture,storeEdit,shiftPicker,useCurrentShift,
   openQuickNote,deleteNote,noteTo,publishNote,
   deleteTask,editTask,move,publishTasks,resetRoutine,restoreRoutine,toggleTask,
   deleteLink,editLink,setAllApps,pinApp,reorder
@@ -7507,27 +7662,52 @@ function route(){
  }
  render(true);
 }
+let offlineCheck=0;
+const offlineHelp='Offline setup incomplete. Reopen Total online.';
 function setOfflineStatus(status){
- document.documentElement.dataset.offline=status==="Ready offline"?"ready":"waiting";
+ document.documentElement.dataset.offline=status.startsWith('Ready offline')?'ready':'waiting';
  offline=status;
  document.querySelectorAll('.offline').forEach(el=>el.textContent=offline);
 }
+function checkOffline(){
+ const worker=navigator.serviceWorker?.controller;
+ if(!worker)return;
+ const request=++offlineCheck,channel=new MessageChannel();
+ function finish(status){
+  clearTimeout(timeout);channel.port1.close();
+  if(request===offlineCheck)setOfflineStatus(status);
+ }
+ const timeout=setTimeout(()=>finish(offlineHelp),6000);
+ channel.port1.onmessage=({data})=>{
+  if(!data?.ready)return finish(offlineHelp);
+  // Do not reload an active editor when a worker takes control.
+  finish(data.release==='2.34'?'Ready offline':'Ready offline · Save your work and reload for the update.');
+ };
+ try{worker.postMessage('check-total',[channel.port2])}
+ catch{finish(offlineHelp)}
+}
 async function setupOffline(){
- if(!('serviceWorker' in navigator)){setOfflineStatus('Offline setup unavailable');return}
+ if(!navigator.serviceWorker){setOfflineStatus('Offline setup unavailable');return}
+ const sw=navigator.serviceWorker;
+ sw.addEventListener('controllerchange',checkOffline);
+ window.addEventListener('pageshow',checkOffline);
+ window.addEventListener('online',checkOffline);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkOffline()});
+ if(sw.controller)checkOffline();
+ // ready can stay pending forever after a failed first installation.
+ const timeout=setTimeout(()=>{if(!sw.controller)setOfflineStatus(offlineHelp)},12000);
  try{
-  await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-  const registration=await navigator.serviceWorker.ready;
-  function check(){
-   const channel=new MessageChannel();
-   channel.port1.onmessage=e=>{
-    if(e.data==='offline-ready')setOfflineStatus('Ready offline');
-    channel.port1.close();
-   };
-   registration.active?.postMessage('check-cache',[channel.port2]);
-  }
-  navigator.serviceWorker.addEventListener('controllerchange',check);
-  check();
- }catch{setOfflineStatus('Offline setup unavailable')}
+  const reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  const installing=reg.installing;
+  installing?.addEventListener('statechange',()=>{
+   if(installing.state==='redundant'&&!sw.controller)setOfflineStatus(offlineHelp);
+  });
+  await sw.ready;
+  clearTimeout(timeout);checkOffline();
+ }catch{
+  clearTimeout(timeout);
+  if(sw.controller)checkOffline();else setOfflineStatus(offlineHelp);
+ }
 }
 scheme.addEventListener('change',appearance);
 window.addEventListener('hashchange',route);
