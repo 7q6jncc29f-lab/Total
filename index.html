@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-BG7wtJJCOfedi7qBXIMGwVXqECeVRxJ1a44XMnEi9YM=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-55jr0juTLT6qlMIHNfF0Dl/wAG6BiOEubc1VnwW2pTo=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1120,7 +1120,8 @@ body:has(.reminders .rm-pending) #notice {
 .routine-editor textarea{margin:0}
 .routine-review{border-bottom:1px solid var(--line);min-height:46px;padding:.5rem 0;cursor:pointer}
 .routine-review strong{font-weight:600}
-.routine-actions{position:sticky;bottom:-1px;background:var(--surface);padding:.72rem 0 0;gap:.55rem;flex-wrap:wrap}
+/* Keep every visible action above the transparent weekday inputs (z-index 1). */
+.routine-actions{position:sticky;z-index:2;bottom:-1px;background:var(--surface);padding:.72rem 0 0;gap:.55rem;flex-wrap:wrap}
 .routine-actions .plain{margin-right:auto}
 .routine-actions .btn{padding:.6rem .9rem;min-height:44px}
 #removeSelected{margin-right:0}
@@ -1238,6 +1239,12 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 .ho-previous summary{cursor:pointer}
 .ho-previous strong{display:block;margin:1rem 0 .25rem}
 .ho-previous p{margin:.3rem 0}
+.ho-previous [data-ho-draft]{margin-top:.8rem;border-top:1px solid var(--line)}
+.ho-previous [data-ho-draft] summary{padding:.8rem 0;font-weight:650}
+.ho-choice,#hoChecks :is(button,textarea,.btn),.ho-previous summary{
+ scroll-margin-block-end:calc(var(--dock) + 10px + env(safe-area-inset-bottom));
+ scroll-margin-block-start:calc(var(--top) + 10px + env(safe-area-inset-top));
+}
 #hoChecks .row{flex-wrap:wrap}
 #hoChecks .page-heading .row{flex-wrap:nowrap}
 #hoChecks .page-heading h1{font-size:clamp(1.24rem,5.6vw,1.75rem)}
@@ -1615,7 +1622,10 @@ const setDefaults=()=>{
 try{const raw=localStorage.getItem(key);firstVisit=raw===null;const data=JSON.parse(raw);if(data&&typeof data==='object'&&!Array.isArray(data))db=data;else if(data!=null)failed=true}catch{failed=true}
 setDefaults();
 // A preference or navigation save must never replace another tab’s work.
-const savedParts={training:JSON.stringify(db.training),lists:JSON.stringify(db.lists),notes:JSON.stringify(db.notes),handovers:JSON.stringify(db.handovers),links:JSON.stringify(db.links)};
+// Missing drafts and backups must remain absent, even when another tab
+// previously had one. Only the collection fields need empty defaults.
+const partDefaults={training:[],lists:{},notes:[],handovers:[],links:[],backup:undefined,noteDraft:undefined};
+const savedParts=Object.fromEntries(Object.keys(partDefaults).map(part=>[part,JSON.stringify(db[part])]));
 // Opening a shift creates an empty entry. That alone is not an edit.
 const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null||s.routineDate||s.routineSetup||s.catalog||s.routinePending?.length||s.handoverDate).sort());
 function storedHub(){
@@ -1627,9 +1637,9 @@ function save(){
  try{
   if(failed)throw Error();
   const stored=storedHub(),out={...db},updated={};
-  for(const part of ['training','lists','notes','handovers','links']){
+  for(const part of Object.keys(partDefaults)){
    const next=JSON.stringify(db[part]),prior=savedParts[part];
-   const actual=stored[part]??(part==='lists'?{}:[]);
+   const actual=stored[part]??partDefaults[part];
    if(JSON.stringify(actual)!==prior){
     if(unchangedForm(part,next)!==unchangedForm(part,prior)){msg('Another tab changed this list. Reopen before editing.');return false}
     out[part]=actual;
@@ -1661,7 +1671,16 @@ function msg(text,undo){
  const n=$('notice');n.textContent=text;n.hidden=false;clearTimeout(timer);
  if(undo){
   const b=document.createElement('button');b.textContent='Undo';
-  b.onclick=()=>{n.hidden=true;if(undo()===false)return;const ok=save();render();msg(ok?'Restored':'Undo not saved. Reopen Total and check.')};n.append(b);
+  b.onclick=()=>{
+   n.hidden=true;
+   // These Undo handlers change local arrays before save. On failure, no
+   // later action may accidentally commit the unsuccessful restoration.
+   const before=JSON.stringify({lists:db.lists,notes:db.notes,links:db.links});
+   if(undo()===false)return;
+   const ok=save();
+   if(!ok)Object.assign(db,JSON.parse(before));
+   render();msg(ok?'Restored':'Undo not saved. Reopen Total and check.');
+  };n.append(b);
  }
  timer=setTimeout(()=>n.hidden=true,undo?9000:3200);
 }
@@ -1940,7 +1959,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.32 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.33 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2008,9 +2027,11 @@ async function publishText(text,{copy=false,button=null,field=null}={}){
  }finally{
   publishingText=false;
   if(button){button.disabled=false;button.removeAttribute('aria-busy')}
+  // A slow share may finish after the user switched checklists.
+  handoverPlans.shareFinished();
  }
 }
-function openPublishPreview(title,text,canSend=null){
+function openPublishPreview(title,text,canSend=null,changedWarning='Training changed or is unavailable. Keep any edits and reopen Training before sharing.'){
  if(!text?.trim()){msg('Nothing to publish yet');return}
  modal(title,`<label class="field">Message<textarea rows="10" id="publishPreview">${esc(text)}</textarea></label>
   <div class="actions"><button class="btn" type="button" id="previewCopy">${icon('copy')}Copy</button>
@@ -2019,7 +2040,7 @@ function openPublishPreview(title,text,canSend=null){
  const input=$('publishPreview'),status=$('previewStatus');
  for(const button of [$('previewCopy'),$('previewPublish')]){
   button.onclick=async()=>{
-   if(canSend&&!canSend()){status.textContent='Training changed or is unavailable. Keep any edits and reopen Training before sharing.';return}
+   if(canSend&&!canSend()){status.textContent=changedWarning;return}
    const copy=button.id==='previewCopy';
    if(!input.value.trim()){status.textContent='Enter a message first.';input.focus();return}
    status.textContent='';
@@ -2629,7 +2650,7 @@ function sortDone(l){l.sort((a,b)=>Number(a.done)-Number(b.done))}
 function editTask(t,i=-1){
  if(t==='t')return trainingEditor(i);
  if(t==='r')return smartRoutines.editCurrent(i);
- const list=listFor(t),task=list[i];
+ const list=listFor(t),task=list[i],origin=shiftList().routineDate;
  modal(task?'Edit task':t==='t'?'Add training':t==='r'?'Add routine task':'Add task',
   '<label class="field">'+(t==='t'?'Course or follow-up':'Task')+'<textarea name="text" rows="3" autofocus required maxlength="4000">'+esc(task?.text)+'</textarea></label>'+
   (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+taskDeadlines.fields(task)+(!appleSync?'<small class="due-hint">Shown in To Do only. No phone alert.</small>':'')+statusFields(task)+
@@ -2642,7 +2663,7 @@ function editTask(t,i=-1){
     if(!timing)return;
     Object.assign(v,timing);
     const before=list.slice();
-    if(task)list[i]={...task,...v};else list.push({...v,done:false});
+    if(task)list[i]={...task,...v};else list.push({...v,done:false,routineSeen:origin});
     sortDone(list);
     if(!save()){
      list.splice(0,list.length,...before);
@@ -2670,6 +2691,16 @@ function saveQueue(rows){
  rows.forEach(({task},i)=>task.queuePosition=i);
  for(const list of [shiftList().r,shiftList().a])list.sort((a,b)=>a.queuePosition-b.queuePosition);
 }
+// Keep the same working position after Done or Later. Reopening moves the
+// restored task to the front, so reveal it and focus its name.
+function focusChecklist(index,control,reopened=false){
+ const open=app.querySelectorAll('.todo-list .task:not(.done)');
+ const row=open[Math.min(index,open.length-1)]||app.querySelector('.todo-list .task');
+ const target=(open.length&&row?.querySelector(control))||row?.querySelector('.task-edit');
+ if(!target)return;
+ target.focus({preventScroll:true});
+ if(reopened)target.scrollIntoView({block:'center'});
+}
 function toggleTask(t,i){
  if(t==='t')return toggleCourse(i);
  const rows=taskQueue(),index=rows.findIndex(row=>row.t===t&&row.i===i);
@@ -2687,6 +2718,8 @@ function toggleTask(t,i){
   saveQueue(rows);
  }))return;
  render();
+ if(task.done)focusChecklist(index,'.tick');
+ else focusChecklist(0,'.task-edit',true);
 }
 function move(t,i){
  const rows=taskQueue(),index=rows.findIndex(row=>row.t===t&&row.i===i);
@@ -2698,10 +2731,12 @@ function move(t,i){
  rows.splice(target,0,row);
  if(!commit('lists',()=>saveQueue(rows)))return;
  render();
+ focusChecklist(index,'.todo-later');
  msg('Moved down '+(target-index)+(target-index===1?' place':' places'));
 }
 function taskText(task){
- return task.text+[task.assigned,task.priority,courseDue(task)].filter(Boolean).map(x=>' · '+x).join('');
+ const due=Number.isFinite(task.deadline)?'Due '+taskDeadlines.describe(task.deadline):courseDue(task);
+ return task.text+[task.assigned,task.priority,due].filter(Boolean).map(x=>' · '+x).join('');
 }
 function shareableTask(item){
  const text=String(item.text??'').trim();
@@ -2720,8 +2755,19 @@ function publishTasks(training){
  for(const [label,group] of [['Outstanding',open],['Complete',done]]){
   if(group.length)lines.push('',label,...group.map(item=>'• '+taskText(item)));
  }
- const snapshot=training?JSON.stringify(db.training):null,previewDay=localDay();
- openPublishPreview('Publish '+title.toLowerCase(),lines.join('\n'),training?()=>trainingMatches(snapshot)&&previewDay===localDay():null);
+ const previewDay=localDay(),slot=day+shift;
+ // Keep edited text open on conflict. Compare the originating shift and
+ // schedule, so changes to unrelated notes or another shift do not block it.
+ const taskState=data=>JSON.stringify([String(data.store||''),data.lists?.[slot],data.lists?.routineBook?.catalog]);
+ const snapshot=training?JSON.stringify(db.training):taskState(db);
+ const canSend=()=>{
+  if(previewDay!==localDay())return false;
+  if(training)return trainingMatches(snapshot);
+  try{return !failed&&taskState(storedHub())===snapshot}catch{return false}
+ };
+ if(!training&&!canSend()){msg('To Do changed. Reload Total to review the latest list.');return}
+ openPublishPreview('Publish '+title.toLowerCase(),lines.join('\n'),canSend,
+  training?undefined:'To Do changed or is unavailable. Keep any edits and reload Total before sharing.');
 }
 function taskPublishButton(training){
  const available=!training||db.training.length;
@@ -2767,18 +2813,27 @@ app.addEventListener('touchend',e=>{
 function resetRoutine(){
  modal('Reset routine?','<p>Reopen all routine tasks for '+days[day]+' · '+shift+'? Additional tasks stay unchanged.</p><label class="option"><input type="checkbox" name="backup" checked> Save a backup on this device first</label>'+actions('Reset routine'),data=>{
   const list=shiftList().r,old=list.map(x=>({...x})),prev=db.backup;
-  if(data.has('backup')){
-   db.backup={day,shift,tasks:old,time:Date.now()};
-   if(!save()){db.backup=prev;return}
+  if(data.has('backup'))db.backup={day,shift,routineDate:shiftList().routineDate,tasks:old,time:Date.now()};
+  if(!commit('lists',()=>list.forEach(x=>{x.done=false;delete x.resolved}))){
+   db.backup=prev;return;
   }
-  if(!commit('lists',()=>list.forEach(x=>{x.done=false;delete x.resolved})))return;
   dlg.close();render();
   msg('Routine reset',()=>list.forEach((x,i)=>{if(old[i]&&x.text===old[i].text)Object.assign(x,old[i])}));
  });
 }
+function matchesRoutineBackup(b){
+ if(b?.day!==day||b.shift!==shift||!Array.isArray(b.tasks))return false;
+ // Earlier releases saved the occurrence date on each row.
+ const stamp=b.routineDate||b.tasks.find(t=>t.routineSeen)?.routineSeen;
+ return stamp?stamp===shiftList().routineDate:new Date(b.time).toDateString()===selectedDate().toDateString();
+}
 function restoreRoutine(){
  const b=db.backup;
+ if(!matchesRoutineBackup(b))return;
  modal('Restore routine?','<p>Restore the saved ticks from '+esc(new Date(b.time).toLocaleString('en-GB'))+'? Your current schedule stays the same.</p>'+actions('Restore'),()=>{
+  try{
+   if(!matchesRoutineBackup(b)||JSON.stringify(storedHub().backup)!==JSON.stringify(b))throw Error();
+  }catch{dlg.close();msg('The backup changed. Reopen Total before restoring.');return}
   let list,old;
   if(!commit('lists',()=>{
    list=shiftList();old=list.r;
@@ -2806,6 +2861,7 @@ async function sendText(button,share,id='draft'){
 function workPage(p,nav=true){
  if(p==='training'){trainingApp.render();return}
  if(p==='history'){
+  handoverPlans.refreshHistory();
   app.innerHTML=section('Handover history','handover')+(db.handovers.length?db.handovers.map((h,i)=>`<article class="panel"><h2>${dateLabel(h.date,{weekday:'short',month:'short',year:'numeric',day:'numeric'})} · ${esc(h.shift)}</h2><small>Saved ${new Date(h.savedAt).toLocaleString('en-GB')}</small><textarea aria-label="Saved handover" rows="6" readonly id="saved-${i}">${esc(h.text)}</textarea><div class="row"><button class="btn" data-do="sendText false saved-${i}">Copy</button><button class="btn" data-do="sendText true saved-${i}">${icon('share')}Publish</button></div></article>`).join(''):'<div class="panel">Save, copy or publish a handover to keep a dated copy here.</div>');return;
  }
  if(p==='handover'){handoverPlans.render(nav);return}
@@ -2818,7 +2874,7 @@ function workPage(p,nav=true){
   `<section class="panel todo-options">
    <div class="row spread wrap"><button class="plain" data-do="editTask r">${icon('plus')}Add routine task</button>
    <button class="plain" ${shiftList().r.length?'':'disabled'} data-do="resetRoutine">Reset routine</button></div>
-   ${db.backup?.day===day&&db.backup.shift===shift?'<button class="plain" data-do="restoreRoutine">Restore last backup</button>':''}
+   ${matchesRoutineBackup(db.backup)?'<button class="plain" data-do="restoreRoutine">Restore last backup</button>':''}
    ${next.length?'<details><summary>Next five tasks</summary><ol>'+next.map(x=>'<li>'+esc(taskText(x))+'</li>').join('')+'</ol></details>':''}
   </section><button class="btn primary" data-do="go handover">Create handover ${icon('arrow')}</button>`;
 }
@@ -3324,9 +3380,9 @@ const smartRoutines=(()=>{
    }
   }
  }
- // Preserve ordinary additional tasks and photos on the weekday list. Custom
- // and carried rows sit alongside the dated checklist for one shift only.
- const oneOff=t=>t.instanceOnly&&!t.photo&&t.routineSeen;
+ // Keep completed extras in their dated snapshot, including legacy photos.
+ // Unfinished ordinary extras stay available on the weekday list as before.
+ const oneOff=t=>t.routineSeen&&(t.done||t.instanceOnly&&!t.photo);
  function preview(){
   // Home can display today's count without creating an opened routine.
   const time=manualShift?shift:'Morning',list=db.lists[day+time]||{r:[],a:[]};
@@ -3418,41 +3474,58 @@ const smartRoutines=(()=>{
  function carry(){
   const rows=previous();
   if(!rows.length)return;
-  // One decision per destination, including tasks already on today's list.
-  const key=t=>t.taskId?'id:'+t.taskId:signature(t);
-  const expired=new Map();
-  const twin=t=>all().find(x=>key(x)===key(t)||signature(x)===signature(t));
+  // Group by destination before resolving anything. A future per-shift
+  // deadline must survive a merge even if today's routine has no default.
+  const groups=[];
+  const same=(a,b)=>a.taskId&&a.taskId===b.taskId||signature(a)===signature(b);
+  const today=all();
   const isExpired=t=>t.deadline&&t.deadline<=Date.now();
   for(const {task} of rows){
-   const current=twin(task);
-   if(isExpired(task)&&!current?.done)expired.set(key(current||task),{task,current});
+   const current=today.find(t=>same(t,task));
+   if(current?.done)continue;
+   let group=groups.find(g=>same(g.current||g.task,current||task));
+   if(!group){
+    group={task,current,dates:new Map(),expired:null};
+    groups.push(group);
+   }
+   for(const item of [current,task]){
+    if(!item?.deadline)continue;
+    if(isExpired(item))group.expired=item;
+    else group.dates.set(item.deadline,item);
+   }
   }
+  const tasks=groups.filter(g=>g.expired||g.dates.size>1);
   function finish(replacements){
-   let count;
+   let count,updated=false;
    if(!change(()=>{
-    const pending=rows.map(({task})=>{
-     const current=twin(task);
-     const next=replacements.get(key(current||task));
-     if(!next)return task;
-     if(current)Object.assign(current,next);
-     return {...task,...next};
-    });
+    const pending=[];
+    for(const group of groups){
+     const {task,current,dates}=group;
+     const future=dates.values().next().value;
+     let next=replacements.get(group);
+     if(!next&&future&&!(current||task).deadline){
+      next={deadline:future.deadline,remind:!!future.remind,alertId:(current||task).alertId||uid()};
+     }
+     if(next)next={...next,deadlineOverride:true,invalidTime:undefined};
+     if(!current)pending.push({...task,...next});
+     else if(next){Object.assign(current,next);updated=true}
+    }
     count=addUnique(pending);
     for(const row of rows)resolve(row);
    }))return;
    if(dlg.open)dlg.close();
    render();
-   msg(count?count+' task'+(count===1?'':'s')+' added.':replacements.size?'Deadlines updated.':'Already on this list.');
+   msg(count?count+' task'+(count===1?'':'s')+' added.':updated?'Deadlines updated.':'Already on this list.');
   }
-  if(!expired.size){finish(new Map());return}
-  const tasks=[...expired.values()];
-  const prompt=tasks.map(({task,current},i)=>{
-   const value=current?.deadline&&!isExpired(current)?current:{remind:task.remind};
-   return '<section class="due-carry"><strong>'+esc(task.text)+'</strong><small>Expired '+esc(taskDeadlines.describe(task.deadline))+'</small>'+
+  if(!tasks.length){finish(new Map());return}
+  const prompt=tasks.map(({task,dates,expired},i)=>{
+   const value=dates.values().next().value||{remind:task.remind};
+   const details=[expired?'Expired '+taskDeadlines.describe(expired.deadline):'',dates.size>1?'Different deadlines: '+Array.from(dates.keys(),taskDeadlines.describe).join(' / '):''];
+   return '<section class="due-carry"><strong>'+esc(task.text)+'</strong><small>'+esc(details.filter(Boolean).join(' · '))+'</small>'+
     taskDeadlines.fields(value,'New deadline','carryDue'+i)+
     '<label class="option"><input type="checkbox" name="skip'+i+'">Carry without a deadline</label></section>';
   }).join('');
-  modal('Review expired deadlines','<p>Choose a new time for each expired task or carry it without a deadline. Routine defaults stay the same.</p>'+prompt+alertBox+
+  modal(tasks.some(g=>g.dates.size>1)?'Review deadlines':'Review expired deadlines','<p>Choose a future time for each task or carry it without a deadline. Routine defaults stay the same.</p>'+prompt+alertBox+
    '<div class="actions routine-actions"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn primary">Carry forward</button></div>',data=>{
    const latest=previous();
    if(latest.length!==rows.length||latest.some((item,i)=>item.task!==rows[i].task)){
@@ -3466,7 +3539,7 @@ const smartRoutines=(()=>{
     if(!data.has('skip'+i)&&(!next.deadline||next.deadline<=Date.now())){
      taskDeadlines.error(name,'Choose a future time or carry without a deadline.');return;
     }
-    adjustments.set(key(current||task),{...next,deadlineOverride:true,invalidTime:undefined});
+    adjustments.set(tasks[i],next);
    }
    finish(adjustments);
   });
@@ -3572,11 +3645,21 @@ const smartRoutines=(()=>{
    $('routineUnassigned').onclick=()=>edit('bank');
    $('routineAll').onclick=()=>edit('all');
   }
-  const returnToList=()=>edit(id);
-  $('routineAdd').onclick=()=>editor(null,bank?[]:[id],returnToList);
+  function returnToList(index){
+   const top=dlg.scrollTop;
+   return ()=>{
+    edit(id);
+    const rows=$('routineRows').children;
+    const target=rows[Math.min(index,rows.length-1)]||$('routineAdd');
+    dlg.scrollTop=top;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+   };
+  }
+  $('routineAdd').onclick=()=>editor(null,bank?[]:[id],returnToList(-1));
   $('routineRows').onclick=e=>{
    const target=e.target.closest('[data-task]');
-   if(target)editor(tasks[+target.dataset.task],[],returnToList);
+   if(target)editor(tasks[+target.dataset.task],[],returnToList(+target.dataset.task));
   };
   $('routineBack').onclick=manage;
   if($('routineUse'))$('routineUse').onclick=applyCustom;
@@ -3623,8 +3706,16 @@ const smartRoutines=(()=>{
      btn.type='button';btn.className='plain';btn.textContent='Edit existing task';btn.onclick=()=>editor(match,[],back);
      $('routineAlert').append(btn);btn.scrollIntoView({block:'nearest'});return;
     }
+    const selected=data.getAll('slot');
+    const clash=selected.find(id=>id!==book&&db.lists[id]?.a.some((a,i)=>
+     !(id===slot()&&i===extra)&&signature(a)===signature(v)&&
+     (!oneOff(a)||a.routineSeen>=date())));
+    if(clash){
+     $('routineAlert').textContent='An extra task on '+title(clash)+' already has this name. Edit that task or choose another name.';
+     $('routineAlert').scrollIntoView({block:'nearest'});return;
+    }
     if(!change(()=>{
-     const t={...v,...rule,id:task?.id||uid(),slots:data.getAll('slot')};
+     const t={...v,...rule,id:task?.id||uid(),slots:selected};
      if(task)Object.assign(catalog().find(x=>x.id===t.id),t);
      else catalog().push(t);
      root(book).routineSetup=true;
@@ -3695,7 +3786,20 @@ const smartRoutines=(()=>{
  function repeated(next,except){
   return all().some(t=>t!==except&&signature(t)===signature(next));
  }
- return {panel,preview,editCurrent,scheduleExtra,repeated,active:()=>!!catalog()&&shiftList().routineDate===date()};
+ function noteTarget(d,s,next){
+  // Looking at a shift from Notes must not start it or seed a carry prompt.
+  const id=d+s,list=db.lists[id],when=selectedDate();
+  when.setDate(when.getDate()+d-day);
+  const stamp=new Date(+when-when.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const matches=t=>signature(t)===signature(next);
+  const active=list?.routineDate===stamp;
+  const scheduledMatch=(catalog()||defaults()).some(t=>matches(t)&&(t.slots.includes(id)||
+    s==='Morning'&&!db.lists[book]?.dailyAM&&needsDaily(t)));
+  if(scheduledMatch||list?.a.some(t=>matches(t)&&(active||!oneOff(t)))||
+    ((active||!catalog())&&list?.r.some(matches)))return false;
+  return {routineSeen:active?stamp:undefined};
+ }
+ return {panel,preview,editCurrent,scheduleExtra,repeated,noteTarget,active:()=>!!catalog()&&shiftList().routineDate===date()};
 })();
 
 ;
@@ -3797,6 +3901,17 @@ const handoverPlans=(()=>{
   if(data.info.trim())lines.push('*Additional information*\n'+data.info.trim());
   return ['*'+titles[type]+'*',...lines].join('\n\n');
  }
+ // Read the current archive before showing History or appending to it.
+ // Never replace a local edit that has not been saved.
+ function refreshHistory(){
+  try{
+   const latest=storedHub().handovers;
+   if(Array.isArray(latest)&&JSON.stringify(db.handovers)===savedParts.handovers){
+    db.handovers=latest;
+    savedParts.handovers=JSON.stringify(latest);
+   }
+  }catch{} // Keep the last readable copy. save() will reject an unreadable store.
+ }
  // Read-only access to earlier templates, edited checklists and notes.
  // Never seed a new day's answers or comments from these records.
  function earlier(){
@@ -3808,6 +3923,31 @@ const handoverPlans=(()=>{
    if(!Array.isArray(plan?.tasks)||!Array.isArray(done))return;
    add(name,[plan.instructions,...plan.tasks.map(t=>(done.includes(t)?'✓ ':'• ')+t)].filter(Boolean).join('\n'));
   }
+  // A new day starts blank. Keep unfinished work from earlier dates
+  // readable without changing its date or enabling a past PAM checklist.
+  try{
+   const keys=new Set(unsaved.keys());
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k?.startsWith('total.handoverDrafts.v2:'))keys.add(k);
+   }
+   const published=new Set(db.handovers.map(h=>h.text));
+   for(const k of [...keys].sort().reverse()){
+    const parts=/^total\.handoverDrafts\.v2:(\d{4}-\d\d-\d\d):(Morning|Close|PAM)$/.exec(k);
+    if(!parts||parts[1]>=shownDay)continue;
+    const [,date,type]=parts, draft=read(type,date);
+    if(!draft)continue;
+    const {rows,info}=draft.data;
+    if(!info.trim()&&!rows.some(r=>r.status.length||r.comment.trim()))continue;
+    const text=message(draft);
+    if(!draft.error&&published.has(text)&&db.handovers.some(h=>h.text===text&&h.shift===type&&
+       dateLabel(h.date,{dateStyle:'long'})===dateLabel(date+'T12:00:00',{dateStyle:'long'})))continue;
+    const label=dateLabel(date+'T12:00:00',{day:'numeric',month:'short',year:'numeric'})+' · '+type;
+    entries.push('<details data-ho-draft><summary>'+esc(label)+'</summary><small>'+
+     (draft.error?'Unsaved changes. Copy before closing Total.':'Earlier draft · Read only')+
+     '</small><p class="note-text">'+esc(text)+'</p></details>');
+   }
+  }catch{entries.push('<small>Earlier drafts are unavailable. Saved drafts have been left intact.</small>')}
   for(const [d,weekday] of days.entries())for(const s of ['Morning','Close']){
    const old=db.lists[d+s];
    if(old)for(const text of new Set([old.note,old.draft]))add((old.handoverDate||weekday)+' · '+s,text);
@@ -3824,6 +3964,7 @@ const handoverPlans=(()=>{
   return entries.length?'<details class="panel ho-previous"><summary>Earlier drafts and templates</summary>'+entries.join('')+'</details>':'';
  }
  function home(){
+  refreshHistory();
   const symbols={
    Morning:'M2 17h20M5 21h14M7 17a5 5 0 1 1 10 0M12 2v6m-3-3 3-3 3 3M2.8 9.6l2.1 1.6m14.2 0 2.1-1.6',
    Close:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
@@ -3926,20 +4067,14 @@ const handoverPlans=(()=>{
   const text=message(draft),storeNumber=db.store,whatsapp=b.id==='hoWhatsApp';
   if(!whatsapp){
    const sent=await publishText(text,{button:b,field:$('hoPreview'),copy:b.id==='hoCopy'});
-   if(current===draft&&$('hoChecks'))update();
    if(!sent)return;
   }
   // A share request, copy or app hand-off is not a delivery receipt.
   // Two windows can legitimately publish independent shifts. Append to the
   // current archive when another window added history since this one opened.
-  try{
-   const latest=storedHub().handovers;
-   if(Array.isArray(latest)&&JSON.stringify(db.handovers)===savedParts.handovers){
-    db.handovers=latest;
-    savedParts.handovers=JSON.stringify(latest);
-   }
-  }catch{} // The guarded commit below handles unreadable storage.
+  refreshHistory();
   const saved=commit('handovers',()=>historyEntry(text,new Date(draft.date+'T12:00:00'),draft.type,storeNumber));
+  if(saved&&page()==='history')workPage('history');
   if(current===draft&&$('hoChecks'))$('hoResult').textContent=saved?
    (whatsapp?'Copy saved in history. Finish sharing in WhatsApp.':'Copy saved in history.'):'Could not save a copy in history. Your draft is still saved.';
  }
@@ -4011,7 +4146,10 @@ const handoverPlans=(()=>{
  });
  for(const name of ['focus','pageshow'])window.addEventListener(name,checkDay);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
- return {render,addNote};
+ function shareFinished(){
+  if(current&&page()==='handover'&&$('hoChecks')&&$('hoPublish')&&checkDay())update();
+ }
+ return {render,addNote,refreshHistory,shareFinished};
 })();
 
 ;
@@ -4593,7 +4731,7 @@ function publishNote(i){
 }
 function noteTo(i,task){
  const note=db.notes[i];
- modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+taskDeadlines.fields()+statusFields():'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
+ modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+taskDeadlines.fields()+statusFields()+'<div id="noteTaskError" class="error" role="alert"></div>':'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
   if(!task){
    if(handoverPlans.addNote(+data.get('day'),data.get('shift'),note.text)){
     dlg.close();msg('Added to handover. Original note kept.');
@@ -4604,9 +4742,15 @@ function noteTo(i,task){
   if(!v.text){$('editor').elements.text.focus();return}
   const timing=taskDeadlines.read(data);
   if(!timing)return;
-  Object.assign(v,timing);
+  const d=+data.get('day'),s=data.get('shift');
+  const target=smartRoutines.noteTarget(d,s,v);
+  if(!target){
+   $('noteTaskError').textContent='This task is already on the selected shift. Your note is unchanged.';
+   $('noteTaskError').scrollIntoView({block:'nearest'});return;
+  }
+  Object.assign(v,timing,target);
   if(!commit('lists',()=>{
-   const list=shiftList(+data.get('day'),data.get('shift'));
+   const list=shiftList(d,s);
    list.a.push({...v,done:false});sortDone(list.a);
   }))return;
   dlg.close();msg('Task added. Original note kept.');
