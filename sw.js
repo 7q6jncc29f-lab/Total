@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const namespace='total-shell-'+new URL(scope).pathname+'-';
-const cacheName=namespace+'2.31-477175754fbc';
+const cacheName=namespace+'2.32-f7577a9c919f';
 const appURL=new URL('./index.html',scope).href;
 const assets=['index.html','manifest.webmanifest','icon.png','total-32.png','total-180.png','total-192.png'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',event=>{

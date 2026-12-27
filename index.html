@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-zpmKqzYw/0SfutQsGuPIZl9qgPmShpiOpekeGMgOskg=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-BG7wtJJCOfedi7qBXIMGwVXqECeVRxJ1a44XMnEi9YM=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1197,6 +1197,30 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
  .routine-bar .icon{display:none}
  .todo-list .tick,.todo-later{padding-inline:.45rem}
 }
+.due-field{margin:.75rem 0;min-width:0}
+.due-field .field{margin:0 0 .32rem}
+.due-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem}
+.due-picker input{min-width:0;min-height:46px;appearance:none;-webkit-appearance:none;padding-inline:.6rem}
+.due-picker input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
+.due-picker .plain{min-width:44px;min-height:44px}
+.due-field .option{min-height:44px;font-size:.9rem}
+.due-field small:not(:empty){margin-top:.25rem}
+.due-field .danger:not(:empty){font-weight:600}
+.todo-due{color:var(--blue);font-weight:600;line-height:1.35}
+.todo-due.overdue{color:var(--bad)}
+.done .todo-due{color:var(--muted)}
+.due-carry{padding-block:.6rem;border-top:1px solid var(--line)}
+.due-carry .option{min-height:44px;font-size:.9rem}
+.due-carry .due-field{margin:.3rem 0}
+#editor:has(.due-field){min-width:0}
+#editor .due-hint{margin:.25rem 0 .65rem}
+@media(max-width:420px){
+ .due-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .due-field .field{margin:0;padding-right:.45rem}
+ .due-picker{display:contents}
+ .due-picker .plain{grid-row:1;grid-column:2;font-size:.85rem}
+ .due-picker input,.due-field .option,.due-field small{grid-column:1/-1}
+}
 
 #hoHome,#hoChecks{max-width:42rem;margin:auto}
 #hoHome>.row{gap:.48rem;margin:.25rem 0 1.15rem}
@@ -1372,8 +1396,8 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 <main class="width" id="app"></main>
 <section id="tools" hidden></section>
 <nav class="dock" aria-label="App navigation">
- <button id="homeTab" data-do="go menu"><span data-icon="home"></span>Home</button>
  <button id="lastTab" data-do="lastTool"><span data-icon="history"></span>Last app</button>
+ <button id="homeTab" data-do="go menu"><span data-icon="home"></span>Home</button>
  <button hidden id="cameraTab" data-do="quickCapture"><span data-icon="camera"></span>Camera</button>
  <button id="notesTab" data-do="go notes"><span data-icon="note"></span>Notes</button>
 </nav>
@@ -1792,6 +1816,7 @@ function render(nav=false){
  frames.forEach(frame=>frame.hidden=true);
  $('tools').hidden=true;app.hidden=false;document.body.classList.remove('in-tool');
  app.className='width inner';
+ if(p==='apple-reminders'&&appleSync){appleSync.settings();return}
  if(tool&&p.startsWith('tool-')){showTool(tool);return}
  if(['settings','arrange','links','notifications','add-remove','appearance','photo-storage','camera-options'].includes(p)){settingsPage(p);return}
  if(['tasks','training','handover','history'].includes(p)){workPage(p,nav);return}
@@ -1909,12 +1934,13 @@ function settingsPage(p){
   ['arrange','arrange','Arrange apps','Pin favourites and change the order'],
   ['links','link','Custom links','Add your own website shortcuts'],
   ...(cameraEnabled?[['camera-options','camera','Camera','Choose how to take photos']]:[]),
+  ...(appleSync?[['apple-reminders','bell','Apple Reminders',appleSync.pending()+' pending · iPhone test']]:[]),
   ['notifications','bell','Notifications','Schedule or mute reminders'],
   ['appearance','theme','Appearance','Dark mode and text size'],
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.31 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.32 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2467,6 +2493,101 @@ async function exportPhotos(){
 }
 
 ;
+const appleSync=null;
+;
+// Deadlines are instants on individual occurrences. A recurring time is local
+// wall time and is applied only when a shift is actually opened.
+const taskDeadlines=(()=>{
+ const local=ms=>{
+  const d=new Date(ms);
+  return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ };
+ const at=value=>{
+  if(!value)return null;
+  const ms=Date.parse(value);
+  return Number.isFinite(ms)&&local(ms)===value?ms:NaN;
+ };
+ const describe=ms=>dateLabel(ms,{day:'numeric',month:'short',year:new Date(ms).getFullYear()===new Date().getFullYear()?undefined:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ function input(value,name,label,remind=false){
+  const time=name==='deadlineTime';
+  return '<div class="due-field"><label class="field" for="'+name+'">'+esc(label)+'</label>'+
+   '<div class="due-picker"><input type="'+(time?'time':'datetime-local')+'" name="'+name+'" id="'+name+'" step="60" value="'+esc(value)+'">'+
+   '<button type="button" class="plain" data-clear-due="'+name+'" aria-label="Clear '+esc(label)+'">Clear</button></div>'+
+   (appleSync?'<label class="option"><input type="checkbox" class="switch" name="'+name+'Alert" '+(remind?'checked':'')+'>Apple reminders</label><small>30, 10 and 5 minutes before. '+(appleSync.enabled()?'Sync changes in Settings.':'Set up Apple Reminders in Settings to receive alerts.')+'</small>':'')+
+   '<small class="danger" role="alert"></small></div>';
+ }
+ function fields(task={},label='Deadline (optional)',name='deadline'){
+  const value=Number.isFinite(task?.deadline)?local(task.deadline):'';
+  return input(value,name,label,task?.remind);
+ }
+ function defaults(task){
+  return input(task?.deadlineTime||'','deadlineTime','Default time for each shift (optional)',task?.remindDefault);
+ }
+ dlg.addEventListener('click',e=>{
+  const name=e.target.closest('[data-clear-due]')?.dataset.clearDue;
+  if(!name)return;
+  const field=$(name);
+  field.value='';
+  field.dataset.cleared='yes';
+  const toggle=field.form.elements[name+'Alert'];
+  if(toggle)toggle.checked=false;
+  field.closest('.due-field').querySelector('[role=alert]').textContent='';
+ });
+ dlg.addEventListener('input',e=>{
+  const box=e.target.closest('.due-field');
+  if(box)box.querySelector('[role=alert]').textContent='';
+ });
+ function error(name,text){
+  const field=$(name);
+  field.closest('.due-field').querySelector('[role=alert]').textContent=text;
+  field.focus();
+  return null;
+ }
+ function read(data,task={},name='deadline'){
+  const deadline=at(data.get(name));
+  if(Number.isNaN(deadline))return error(name,'Choose a valid local date and time.');
+  if(data.has(name+'Alert')&&!deadline)return error(name,'Choose a deadline or turn reminders off.');
+  const remind=!!deadline&&(appleSync?data.has(name+'Alert'):!!task?.remind);
+  return {deadline,remind,alertId:task?.alertId||(deadline?uid():undefined)};
+ }
+ function rule(data,task){
+  const deadlineTime=data.get('deadlineTime')||'';
+  if(!deadlineTime&&data.has('deadlineTimeAlert'))return error('deadlineTime','Set a time or turn off routine reminders.');
+  return {deadlineTime,remindDefault:!!deadlineTime&&(appleSync?data.has('deadlineTimeAlert'):!!task?.remindDefault)};
+ }
+ function apply(row,def,stamp){
+  if(!stamp||row.deadlineOverride)return;
+  if(!def.deadlineTime&&!row.deadline&&!row.invalidTime)return;
+  const deadline=def.deadlineTime?at(stamp+'T'+def.deadlineTime):null;
+  row.invalidTime=Number.isNaN(deadline)||undefined;
+  row.deadline=deadline||null;
+  row.remind=!!(row.deadline&&def.remindDefault);
+  if(row.deadline&&!row.alertId)row.alertId=uid();
+ }
+ function label(task){
+  if(task.invalidTime)return '<small class="danger">Check deadline · clock change</small>';
+  if(!task.deadline)return '';
+  const late=!task.done&&task.deadline<=Date.now();
+  const sync=appleSync?.status(task);
+  return '<small class="todo-due'+(late?' overdue':'')+'" data-when="'+task.deadline+'">'+(late?'Overdue · ':'Due ')+esc(describe(task.deadline))+'</small>'+
+    (sync?'<small>'+esc(sync)+'</small>':'');
+ }
+ // Refresh visible labels only. Neither delivery nor sync uses a browser timer.
+ function refresh(){
+  if(document.hidden||page()!=='tasks')return;
+  for(const el of app.querySelectorAll('.task:not(.done) .todo-due')){
+   const ms=Number(el.dataset.when),late=ms<=Date.now();
+   el.classList.toggle('overdue',late);
+   el.textContent=(late?'Overdue · ':'Due ')+describe(ms);
+  }
+ }
+ setInterval(refresh,30000);
+ document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('pageshow',refresh);
+ return {fields,defaults,read,rule,apply,label,describe,error};
+})();
+
+;
 const shiftList=(d=day,s=shift)=>db.lists[d+s]??={r:[],a:[],note:''};
 // Tasks share one visible queue, but recurring definitions and additional
 // tasks still have different editors and lifetimes. Keep the order on this
@@ -2511,12 +2632,15 @@ function editTask(t,i=-1){
  const list=listFor(t),task=list[i];
  modal(task?'Edit task':t==='t'?'Add training':t==='r'?'Add routine task':'Add task',
   '<label class="field">'+(t==='t'?'Course or follow-up':'Task')+'<textarea name="text" rows="3" autofocus required maxlength="4000">'+esc(task?.text)+'</textarea></label>'+
-  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+statusFields(task)+
+  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+taskDeadlines.fields(task)+(!appleSync?'<small class="due-hint">Shown in To Do only. No phone alert.</small>':'')+statusFields(task)+
   (page()==='tasks'&&!task?.photo?'<button class="plain" type="button" id="scheduleExtra">'+icon('calendar')+'Set a schedule</button>':'')+
   '<div class="error" role="alert" id="extraAlert"></div>'+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" data-do="deleteTask '+t+' '+i+'">Delete</button>':''),data=>{
     const v=taskInfo(data);
     if(!v.text){$('editor').elements.text.focus();return}
     if(!task?.photo&&smartRoutines.repeated(v,task)){$('extraAlert').textContent='This task is already on this shift.';return}
+    const timing=taskDeadlines.read(data,task);
+    if(!timing)return;
+    Object.assign(v,timing);
     const before=list.slice();
     if(task)list[i]={...task,...v};else list.push({...v,done:false});
     sortDone(list);
@@ -2527,7 +2651,10 @@ function editTask(t,i=-1){
     dlg.close();render();
   });
  if($('scheduleExtra'))$('scheduleExtra').onclick=()=>{
-  const v=taskInfo(new FormData($('editor')));
+  const form=new FormData($('editor')),v=taskInfo(form);
+  const timing=taskDeadlines.read(form,task);
+  if(!timing)return;
+  Object.assign(v,timing);
   if(!v.text){$('editor').elements.text.focus();return}
   smartRoutines.scheduleExtra(v,i);
  };
@@ -2602,7 +2729,7 @@ function taskPublishButton(training){
 }
 function taskLabel(task,t,i){
  const details=[t==='a'?'Additional task':'',task.priority?'<span class="'+(task.priority==='Urgent'?'danger':'')+'">'+esc(task.priority)+'</span>':'',esc(task.assigned)].filter(Boolean);
- return `<button class="task-edit" data-do="editTask ${t} ${i}"><strong>${task.photo?icon('camera')+' ':''}${esc(task.text)}</strong>${details.length?'<small>'+details.join(' · ')+'</small>':''}${task.due?'<small class="'+(isLate(task)?'danger':'')+'">'+esc(courseDue(task))+'</small>':''}</button>`;
+ return `<button class="task-edit" data-do="editTask ${t} ${i}"><strong>${task.photo?icon('camera')+' ':''}${esc(task.text)}</strong>${t==='t'?'':taskDeadlines.label(task)}${details.length?'<small>'+details.join(' · ')+'</small>':''}${task.due?'<small class="'+(isLate(task)?'danger':'')+'">'+esc(courseDue(task))+'</small>':''}</button>`;
 }
 // Keep the old Training follow-up list independent from To Do.
 function taskList(t){
@@ -2687,7 +2814,7 @@ function workPage(p,nav=true){
   app.innerHTML=section('To-do list','menu')+shiftFields(true)+routineUI;return;
  }
  const next=openTasks().slice(0,5);
- app.innerHTML=section('To-do list','menu',taskPublishButton(false))+shiftFields(true)+routineUI+checklist()+
+ app.innerHTML=section('To-do list','menu',taskPublishButton(false))+shiftFields(true)+routineUI+(appleSync?.banner()||'')+checklist()+
   `<section class="panel todo-options">
    <div class="row spread wrap"><button class="plain" data-do="editTask r">${icon('plus')}Add routine task</button>
    <button class="plain" ${shiftList().r.length?'':'disabled'} data-do="resetRoutine">Reset routine</button></div>
@@ -3242,6 +3369,7 @@ const smartRoutines=(()=>{
    const prior=twin<0?{}:list.a.splice(twin,1)[0];
    rows.push({...fresh(task),...prior,taskId:task.id,routineSeen:stamp});
   }
+  for(const row of rows)taskDeadlines.apply(row,byId.get(row.taskId),stamp);
   list.r=rows;sortDone(rows);
   for(const t of list.a){
    if(t.routineSeen!==stamp)delete t.queuePosition;
@@ -3280,7 +3408,8 @@ const smartRoutines=(()=>{
    const id=signature(task);
    if(seen.has(id)||(task.taskId&&ids.has(task.taskId)))continue;
    seen.add(id);if(task.taskId)ids.add(task.taskId);
-   list.push({...task,queuePosition:undefined,done:false,instanceOnly:!task.photo,resolved:undefined,photoCompletedAt:undefined,routineSeen:date()});
+   const added={...task,queuePosition:undefined,done:false,instanceOnly:!task.photo,resolved:undefined,photoCompletedAt:undefined,routineSeen:date()};
+   list.push(added);
    count++;
   }
   sortDone(list);
@@ -3289,13 +3418,65 @@ const smartRoutines=(()=>{
  function carry(){
   const rows=previous();
   if(!rows.length)return;
-  let count;
-  if(!change(()=>{
-   count=addUnique(rows.map(item=>item.task));
-   for(const row of rows)resolve(row);
-  }))return;
-  render();
-  msg(count?count+' task'+(count===1?'':'s')+' added.':'Already on this list.');
+  // One decision per destination, including tasks already on today's list.
+  const key=t=>t.taskId?'id:'+t.taskId:signature(t);
+  const expired=new Map();
+  const twin=t=>all().find(x=>key(x)===key(t)||signature(x)===signature(t));
+  const isExpired=t=>t.deadline&&t.deadline<=Date.now();
+  for(const {task} of rows){
+   const current=twin(task);
+   if(isExpired(task)&&!current?.done)expired.set(key(current||task),{task,current});
+  }
+  function finish(replacements){
+   let count;
+   if(!change(()=>{
+    const pending=rows.map(({task})=>{
+     const current=twin(task);
+     const next=replacements.get(key(current||task));
+     if(!next)return task;
+     if(current)Object.assign(current,next);
+     return {...task,...next};
+    });
+    count=addUnique(pending);
+    for(const row of rows)resolve(row);
+   }))return;
+   if(dlg.open)dlg.close();
+   render();
+   msg(count?count+' task'+(count===1?'':'s')+' added.':replacements.size?'Deadlines updated.':'Already on this list.');
+  }
+  if(!expired.size){finish(new Map());return}
+  const tasks=[...expired.values()];
+  const prompt=tasks.map(({task,current},i)=>{
+   const value=current?.deadline&&!isExpired(current)?current:{remind:task.remind};
+   return '<section class="due-carry"><strong>'+esc(task.text)+'</strong><small>Expired '+esc(taskDeadlines.describe(task.deadline))+'</small>'+
+    taskDeadlines.fields(value,'New deadline','carryDue'+i)+
+    '<label class="option"><input type="checkbox" name="skip'+i+'">Carry without a deadline</label></section>';
+  }).join('');
+  modal('Review expired deadlines','<p>Choose a new time for each expired task or carry it without a deadline. Routine defaults stay the same.</p>'+prompt+alertBox+
+   '<div class="actions routine-actions"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn primary">Carry forward</button></div>',data=>{
+   const latest=previous();
+   if(latest.length!==rows.length||latest.some((item,i)=>item.task!==rows[i].task)){
+    $('routineAlert').textContent='The list changed. Close and review the tasks again.';return;
+   }
+   const adjustments=new Map();
+   for(const [i,{task,current}] of tasks.entries()){
+    const name='carryDue'+i;
+    const next=data.has('skip'+i)?{deadline:null,remind:false,alertId:(current||task).alertId}:taskDeadlines.read(data,current||task,name);
+    if(!next)return;
+    if(!data.has('skip'+i)&&(!next.deadline||next.deadline<=Date.now())){
+     taskDeadlines.error(name,'Choose a future time or carry without a deadline.');return;
+    }
+    adjustments.set(key(current||task),{...next,deadlineOverride:true,invalidTime:undefined});
+   }
+   finish(adjustments);
+  });
+  for(const [i] of tasks.entries()){
+   const skip=$('editor').elements['skip'+i];
+   skip.onchange=()=>{
+    for(const field of skip.closest('.due-carry').querySelectorAll('.due-field input,.due-field button'))field.disabled=skip.checked;
+   };
+  }
+  dlg.scrollTop=0;
  }
  function resolve({kind,list,task}){
   // The occurrence is settled. Keep the original recurring task editable.
@@ -3403,7 +3584,7 @@ const smartRoutines=(()=>{
  }
  function applyCustom(){
   let n=0;
-  if(!change(()=>{n=addUnique(scheduled(book).map(fresh));root(book).routineSetup=true}))return;
+  if(!change(()=>{n=addUnique(scheduled(book).map(def=>{const row=fresh(def);taskDeadlines.apply(row,def,date());return row}));root(book).routineSetup=true}))return;
   dlg.close();render();msg(n?'Custom tasks added.':'Already on this list.');
  }
  const schedulePicker=selected=>['Morning','Close'].map((s,k)=>{
@@ -3414,16 +3595,27 @@ const smartRoutines=(()=>{
  }).join('')+'<label class="option schedule-custom"><input type="checkbox" name="slot" value="'+book+'" '+(selected.includes(book)?'checked':'')+'>Custom routine</label>';
  function editor(task,initial=[],back=null,prefill=null,extra=-1){
   const slots=task?.slots||initial;
+  const occurrence=prefill||(task&&shiftList().r.find(t=>t.taskId===task.id));
+  const thisShift=!back;
   const leave=()=>{if(back)back();else dlg.close()};
   const done=()=>{render();leave()};
   modal(task?'Edit routine task':'Add routine task',
    '<label class="field">Task<textarea name="text" rows="2" required maxlength="4000">'+esc(task?.text??prefill?.text)+'</textarea></label>'+
+   (thisShift?taskDeadlines.fields(occurrence,'Deadline for this shift (optional)'):'')+
+   taskDeadlines.defaults(task)+
+   '<small class="due-hint">The default time follows the shift date. A deadline for this shift overrides it.'+(!appleSync?' No phone alert.':'')+'</small>'+
    '<strong>Repeat on</strong>'+schedulePicker(slots)+'<small>Leave all days clear to keep this task in the bank. Changes apply to each selected shift.</small>'+
    statusFields(task||prefill)+alertBox+
    '<div class="actions routine-actions">'+(task?'<button type="button" class="plain danger" id="routineDelete">Delete</button>':'')+
    '<button type="button" class="btn" id="routineCancel">Cancel</button><button class="btn primary">Save</button></div>',data=>{
     const v=taskInfo(data);
     if(!v.text){$('editor').elements.text.focus();return}
+    const rule=taskDeadlines.rule(data,task);
+    if(!rule)return;
+    const timing=thisShift?taskDeadlines.read(data,occurrence):null;
+    if(thisShift&&!timing)return;
+    const changed=timing&&(timing.deadline!==(occurrence?.deadline||null)||timing.remind!==!!occurrence?.remind||$('deadline').dataset.cleared==='yes'||
+     (prefill&&prefill.deadline));
     const match=catalog().find(t=>signature(t)===signature(v)&&t.id!==task?.id);
     if(match){
      $('routineAlert').textContent='This task already exists. Edit its schedule instead.';
@@ -3432,20 +3624,29 @@ const smartRoutines=(()=>{
      $('routineAlert').append(btn);btn.scrollIntoView({block:'nearest'});return;
     }
     if(!change(()=>{
-     const t={...v,id:task?.id||uid(),slots:data.getAll('slot')};
+     const t={...v,...rule,id:task?.id||uid(),slots:data.getAll('slot')};
      if(task)Object.assign(catalog().find(x=>x.id===t.id),t);
      else catalog().push(t);
      root(book).routineSetup=true;
      for(const {key} of shifts){
       const list=db.lists[key];
       if(!list||list.routineDate&&list.routineDate<date())continue;
-      for(const row of list.r)if(row.taskId===t.id)Object.assign(row,v);
+      for(const row of list.r)if(row.taskId===t.id){
+       Object.assign(row,v);
+       if(t.slots.includes(key))taskDeadlines.apply(row,t,list.routineDate);
+      }
      }
      if(extra>=0&&t.slots.includes(slot())){
       const original=shiftList().a[extra];
       if(original)Object.assign(original,v);
      }
      sync();
+     const row=shiftList().r.find(r=>r.taskId===t.id);
+     if(changed&&row){
+      const inherited={};taskDeadlines.apply(inherited,t,date());
+      const override=timing.deadline!==(inherited.deadline||null)||timing.remind!==!!inherited.remind;
+      Object.assign(row,timing,{deadlineOverride:override,invalidTime:undefined});
+     }
     }))return;
     done();
    });
@@ -4392,7 +4593,7 @@ function publishNote(i){
 }
 function noteTo(i,task){
  const note=db.notes[i];
- modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+statusFields():'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
+ modal(task?'Create task':'Add to handover',shiftFields()+(task?'<label class="field">Task<textarea rows="3" maxlength="4000" required name="text">'+esc(note.text)+'</textarea></label>'+taskDeadlines.fields()+statusFields():'<p class="quote">'+esc(note.text)+'</p>')+actions(task?'Add task':'Add to handover'),data=>{
   if(!task){
    if(handoverPlans.addNote(+data.get('day'),data.get('shift'),note.text)){
     dlg.close();msg('Added to handover. Original note kept.');
@@ -4401,6 +4602,9 @@ function noteTo(i,task){
   }
   const v=taskInfo(data);
   if(!v.text){$('editor').elements.text.focus();return}
+  const timing=taskDeadlines.read(data);
+  if(!timing)return;
+  Object.assign(v,timing);
   if(!commit('lists',()=>{
    const list=shiftList(+data.get('day'),data.get('shift'));
    list.a.push({...v,done:false});sortDone(list.a);
