@@ -1,8 +1,8 @@
 const scope=self.registration.scope;
 const namespace='total-shell-'+new URL(scope).pathname+'-';
-const cacheName=namespace+'2.35-de328b1239d5';
+const cacheName=namespace+'2.36-18b0d3affe01';
 const appURL=new URL('./index.html',scope).href;
-const files={"index.html":"sha256-3jKLEjnV5dyksOFRMp4eB8DVDUY86otvEKGpHARNquA=","manifest.webmanifest":"sha256-OPeA5EmQwlFeRIZZ1kpZpRuWqcKrWrlcjvf8AFKSI88=","icon.png":"sha256-kodIhT1JeZaIvdQfSJFJqCW6IOWOntJB7WAb5Unx/D0=","total-32.png":"sha256-wG/TpxagqH9HxlICquEE9IUdRWl2BIw36VWFMkeGQ7o=","total-180.png":"sha256-BjABsF4uV6bGoXRt/K+urqzWzDsf+Migg6nBIlbEgOk=","total-192.png":"sha256-EQeqdVX9k1g25eY2OvnTSGle9w/s077ziD3KEJQH4xY="};
+const files={"index.html":"sha256-GLDTr/4BYAnZCB4Gox+/popObKnoeCZhfL2dnNLTidY=","manifest.webmanifest":"sha256-OPeA5EmQwlFeRIZZ1kpZpRuWqcKrWrlcjvf8AFKSI88=","icon.png":"sha256-kodIhT1JeZaIvdQfSJFJqCW6IOWOntJB7WAb5Unx/D0=","total-32.png":"sha256-wG/TpxagqH9HxlICquEE9IUdRWl2BIw36VWFMkeGQ7o=","total-180.png":"sha256-BjABsF4uV6bGoXRt/K+urqzWzDsf+Migg6nBIlbEgOk=","total-192.png":"sha256-EQeqdVX9k1g25eY2OvnTSGle9w/s077ziD3KEJQH4xY="};
 const assets=Object.keys(files).map(p=>new URL(p,scope).href);
 async function refreshShell(cache){
  // A successful HTTP response can contain a maintenance page or a file
@@ -50,7 +50,7 @@ self.addEventListener('message',event=>{
    const matches=await Promise.all(assets.map(url=>cache.match(url)));
    ready=matches.every(response=>response?.ok);
   }catch{}
-  event.ports[0]?.postMessage(event.data==='check-total'?{ready,release:'2.35'}:
+  event.ports[0]?.postMessage(event.data==='check-total'?{ready,release:'2.36'}:
     ready?'offline-ready':'offline-incomplete');
  })());
 });

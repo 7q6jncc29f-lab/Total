@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ihgNhc58dwwhZcRayJTfYMlX//fkBdZ9t4C14Q2TIAw=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-qtUXWgPb0hlGfkxvwiuciPoyw+pJNheZH81rgu/tzf8=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1088,9 +1088,16 @@ body:has(.reminders .rm-pending) #notice {
 .sales-store{font-weight:620;font-size:1rem}
 .sales-store .icon{color:var(--blue)}
 .sales-page #salesStore{width:6.7rem;text-align:center;font-weight:680;margin-left:auto;min-height:42px;padding:.35rem .55rem;letter-spacing:.045em}
-.sales-times{display:flex;gap:4px;padding:4px;margin:1.1rem 0 .85rem;border-radius:14px;background:var(--base);border:1px solid var(--line)}
-.sales-times button{flex:1;color:var(--muted);font-weight:630;min-height:44px;min-width:0;font-size:1rem;border-radius:10px}
+.sales-time-title{font-weight:620;margin:.45rem 0 .16rem;flex-wrap:wrap}
+.sales-time-title .icon{width:1rem}
+.sales-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr));gap:4px;padding:4px;margin:0 0 .85rem;border-radius:14px;background:var(--base);border:1px solid var(--line)}
+.sales-times button{color:var(--muted);font-weight:630;min-height:44px;min-width:0;font-size:1rem;border-radius:10px}
 .sales-times button[aria-pressed=true]{background:#0757c5;color:white;box-shadow:0 2px 5px #17356222}
+#salesTimeRows{display:grid;gap:.6rem;margin:1rem 0 .25rem}
+#salesTimeRows input{flex:1;font-weight:620;font-variant-numeric:tabular-nums}
+#salesTimeRows input[aria-invalid=true]{border-color:var(--bad)}
+#salesTimeRows .iconbtn{width:44px;min-height:44px}
+#salesAddTime{min-height:44px}
 .sales-page .field{margin:0;min-width:0}
 .sales-page .field input{padding:.6rem .7rem;line-height:1.25;min-height:50px;font-size:max(18px,1.2rem);font-weight:650}
 .sales-page input[aria-invalid=true]{border-color:var(--bad)}
@@ -1105,7 +1112,6 @@ body:has(.reminders .rm-pending) #notice {
  .sales-page{grid-template-columns:minmax(0,1fr);gap:.85rem}
  .sales-page .panel{padding:1rem}
  .sales-page .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
- .sales-page .sales-times{margin:.85rem 0}
 }
 @media(max-width:385px){
  .sales-date{font-size:.75rem}
@@ -1118,7 +1124,8 @@ body:has(.reminders .rm-pending) #notice {
  #app:has(.sales-page){padding-top:10px}
  #app:has(.sales-page) .page-heading{margin-bottom:10px}
  .sales-page .panel{padding:.8rem .95rem}
- .sales-page .sales-times{margin:.65rem 0}
+ .sales-page .sales-time-title{margin-top:.1rem}
+ .sales-page .sales-times{margin-bottom:.65rem}
  #salesPreview{margin:.25rem 0 .7rem;line-height:1.4;padding:.6rem .85rem}
 }
 
@@ -1249,12 +1256,10 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 .ho-choice .copy strong{font-size:1.13rem}
 .ho-choice .copy small{font-size:.9rem;margin-top:.18rem}
 .ho-choice>.icon{color:var(--muted)}
-.ho-choice:disabled{color:var(--muted);opacity:1;background:transparent;box-shadow:none}
 .ho-symbol{display:grid;place-items:center;flex:none;width:3.1rem;height:3.1rem;border-radius:15px;color:var(--blue);background:var(--soft)}
 .ho-symbol .icon{width:1.6rem;height:1.6rem}
 [data-ho-open=Morning] .ho-symbol{color:#a95200;background:#fff1d6}
 [data-ho-open=Close] .ho-symbol{color:#5840c3;background:#ebe9ff}
-.ho-choice:disabled .ho-symbol{background:var(--line);color:var(--muted)}
 .ho-previous summary{cursor:pointer}
 .ho-previous strong{display:block;margin:1rem 0 .25rem}
 .ho-previous p{margin:.3rem 0}
@@ -1267,6 +1272,12 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 #hoChecks .row{flex-wrap:wrap}
 #hoChecks .page-heading .row{flex-wrap:nowrap}
 #hoChecks .page-heading h1{font-size:clamp(1.24rem,5.6vw,1.75rem)}
+#hoChecks .page-heading small{margin-top:.2rem}
+#hoAdd{min-height:44px;padding:0 .75rem;background:var(--soft);border-radius:12px;gap:.32rem}
+#hoAdd .icon{width:1rem;height:1rem}
+#hoRemove{margin:.75rem auto 0}
+#hoChecks :is(.ho-item h2,#hoMissing){overflow-wrap:anywhere}
+.ho-item [data-ho-edit]{margin-left:auto}
 #hoChecks .ho-progress{padding-block:.9rem}
 .ho-progress progress{margin-bottom:.15rem}
 #hoWarning .error{padding:.65rem 0}
@@ -2013,7 +2024,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.35 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.36 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2110,12 +2121,25 @@ function openPublishPreview(title,text,canSend=null,changedWarning='Training cha
 ;
 // Sales amounts are integer pence throughout, even when pasted with commas.
 const salesPage=(()=>{
- const times=['12:00','16:00','22:00'];
+ const defaults=['12:00','16:00','22:00'],timesKey='total.sales.times.v1';
+ const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+ function schedule(){
+  try{
+   const raw=localStorage.getItem(timesKey),times=raw===null?defaults:JSON.parse(raw);
+   if(Array.isArray(times)&&times.length&&times.every(validTime)&&new Set(times).size===times.length)
+    return {raw,times:[...times].sort()};
+  }catch{}
+  return {times:defaults,error:true};
+ }
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  function london(){
   const d=Object.fromEntries(clock.formatToParts(new Date()).map(p=>[p.type,p.value]));
   const minute=Number(d.hour)*60+Number(d.minute);
-  return {date:d.year+'-'+d.month+'-'+d.day,nearest:minute<14*60?times[0]:minute<19*60?times[1]:times[2]};
+  return {date:d.year+'-'+d.month+'-'+d.day,minute};
+ }
+ function nearest(times,minute){
+  const distance=t=>Math.abs(minute-Number(t.slice(0,2))*60-Number(t.slice(3)));
+  return times.reduce((a,b)=>distance(a)<distance(b)?a:b);
  }
  function parseAmount(raw){
   const match=/^((?:\d+|\d{1,3}(?:,\d{3})+))(?:\.(\d{1,2}))?$/.exec(raw.trim().replace(/^£\s*/,''));
@@ -2143,6 +2167,7 @@ const salesPage=(()=>{
  }
  function storeDraft(id,entry){
   try{
+   if(window.totalBackup?.mayWrite()===false)throw Error();
    localStorage.setItem(id,JSON.stringify(entry));
    memory.delete(id);
    return true;
@@ -2153,6 +2178,7 @@ const salesPage=(()=>{
  }
  function stale(){
   if(page()!=='sales'||displayed===london().date)return false;
+  if(dlg.open&&$('salesTimeRows'))dlg.close();
   renderSales();
   msg('New trading day. Check the sales figures before publishing.');
   return true;
@@ -2160,10 +2186,95 @@ const salesPage=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)stale()});
  window.addEventListener('pageshow',stale);
  window.addEventListener('focus',stale);
+ // Keep today's figures with a renamed time, including when two times swap.
+ // Removing a time only hides its draft. Adding that time back recovers it.
+ function saveSchedule(raw,fields,date,time,store){
+  const times=fields.map(f=>f.value).sort(),changes=new Map(),before=new Map();
+  const moves=fields.filter(f=>f.dataset.from&&f.dataset.from!==f.value);
+  const added=fields.filter(f=>!f.dataset.from);
+  const selected=added.at(-1)?.value||fields.find(f=>f.dataset.from===time)?.value||nearest(times,london().minute);
+  const slot=t=>key+'.'+t;
+  try{
+   if(window.totalBackup?.mayWrite()===false)return 'Wait for backup recovery to finish, then try again.';
+   if(raw!==localStorage.getItem(timesKey))return 'Times changed in another window. Reopen Sales Check before editing.';
+   if([...memory.values()].some(d=>d.date===date))return 'Some figures are unsaved. Check device storage and save your figures first.';
+   const saved=t=>{
+    const entry=localStorage.getItem(slot(t));
+    return JSON.parse(entry)?.date===date?entry:null;
+   };
+   for(const f of moves)if(saved(f.dataset.from))changes.set(slot(f.dataset.from),null);
+   for(const f of moves){
+    const source=saved(f.dataset.from),dest=slot(f.value);
+    if(!source)continue;
+    if(saved(f.value)&&!changes.has(dest))return f.value+' already has saved figures. Add that time separately to see them.';
+    changes.set(dest,source);
+   }
+   changes.set(timesKey,JSON.stringify(times));
+   changes.set(key,JSON.stringify({date,time:selected,store}));
+   // Write new copies before removing old keys, even if storage is full.
+   for(const [id,value] of [...changes].sort((a,b)=>(a[1]===null)-(b[1]===null))){
+    const previous=localStorage.getItem(id);
+    if(value===previous)continue;
+    if(value===null)localStorage.removeItem(id);else localStorage.setItem(id,value);
+    before.set(id,previous);
+   }
+   return '';
+  }catch{
+   try{
+    for(const [id,value] of [...before].reverse()){
+     if(value===null)localStorage.removeItem(id);else localStorage.setItem(id,value);
+    }
+   }catch{return 'Could not restore all figures. Keep this screen open and check your drafts.'}
+   return 'Couldn’t save times. Check device storage and try again.';
+  }
+ }
+ function editTimes(plan,date,time,store){
+  const row=(t='')=>`<div class="row">
+   <input type="time" step="60" required data-from="${t}" value="${t}" aria-label="${t?'Change '+t:'New update time'}">
+   <button type="button" class="iconbtn danger" aria-label="Remove ${t||'new time'}">${icon('trash')}</button>
+  </div>`;
+  modal('Edit sales times',`<small>These times repeat daily. Today’s figures move with a time you edit.</small>
+   <div id="salesTimeRows">${plan.times.map(row).join('')}</div>
+   <button type="button" class="plain" id="salesAddTime">${icon('plus')}Add time</button>
+   <div class="error" id="salesTimeError" role="alert"></div>`+actions('Save times'),()=>{
+   if(stale())return;
+   const fields=[...rows.querySelectorAll('input')],seen=new Set();
+   for(const f of fields){
+    // Native pickers may include an explicit zero seconds field.
+    if(f.value.length===8&&f.value.endsWith(':00'))f.value=f.value.slice(0,5);
+    if(!validTime(f.value)||seen.has(f.value)){
+     error.textContent=seen.has(f.value)?f.value+' is already listed. Choose a different time.':'Enter a valid time.';
+     f.setAttribute('aria-invalid','true');f.focus();return;
+    }
+    seen.add(f.value);
+   }
+   const reason=saveSchedule(plan.raw,fields,date,time,store);
+   if(reason){error.textContent=reason;error.scrollIntoView({block:'nearest'});return}
+   dlg.close();renderSales();
+  });
+  const rows=$('salesTimeRows'),error=$('salesTimeError');
+  function refresh(){
+   for(const b of rows.querySelectorAll('button'))b.disabled=rows.childElementCount===1;
+   for(const f of rows.querySelectorAll('input'))f.removeAttribute('aria-invalid');
+   error.textContent='';
+  }
+  rows.oninput=refresh;
+  rows.onclick=e=>{
+   const b=e.target.closest('button');
+   if(!b||rows.childElementCount===1)return;
+   b.parentElement.remove();refresh();
+  };
+  $('salesAddTime').onclick=()=>{
+   rows.insertAdjacentHTML('beforeend',row());refresh();
+   const field=rows.lastElementChild.querySelector('input');
+   field.focus();field.scrollIntoView({block:'nearest'});
+  };
+  refresh();dlg.scrollTop=0;
+ }
  function renderSales(){
-  const {date,nearest}=london(),session=read(key,date);
+  const {date,minute}=london(),session=read(key,date),plan=schedule(),{times}=plan;
   displayed=date;
-  let time=times.includes(session.time)?session.time:nearest;
+  let time=times.includes(session.time)?session.time:nearest(times,minute);
   const label=dateLabel(new Date(date+'T12:00Z'),{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short'});
   app.innerHTML=section('Sales Check','menu','<span class="sales-date">'+icon('calendar')+label+'</span>')+`
    <div class="sales-page">
@@ -2171,6 +2282,10 @@ const salesPage=(()=>{
      <label class="sales-store" for="salesStore">${icon('store')} Store number
       <input id="salesStore" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-describedby="salesError">
      </label>
+     <div class="row spread sales-time-title"><span>Update time</span>
+      <button class="plain" id="salesEditTimes" type="button" ${plan.error?'disabled':''}>${icon('edit')}Edit times</button>
+     </div>
+     ${plan.error?'<small class="error" role="alert">Couldn’t read saved times. Showing the defaults.</small>':''}
      <div class="sales-times" role="group" aria-label="Update time">
       ${times.map(t=>'<button type="button" data-sales-time="'+t+'">'+t+'</button>').join('')}
      </div>
@@ -2194,6 +2309,7 @@ const salesPage=(()=>{
   const fallback=validStore(db.store)?db.store:'';
   let storeChoice=validStore(session.store)?session.store:fallback;
   let busy=false;
+  $('salesEditTimes').onclick=()=>{if(!stale())editTimes(plan,date,time,storeChoice)};
   function update(){
    const here=parseAmount(current.value),last=parseAmount(previous.value);
    const valid=validStore(store.value.trim());
@@ -3888,7 +4004,44 @@ const handoverPlans=(()=>{
  const needs=status=>['Partial','Not done','Outstanding','Not checked'].includes(status);
  const missing=row=>row.status.some(needs)&&!row.context.trim();
  const complete=row=>row.status.length>0&&!missing(row);
- const allowed=type=>Object.hasOwn(sets,type)&&(type!=='PAM'||new Date().getDay()===3);
+ const allowed=type=>Object.hasOwn(sets,type);
+ const editable=type=>type==='Morning'||type==='Close';
+ const customKey='total.handoverCustom.v1';
+ const normal=name=>name.trim().replace(/\s+/g,' ').toLowerCase();
+ const emptyRow=()=>({status:[],context:'',comment:''});
+ const configFor=(type,row,i)=>sets[type][i]||check(row.task);
+ // Custom names are stored on dated rows as well as in the repeat list.
+ // A later rename or removal must never relabel a previous shift.
+ function validNames(type,names){
+  const seen=new Set(sets[type].map(c=>normal(c.name)));
+  if(!Array.isArray(names)||(!editable(type)&&names.length))return false;
+  return names.every(name=>{
+   if(typeof name!=='string'||!name.trim()||name.length>120||/[\x00-\x1f*]/.test(name)||seen.has(normal(name)))return false;
+   seen.add(normal(name));return true;
+  });
+ }
+ function validCustom(value){
+  return !!value&&typeof value==='object'&&!Array.isArray(value)&&
+   Object.keys(value).every(editable)&&['Morning','Close'].every(type=>validNames(type,value[type]));
+ }
+ function validDraft(type,data){
+  if(!allowed(type)||typeof data?.info!=='string'||!Array.isArray(data.rows))return false;
+  const base=sets[type].length;
+  if(data.rows.length<base||!validNames(type,data.rows.slice(base).map(row=>row?.task)))return false;
+  return data.rows.every((row,i)=>{
+   if(!row||i<base&&Object.hasOwn(row,'task'))return false;
+   const config=configFor(type,row,i);
+   return typeof row.context==='string'&&typeof row.comment==='string'&&Array.isArray(row.status)&&
+    row.status.every(value=>config.options.includes(value))&&new Set(row.status).size===row.status.length&&
+    (row.status.length<2||config.multiple&&!row.status.includes('N/A'));
+  });
+ }
+ function repeatList(){
+  const raw=localStorage.getItem(customKey);
+  const lists=raw===null?{Morning:[],Close:[]}:JSON.parse(raw);
+  if(!validCustom(lists))throw Error('Invalid handover tasks');
+  return {lists,raw};
+ }
  const storageKey=(date,type)=>'total.handoverDrafts.v2:'+date+':'+type;
  const unsaved=new Map();
  let current,shownDay,timer;
@@ -3897,15 +4050,17 @@ const handoverPlans=(()=>{
   if(unsaved.has(key))return unsaved.get(key);
   try{
    const raw=localStorage.getItem(key);
-   const data=raw===null?{info:'',rows:sets[type].map(()=>({status:[],context:'',comment:''}))}:JSON.parse(raw);
-   if(typeof data.info!=='string'||!Array.isArray(data.rows)||data.rows.length!==sets[type].length)throw Error();
-   for(const [i,row] of data.rows.entries()){
-    const config=sets[type][i];
-    if(typeof row.context!=='string'||typeof row.comment!=='string'||!Array.isArray(row.status)||
-      row.status.some(value=>!config.options.includes(value))||new Set(row.status).size!==row.status.length||
-      (row.status.length>1&&(!config.multiple||row.status.includes('N/A'))))throw Error();
+   const data=raw===null?{info:'',rows:sets[type].map(emptyRow)}:JSON.parse(raw);
+   if(!validDraft(type,data))throw Error();
+   // A note may have created today's draft days in advance. Apply the
+   // current schedule only when the date arrives, never to archived work.
+   let repeat=[];
+   if(editable(type)&&date===localDay()){
+    repeat=repeatList().lists[type];
+    const present=new Set(data.rows.slice(sets[type].length).map(row=>normal(row.task)));
+    for(const task of repeat)if(!present.has(normal(task)))data.rows.push({...emptyRow(),task});
    }
-   return {key,type,date,raw,data,error:''};
+   return {key,type,date,raw,data,repeat,error:''};
   }catch{return null}
  }
  function store(draft){
@@ -3988,7 +4143,7 @@ const handoverPlans=(()=>{
    const status=values.length>1?values.slice(0,-1).join(', ')+' and '+values.at(-1):values[0]||'—';
    const detail=row.status.some(needs)&&row.context.trim()?' – '+row.context.trim():'';
    const comment=row.comment.trim()?' ('+row.comment.trim()+')':'';
-   return '*'+sets[type][i].name+'*: '+status+detail+comment;
+   return '*'+configFor(type,row,i).name+'*: '+status+detail+comment;
   });
   if(data.info.trim())lines.push('*Additional information*\n'+data.info.trim());
   return ['*'+titles[type]+'*',...lines].join('\n\n');
@@ -4030,7 +4185,7 @@ const handoverPlans=(()=>{
     const [,date,type]=parts, draft=read(type,date);
     if(!draft)continue;
     const {rows,info}=draft.data;
-    if(!info.trim()&&!rows.some(r=>r.status.length||r.comment.trim()))continue;
+    if(!info.trim()&&!rows.some(r=>r.task||r.status.length||r.comment.trim()))continue;
     const text=message(draft);
     if(!draft.error&&published.has(text)&&db.handovers.some(h=>h.text===text&&h.shift===type&&
        dateLabel(h.date,{dateStyle:'long'})===dateLabel(date+'T12:00:00',{dateStyle:'long'})))continue;
@@ -4062,37 +4217,40 @@ const handoverPlans=(()=>{
    Close:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
    PAM:'m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M8 4.5l9 5'
   };
-  const buttons=Object.entries(sets).map(([type,checks])=>{
-   const enabled=allowed(type),draft=enabled?read(type,shownDay):null;
+  const buttons=Object.keys(sets).map(type=>{
+   const draft=read(type,shownDay);
    const count=draft?.data.rows.filter(row=>row.status.length).length;
-   const info=!enabled?'Wednesdays only':!draft?'Unavailable':draft.error?'Unsaved changes':draft.raw?
-    count+' of '+checks.length+' updated':checks.length+' checks';
-   return `<button class="ho-choice panel" data-ho-open="${type}" ${enabled?'':'disabled'}>
+   const info=!draft?'Unavailable':draft.error?'Unsaved changes':draft.raw?
+    count+' of '+draft.data.rows.length+' updated':draft.data.rows.length+' checks';
+   return `<button class="ho-choice panel" data-ho-open="${type}">
     <span class="ho-symbol"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[type]}"/></svg></span>
-    <span class="copy"><strong>${type}</strong><small>${info}</small></span>${icon(enabled?'next':'calendar')}
+    <span class="copy"><strong>${type}</strong><small>${type==='PAM'?'Wednesday only · ':''}${info}</small></span>${icon('next')}
    </button>`;
   }).join('');
   app.innerHTML=section('Handover','menu','<button class="plain" data-do="go history">'+icon('history')+'History</button>')+
    '<div id="hoHome"><small class="row">'+icon('calendar')+dateLabel(new Date())+'</small>'+buttons+earlier()+'</div>';
  }
  function item(row,i){
-  const config=sets[current.type][i];
+  const config=configFor(current.type,row,i),name=esc(config.name);
   const buttons=config.options.map((value,j)=>`<button data-ho-value="${j}" aria-pressed="${row.status.includes(value)}">${value}</button>`).join('');
   return `<article class="ho-item" data-ho-id="${i}">
-   <div class="row spread"><h2 id="hoLabel${i}">${config.name}</h2>
+   <div class="row spread"><h2 id="hoLabel${i}">${name}</h2>
+    ${row.task?'<button class="plain" data-ho-edit aria-label="Edit '+name+'">'+icon('edit')+'Edit</button>':''}
     <button class="plain" data-ho-comment aria-controls="hoComment${i}" aria-expanded="${!!row.comment}">${icon('note')}Comment</button></div>
    <div class="ho-statuses" role="group" aria-labelledby="hoLabel${i}">${buttons}</div>
    <label class="field ho-details" ${row.status.some(needs)?'':'hidden'}>What’s outstanding? <small>Required. Include the circumstances and who will finish the work, where relevant.</small>
-    <textarea data-ho-field="context" aria-label="${config.name} explanation" rows="2">${esc(row.context)}</textarea></label>
+    <textarea data-ho-field="context" aria-label="${name} explanation" rows="2">${esc(row.context)}</textarea></label>
    <label class="field" id="hoComment${i}" ${row.comment?'':'hidden'}>Optional comment
-    <textarea data-ho-field="comment" aria-label="${config.name} comment" rows="2" placeholder="${config.multiple?'Missing products, tickets or launch details':'Add a comment'}">${esc(row.comment)}</textarea></label>
+    <textarea data-ho-field="comment" aria-label="${name} comment" rows="2" placeholder="${config.multiple?'Missing products, tickets or launch details':'Add a comment'}">${esc(row.comment)}</textarea></label>
   </article>`;
  }
  function checklist(){
   const {type,data}=current;
   app.innerHTML=`<div id="hoChecks">
-   <div class="page-heading"><div class="row"><button class="iconbtn" aria-label="Back" data-ho-back>${icon('back')}</button><h1>${titles[type]}</h1></div></div>
-   <div class="panel ho-progress"><div class="row spread"><strong id="hoCount" role="status"></strong><small>${dateLabel(new Date(),{weekday:'short',day:'numeric',month:'short'})}</small></div>
+   <div class="page-heading"><div class="row"><button class="iconbtn" aria-label="Back" data-ho-back>${icon('back')}</button><div><h1>${titles[type]}</h1>
+    <small>${type==='PAM'?'Wednesday only · ':''}${dateLabel(new Date(),{weekday:'short',day:'numeric',month:'short'})}</small></div></div></div>
+   <div class="panel ho-progress"><div class="row spread"><strong id="hoCount" role="status"></strong>
+    ${editable(type)?'<button class="plain" id="hoAdd">'+icon('plus')+'Add task</button>':''}</div>
     <progress id="hoMeter" aria-label="Checks updated" max="${data.rows.length}"></progress>
     <div id="hoWarning" hidden><small class="error" role="alert"></small><div class="row">
      <button class="plain" id="hoRetry">Retry</button><button class="plain" id="hoReload">Load saved version</button></div></div>
@@ -4118,7 +4276,7 @@ const handoverPlans=(()=>{
   $('hoWarning').querySelector('small').textContent=error;
   const index=rows.findIndex(row=>!complete(row)),blocked=!!error||index>=0;
   $('hoMissing').hidden=index<0;
-  $('hoMissing').textContent=index<0?'':(missing(rows[index])?'Explain ':'Select a status for ')+sets[current.type][index].name;
+  $('hoMissing').textContent=index<0?'':(missing(rows[index])?'Explain ':'Select a status for ')+configFor(current.type,rows[index],index).name;
   $('hoCopy').disabled=$('hoPublish').disabled=blocked||publishingText;
   $('hoWhatsApp').setAttribute('aria-disabled',String(blocked||publishingText));
   $('hoWhatsApp').removeAttribute('href');
@@ -4139,12 +4297,77 @@ const handoverPlans=(()=>{
   }
  }
  function select(el,b){
-  const i=+el.dataset.hoId,config=sets[current.type][i],row=current.data.rows[i];
+  const i=+el.dataset.hoId,row=current.data.rows[i],config=configFor(current.type,row,i);
   const value=config.options[+b.dataset.hoValue];
   if(row.status.includes(value))row.status=row.status.filter(v=>v!==value);
   else if(!config.multiple||value==='N/A')row.status=[value];
   else row.status=config.options.filter(v=>v!=='N/A'&&(v===value||row.status.includes(v)));
   store(current);update();
+ }
+ function taskEditor(index){
+  const draft=current,{type,data,repeat}=draft;
+  if(!editable(type))return;
+  const prior=data.rows[index],base=sets[type].length;
+  if(prior&&!prior.task)return;
+  const slot=prior?repeat.findIndex(t=>normal(t)===normal(prior.task)):-1;
+  const routine=type==='Morning'?'Every morning':'Every close';
+  modal(prior?'Edit task':'Add task',
+   `<label class="field">Task name<input id="hoTask" name="task" maxlength="120" autocomplete="off" autofocus value="${esc(prior?.task)}" aria-describedby="hoTaskError"></label>
+    <label class="field">Add to<select name="frequency">
+     <option value="repeat">${routine}</option><option value="once" ${prior&&slot<0?'selected':''}>This shift only</option>
+    </select></label>
+    <div class="error" id="hoTaskError" role="alert"></div>`+
+   actions(prior?'Save':'Add task')+
+   (prior?'<button type="button" class="plain danger" id="hoRemove">'+icon('trash')+'Remove task</button>':''),
+   form=>change(form.get('task').trim().replace(/\s+/g,' '),form.get('frequency')==='repeat'));
+  if(prior)$('hoRemove').onclick=()=>{
+   if(confirm('Remove “'+prior.task+'” from '+(slot<0?'this shift':'today’s and future '+type+' handovers')+'? Earlier handovers will stay saved.'))change(null,false);
+  };
+  function change(name,again){
+   if(current!==draft||page()!=='handover'||draft.date!==localDay()){
+    dlg.close();checkDay();msg('Handover changed. Open the shift and try again.');return;
+   }
+   const warn=s=>{$('hoTaskError').textContent=s};
+   const rows=[...data.rows];
+   if(name===null)rows.splice(index,1);
+   else{
+    if(!name||name.includes('*'))return warn('Enter a task name without asterisks.');
+    rows[index]={...(prior||emptyRow()),task:name};
+    if(!validNames(type,rows.slice(base).map(r=>r.task)))return warn('This task is already on the checklist.');
+   }
+   const names=[...repeat];
+   if(slot>=0)names.splice(slot,1);
+   if(again)names.splice(slot<0?names.length:slot,0,name);
+   // Check both records before changing either. Preserve other shift edits.
+   let rollback;
+   try{
+    const {lists,raw}=repeatList();
+    if(window.totalBackup?.mayWrite()===false||localStorage.getItem(draft.key)!==draft.raw||
+       JSON.stringify(lists[type])!==JSON.stringify(repeat)){
+     return warn('This handover changed. Reopen it before editing tasks.');
+    }
+    if(JSON.stringify(names)!==JSON.stringify(repeat)){
+     const next=JSON.stringify({...lists,[type]:names});
+     localStorage.setItem(customKey,next);
+     rollback=()=>{
+      if(localStorage.getItem(customKey)!==next)throw Error();
+      if(raw===null)localStorage.removeItem(customKey);else localStorage.setItem(customKey,raw);
+     };
+    }
+    const updated=JSON.stringify({...data,rows});
+    localStorage.setItem(draft.key,updated);
+    draft.raw=updated;
+   }catch{
+    try{rollback?.()}catch{return warn('Could not restore your repeat list. Reopen this handover to check it.')}
+    return warn('Task not saved. Check device storage and try again.');
+   }
+   data.rows=rows;draft.repeat=names;
+   dlg.close();checklist();
+   const target=name===null?$('hoAdd'):$('hoLabel'+index);
+   target.scrollIntoView({block:'center'});
+   if(name!==null)target.closest('article').querySelector('[data-ho-value]').focus({preventScroll:true});
+   window.totalPush?.changed();
+  }
  }
  async function publish(b,event){
   const draft=current;
@@ -4173,6 +4396,7 @@ const handoverPlans=(()=>{
  function checkDay(){
   if(page()!=='handover')return false;
   if(shownDay===localDay())return true;
+  if(dlg.open&&$('hoTask'))dlg.close();
   render();return false;
  }
  function render(){
@@ -4217,7 +4441,11 @@ const handoverPlans=(()=>{
   }
   if(!current)return;
   const el=b.closest('[data-ho-id]');
-  if(b.hasAttribute('data-ho-value'))select(el,b);
+  if(b.id==='hoAdd'||b.hasAttribute('data-ho-edit')){
+   if(current.error){$('hoWarning').scrollIntoView({block:'center'});return}
+   taskEditor(el?+el.dataset.hoId:current.data.rows.length);
+  }
+  else if(b.hasAttribute('data-ho-value'))select(el,b);
   else if(b.hasAttribute('data-ho-comment')){
    const target=$(b.getAttribute('aria-controls'));
    target.hidden=!target.hidden;
@@ -4241,7 +4469,7 @@ const handoverPlans=(()=>{
  function shareFinished(){
   if(current&&page()==='handover'&&$('hoChecks')&&$('hoPublish')&&checkDay())update();
  }
- return {templates:()=>JSON.parse(JSON.stringify(sets)),render,noteFields,addNote,refreshHistory,shareFinished};
+ return {templates:()=>JSON.parse(JSON.stringify(sets)),validDraft,validCustom,render,noteFields,addNote,refreshHistory,shareFinished};
 })();
 
 ;
@@ -8226,20 +8454,21 @@ const backupData=(()=>{
  });
  const key={
   hub:'total.store.v2',team:'total.training.v1',rota:'lidl.rota.v1',review:'lidl.rota.draft.v1',
-  plans:'total.handoverPlans.v1',notifications:'lidl.reminders.v2',backup:'total.backup.preferences.v1',
+  plans:'total.handoverPlans.v1',custom:'total.handoverCustom.v1',salesTimes:'total.sales.times.v1',
+  notifications:'lidl.reminders.v2',backup:'total.backup.preferences.v1',
   cleanup:'total.completedPhotos.since.v1',current:'availability-app-v2',previous:'availability-app-v2-before-reset',
   products:'writeoff-products-v1',extensions:'writeoff-extensions-v11',analysis:'writeoff-analysis-v1',area:'writeoff-area-v1',
   sheet:'kpi-app-current-draft-v1',older:'kpi_v32_sheet_draft',editor:'kpi_v32_editor_draft',widget:'kpiWidgetProdSettings',
   weeks:'kpi_v33_week_bank',months:'kpi_v35_month_history'
  };
- const sales=['total.sales.v1',...['12:00','16:00','22:00'].map(s=>'total.sales.v1.'+s)];
+ const salesDraft=k=>/^total\.sales\.v1(?:\.(?:[01]\d|2[0-3]):[0-5]\d)?$/.test(k);
  const draftPrefix='total.handoverDrafts.v2:';
  const dated=/^\d{4}-\d{2}-\d{2}:(Morning|Close|PAM)$/;
  const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  const has=(o,k)=>Object.hasOwn(o,k);
  const own=(obj,names)=>Object.fromEntries(names.filter(k=>has(obj,k)).map(k=>[k,obj[k]]));
  const drop=(obj,names)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!names.includes(k)));
- const allowed=k=>typeof k==='string'&&(Object.values(key).includes(k)||sales.includes(k)||k.startsWith(draftPrefix)&&dated.test(k.slice(draftPrefix.length)));
+ const allowed=k=>typeof k==='string'&&(Object.values(key).includes(k)||salesDraft(k)||k.startsWith(draftPrefix)&&dated.test(k.slice(draftPrefix.length)));
  const clone=o=>JSON.parse(JSON.stringify(o));
  const norm=v=>String(v??'').toLowerCase().trim().replace(/\s+/g,' ');
  const canonical=v=>norm(v).replace(/^6 monthly refresher$/,'six monthly refresher');
@@ -8304,7 +8533,7 @@ const backupData=(()=>{
    employees:{...own(team,peopleKeys),profiles:rota.profiles},
    training:{...own(team,trainingKeys),categories:team.categories||trainingRoles},
    tasks:{routineBook:own(lists.routineBook||{},taskKeys)},
-   handover:{templates:handoverPlans.templates(),plans:own(plans,['templates','preferences','categories'])},
+   handover:{templates:handoverPlans.templates(),plans:own(plans,['templates','preferences','categories']),custom:read(key.custom)},
    notifications:config(read(key.notifications,{})),
    kpi:{periods:sheet?.periods,widget:read(key.widget)},
    availability:av?own(av,['store','preferences','settings']):{},
@@ -8312,6 +8541,8 @@ const backupData=(()=>{
    rota:own(rota,['target','preferences']),
    notes:{categories:hub.noteCategories||noteTypes}
   };
+  const times=read(key.salesTimes);
+  if(times!==undefined)a.sales={times};
   if(!a.tasks.routineBook.catalog){
    // Unopened To Do has no saved book. Include its reference defaults for
    // portability, without creating a shift, a missed day or new database IDs.
@@ -8339,7 +8570,12 @@ const backupData=(()=>{
    for(const name of ['sheet','older','editor','weeks','months'])a.kpi[name]=name==='sheet'?sheet:read(key[name]);
    Object.assign(a.availability,{current:av,previous:read(key.previous)});
    Object.assign(a.writeoffs,{analysis:read(key.analysis),area:read(key.area)});
-   a.sales=Object.fromEntries(sales.map(k=>[k,read(k)]));
+   // Include drafts for removed times so they can be recovered on re-adding.
+   a.sales??={};
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(salesDraft(k))a.sales[k]=read(k);
+   }
   }
   const categories=clone(a);
   validate(categories,full);
@@ -8384,16 +8620,16 @@ const backupData=(()=>{
   safeTree(categories);
   const basic={
    store:storeKeys,apps:[...appKeys,'backupReminder','photoCleanup'],employees:[...peopleKeys,'profiles'],training:trainingKeys,
-   tasks:['routineBook','defaults','legacyRoutines'],handover:['templates','plans'],notifications:['preferences','muteUntil','rotaEnabled','rules'],
+   tasks:['routineBook','defaults','legacyRoutines'],handover:['templates','plans','custom'],notifications:['preferences','muteUntil','rotaEnabled','rules'],
    kpi:['periods','widget'],availability:['store','preferences','settings'],writeoffs:['products','extensions'],
-   rota:['target','preferences'],notes:['categories']
+   rota:['target','preferences'],notes:['categories'],sales:['times']
   };
   const extra={training:['courses','undo','legacy'],tasks:['lists','backup'],handover:['legacy','history','drafts'],
    kpi:['sheet','older','editor','weeks','months'],availability:['current','previous'],writeoffs:['analysis','area'],
-   rota:['selected','weeks','draft'],notes:notesKeys,sales};
+   rota:['selected','weeks','draft'],notes:notesKeys};
   for(const [slug,part] of Object.entries(categories)){
    const keys=[...(basic[slug]||[]),...(full?extra[slug]||[]:[])];
-   check(keys.length&&record(part)&&Object.keys(part).every(k=>keys.includes(k)),labels[slug]||'category');
+   check(keys.length&&record(part)&&Object.keys(part).every(k=>keys.includes(k)||full&&slug==='sales'&&salesDraft(k)),labels[slug]||'category');
   }
   const {store={},apps={},employees={},training={},tasks={},handover={},notifications={},kpi={},availability={},writeoffs={},rota={},notes={},sales:figures={}}=categories;
   for(const raw of [store.store,availability.store])if(raw!=null&&raw!=='')check(/^\d{1,4}$/.test(String(raw)),'store number');
@@ -8428,14 +8664,12 @@ const backupData=(()=>{
   if(tasks.backup!=null)check(all(tasks.backup.tasks,validTask),'last task reset');
   if(has(handover,'legacy'))check(record(handover.legacy)&&Object.entries(handover.legacy).every(([slot,list])=>listKey(slot)&&record(list)&&Object.keys(list).every(k=>legacyKeys.includes(k))),'previous handovers');
   if(has(handover,'plans'))check(record(handover.plans)&&(full||!has(handover.plans,'shifts')),'handover plans');
+  if(has(handover,'custom'))check(handoverPlans.validCustom(handover.custom),'custom handover tasks');
   if(has(handover,'history'))check(all(handover.history,h=>record(h)&&string(h.text)&&Number.isFinite(Date.parse(h.date))),'handover history');
   if(has(handover,'drafts')){
    check(record(handover.drafts),'handover drafts');
    for(const [k,d] of Object.entries(handover.drafts)){
-    const definitions=handoverPlans.templates()[k.slice(11)];
-    check(dated.test(k)&&date(k.slice(0,10))&&record(d)&&string(d.info)&&Array.isArray(d.rows)&&d.rows.length===definitions.length&&
-     all(d.rows,(r,i)=>record(r)&&string(r.comment)&&string(r.context)&&all(r.status,v=>definitions[i].options.includes(v))&&
-      ids(r.status).length===r.status.length&&(r.status.length<2||definitions[i].multiple&&!r.status.includes('N/A'))),'handover draft');
+    check(dated.test(k)&&date(k.slice(0,10))&&handoverPlans.validDraft(k.slice(11),d),'handover draft');
    }
   }
   if(notifications.preferences!==undefined){
@@ -8481,7 +8715,10 @@ const backupData=(()=>{
   if(has(notes,'categories'))check(all(notes.categories,title),'note categories');
   if(has(notes,'noteDraft'))check(record(notes.noteDraft)&&string(notes.noteDraft.text),'note draft');
   if(has(notes,'noteEdits'))check(record(notes.noteEdits)&&Object.values(notes.noteEdits).every(d=>record(d)&&string(d.text)&&string(d.base)),'note edits');
-  for(const data of Object.values(figures))check(record(data)&&date(data.date),'sales update');
+  for(const [k,data] of Object.entries(figures)){
+   if(k==='times')check(all(data,time)&&data.length>0&&ids(data).length===data.length,'sales times');
+   else check(record(data)&&date(data.date),'sales update');
+  }
   return true;
  }
  // Match a stable identifier first. When different devices have generated
@@ -8730,7 +8967,15 @@ const backupData=(()=>{
   }
   if(selected.has('tasks'))taskData(hub,parts.tasks,merge,warnings);
   if(selected.has('handover')){
-   const {plans,drafts:incoming,history,legacy}=parts.handover;
+   const {plans,drafts:incoming,history,legacy,custom}=parts.handover;
+   if(custom){
+    const local=merge&&read(key.custom);
+    if(local){
+     check(handoverPlans.validCustom(local),'local custom handover tasks');
+     for(const type of ['Morning','Close'])custom[type]=join(local[type],custom[type],norm);
+    }
+    write(key.custom,custom);
+   }
    if(history)hub.handovers=join(merge?hub.handovers:[],history,row=>JSON.stringify([row.date,row.shift,row.text,row.savedAt]));
    if(plans&&Object.keys(plans).length){
     const current=read(key.plans,{});
@@ -8815,7 +9060,12 @@ const backupData=(()=>{
     write(key.area,current||w.area);
    }
   }
-  if(selected.has('sales'))for(const [k,v] of Object.entries(parts.sales))put(k,v);
+  if(selected.has('sales'))for(const [k,v] of Object.entries(parts.sales)){
+   if(k!=='times'){put(k,v);continue}
+   const local=merge?read(key.salesTimes,[]):[];
+   check(all(local,time),'local sales times');
+   write(key.salesTimes,ids([...local,...v]).sort());
+  }
   if(JSON.stringify(hub)!==before)write(key.hub,hub);
   return {writes,warnings:[...warnings]};
  }
@@ -8855,14 +9105,14 @@ const backupData=(()=>{
    employees:p=>[count(p.employees,'active'),count(p.inactiveEmployees,'inactive'),count(p.profiles,'rota profiles')],
    training:p=>[count(p.templates,'templates'),count(p.courses,'courses')],
    tasks:p=>[count(p.routineBook?.catalog||p.defaults,'routine tasks'),count(p.lists,'lists')],
-   handover:p=>[count(p.templates,'templates'),count(p.drafts,'drafts'),count(p.history,'saved')],
+   handover:p=>[count(p.templates,'templates'),count(p.custom&&[...p.custom.Morning,...p.custom.Close],'custom tasks'),count(p.drafts,'drafts'),count(p.history,'saved')],
    notifications:p=>[count(p.preferences,'apps'),count(p.rules?.categories,'notification types')],
    kpi:p=>[count(p.weeks,'weeks'),count(p.months,'months')],
    availability:p=>[count(p.current?.history,'records')],
    writeoffs:p=>[count(p.products,'products'),count(p.analysis?.history,'weeks')],
    rota:p=>[count(p.weeks,'weeks')],
    notes:p=>[count(p.categories,'categories'),count(p.notes,'notes')],
-   sales:p=>[count(p,'saved entries')]
+   sales:p=>[count(p.times,'times'),count(Object.keys(p).filter(salesDraft),'saved entries')]
   };
   return Object.fromEntries(Object.entries(categories).map(([k,p])=>[k,stats[k](p).filter(Boolean).join(' · ')||'Preferences']));
  }
@@ -8962,7 +9212,7 @@ const totalBackup=(()=>{
  }
  async function checkpoint(){
   if(!read(key)&&!Object.keys(rawState()).length)return;
-  const release='2.35';
+  const release='2.36';
   const content=capture(true);
   await vault(copies=>{
    const r=copies.get('baseline');
@@ -9483,7 +9733,7 @@ function checkOffline(){
  channel.port1.onmessage=({data})=>{
   if(!data?.ready)return finish(offlineHelp);
   // Do not reload an active editor when a worker takes control.
-  finish(data.release==='2.35'?'Ready offline':'Ready offline · Save your work and reload for the update.');
+  finish(data.release==='2.36'?'Ready offline':'Ready offline · Save your work and reload for the update.');
  };
  try{worker.postMessage('check-total',[channel.port2])}
  catch{finish(offlineHelp)}
