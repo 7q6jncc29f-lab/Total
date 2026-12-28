@@ -1,8 +1,8 @@
 const scope=self.registration.scope;
 const namespace='total-shell-'+new URL(scope).pathname+'-';
-const cacheName=namespace+'2.34-cf08ac2c4966';
+const cacheName=namespace+'2.35-de328b1239d5';
 const appURL=new URL('./index.html',scope).href;
-const files={"index.html":"sha256-zwisLElmucIfA41c8mltJhHHOmru58Zhb2BMISYTb30=","manifest.webmanifest":"sha256-OPeA5EmQwlFeRIZZ1kpZpRuWqcKrWrlcjvf8AFKSI88=","icon.png":"sha256-kodIhT1JeZaIvdQfSJFJqCW6IOWOntJB7WAb5Unx/D0=","total-32.png":"sha256-wG/TpxagqH9HxlICquEE9IUdRWl2BIw36VWFMkeGQ7o=","total-180.png":"sha256-BjABsF4uV6bGoXRt/K+urqzWzDsf+Migg6nBIlbEgOk=","total-192.png":"sha256-EQeqdVX9k1g25eY2OvnTSGle9w/s077ziD3KEJQH4xY="};
+const files={"index.html":"sha256-3jKLEjnV5dyksOFRMp4eB8DVDUY86otvEKGpHARNquA=","manifest.webmanifest":"sha256-OPeA5EmQwlFeRIZZ1kpZpRuWqcKrWrlcjvf8AFKSI88=","icon.png":"sha256-kodIhT1JeZaIvdQfSJFJqCW6IOWOntJB7WAb5Unx/D0=","total-32.png":"sha256-wG/TpxagqH9HxlICquEE9IUdRWl2BIw36VWFMkeGQ7o=","total-180.png":"sha256-BjABsF4uV6bGoXRt/K+urqzWzDsf+Migg6nBIlbEgOk=","total-192.png":"sha256-EQeqdVX9k1g25eY2OvnTSGle9w/s077ziD3KEJQH4xY="};
 const assets=Object.keys(files).map(p=>new URL(p,scope).href);
 async function refreshShell(cache){
  // A successful HTTP response can contain a maintenance page or a file
@@ -50,7 +50,7 @@ self.addEventListener('message',event=>{
    const matches=await Promise.all(assets.map(url=>cache.match(url)));
    ready=matches.every(response=>response?.ok);
   }catch{}
-  event.ports[0]?.postMessage(event.data==='check-total'?{ready,release:'2.34'}:
+  event.ports[0]?.postMessage(event.data==='check-total'?{ready,release:'2.35'}:
     ready?'offline-ready':'offline-incomplete');
  })());
 });
@@ -66,14 +66,40 @@ self.addEventListener('fetch',event=>{
   return await cache.match(resource)||fetch(event.request);
  })());
 });
+// Receipts are device-local, limited to the most recent 30 processed pushes.
+// A provider accepting a send request cannot create a successful receipt.
+function recordPush(entry){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('total-push-v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('log');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('log','readwrite'),store=tx.objectStore('log'),old=store.get('recent');
+   old.onsuccess=()=>store.put([entry,...(old.result||[])].slice(0,30),'recent');
+   tx.oncomplete=()=>{db.close();resolve()};
+   tx.onabort=()=>{db.close();reject(tx.error)};
+  };
+ });
+}
 self.addEventListener('push',event=>{
- let data={};try{data=event.data.json()}catch{}
+ let data={};try{data=event.data.json()||{}}catch{}
  let route='';try{route=new URL(data.url,scope).hash}catch{}
- if(!/^#(menu|rota|tool-[013]|training|tasks|handover|external-(6|7|8|9|10))$/.test(route))route='#menu';
- event.waitUntil(self.registration.showNotification(data.title||'Total reminder',{
-  body:data.body||'Open Total to check your shift.',icon:new URL('icon.png',scope).href,
-  tag:data.tag||'lidl-reminder',data:{route}
- }));
+ if(!/^#(menu|notifications|rota|tool-[013]|training|tasks|handover|external-(6|7|8|9|10))$/.test(route))route='#menu';
+ event.waitUntil((async()=>{
+  const test=data.tag==='lidl-test';
+  const title=test?'Total push test':'Total reminder';
+  await self.registration.showNotification(title,{
+   body:test?'Open Total to review this test.':'Open Total to review your reminder.',
+   icon:new URL('icon.png',scope).href,tag:data.tag||'lidl-reminder',data:{route}
+  });
+  if(!event.isTrusted)return;
+  const receipt=test&&typeof data.receipt==='string'&&/^[a-f0-9-]{36}$/.test(data.receipt)?data.receipt:null;
+  const entry={title:typeof data.title==='string'?data.title.slice(0,100):title,time:Date.now(),receipt};
+  await recordPush(entry).catch(()=>{});
+  for(const client of await clients.matchAll({type:'window'})){
+   if(client.url.startsWith(scope))client.postMessage({type:'total-push-received'});
+  }
+ })());
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();

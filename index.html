@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-wnHoHp9WQBsqYnr1v21Curmzj9wA+QTd7A38bB+N9+k=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-ihgNhc58dwwhZcRayJTfYMlX//fkBdZ9t4C14Q2TIAw=' 'sha256-lg0h1j8CTg8w6bvUN/V2R8841G7cruPopAFcZ84QcFM=' 'sha256-Gf83J2kYPSB03TOEBnN2FKgPaa/ZR4oKThep6DHDh98=' 'sha256-vJn+VGJv6db3I6NtTnslia/lNRrSe3+bs8nPV5Nz70M=' 'sha256-3ASsGJILBEfqyEJ9xfcutJngXL/D2MNQhjV4trQCmOw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' about:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https: blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -797,6 +797,22 @@ body:has(.reminders .rm-pending) #notice {
   }
   .reminders .rm-fields input[type="time"]:focus-visible { outline-offset: 0; }
 }
+.reminders .rm-connection > .rm-toggle{margin-bottom:.85rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+.reminders .rm-device{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1rem;margin:.8rem 0 0;padding:.8rem 1rem;border-radius:.85rem;background:var(--base);font-size:.87rem}
+.reminders .rm-device dt{color:var(--muted)}
+.reminders .rm-device dd{margin:0;text-align:right;font-weight:600}
+.reminders .rm-specific{padding-bottom:.5rem}
+.reminders .rm-topic,.reminders .rm-specific>.rm-toggle{border-top:1px solid var(--line)}
+.reminders .rm-specific .rm-toggle{font-weight:500;font-size:.9rem}
+.reminders .rm-topic .rm-fields{margin-top:0;align-items:end}
+.reminders .rm-topic #reminder-deadline-config{grid-template-columns:1fr;gap:.25rem}
+.reminders .rm-topic input[type=time]{max-width:100%}
+.reminders #reminder-history{max-height:16rem;overflow:auto}
+.reminders #reminder-history p{padding:.5rem 0}
+.reminders #reminder-weekday{margin-top:.35rem}
+.reminders #reminder-install-help{margin-top:.6rem}
+.reminders #reminder-quiet-hours{max-width:28rem}
+@media(max-width:380px){.reminders #reminder-quiet-hours{grid-template-columns:1fr}}
 
 /* Planner */
 @media(min-width:901px){.tile[data-app=rota]:not(.short):last-child:nth-child(3n+1){grid-column:1/-1;min-height:82px;padding-block:.8rem}}
@@ -1384,6 +1400,27 @@ dialog:has(.routine-actions) #editor>.row:first-child{margin-bottom:.7rem}
 }
 @media(max-height:430px){.tr-launch{position:static}}
 
+.bk{max-width:680px;margin:auto}
+.bk .panel{display:grid;gap:.75rem;min-width:0}
+.bk .panel>*{min-width:0;margin:0}
+.bk-title{display:flex;align-items:center;gap:.72rem}
+.bk .btn,#bkReminder{min-height:46px}
+.bk .btn:disabled{cursor:default}
+.bk select{width:100%;max-width:100%}
+.bk #bkStatus:not(:empty),#bkReminder{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:.6rem;background:var(--soft);padding:.9rem 1rem;border-radius:14px}
+.bk #bkStatus:not(:empty){position:sticky;z-index:4;top:calc(var(--top) + env(safe-area-inset-top));font-weight:600}
+.bk .bk-check{display:flex;align-items:flex-start;gap:.8rem;padding:.65rem 0;border-bottom:1px solid var(--line);font-weight:600;min-height:46px}
+.bk-check input{width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:var(--blue)}
+.bk .bk-warn{border:1px solid var(--bad);border-radius:12px;padding:.8rem;color:var(--bad)}
+.bk .bk-name{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.bk .plain{min-height:44px;justify-self:start}
+.bk .actions{align-items:stretch;flex-wrap:wrap}
+.bk .actions button{flex:auto;min-width:0}
+.bk #bkReviewError,.bk #bkWarnings{scroll-margin-block:8rem}
+.bk #bkReviewError:empty,.bk #bkWarnings:empty,.bk #bkPrevious:empty{display:none}
+.bk #bkPrevious .btn,.bk #bkBaseline{width:100%;margin-top:.7rem}
+#bkReminder{width:100%;color:var(--blue)}
+
 </style>
 </head>
 <body>
@@ -1622,12 +1659,12 @@ const setDefaults=()=>{
  db.size=['compact','normal','large'].includes(db.size)?db.size:'normal';
  db.theme=['dark','light','system'].includes(db.theme)?db.theme:'system';
 };
-try{const raw=localStorage.getItem(key);firstVisit=raw===null;const data=JSON.parse(raw);if(data&&typeof data==='object'&&!Array.isArray(data))db=data;else if(data!=null)failed=true}catch{failed=true}
+try{const raw=localStorage.getItem(key);firstVisit=raw===null;const data=JSON.parse(raw);if(data&&typeof data==='object'&&!Array.isArray(data))db=data;else if(!firstVisit)failed=true}catch{failed=true}
 setDefaults();
 // A preference or navigation save must never replace another tab’s work.
 // Missing drafts and backups must remain absent, even when another tab
 // previously had one. Only the collection fields need empty defaults.
-const partDefaults={training:[],lists:{},notes:[],handovers:[],links:[],backup:undefined,noteDraft:undefined,noteEdits:undefined};
+const partDefaults={store:'',size:'normal',theme:'system',phoneCamera:undefined,hiddenApps:{},order:[],recent:[],pinnedApps:[],training:[],lists:{},notes:[],handovers:[],links:[],backup:undefined,noteDraft:undefined,noteEdits:undefined};
 const savedParts=Object.fromEntries(Object.keys(partDefaults).map(part=>[part,JSON.stringify(db[part])]));
 // Opening a shift creates an empty entry. That alone is not an edit.
 const unchangedForm=(part,json)=>part!=='lists'?json:JSON.stringify(Object.entries(JSON.parse(json)).filter(([,s])=>s.r?.length||s.a?.length||s.note||s.draft!=null||s.routineDate||s.routineSetup||s.catalog||s.routinePending?.length||s.handoverDate).sort());
@@ -1638,7 +1675,7 @@ function storedHub(){
 }
 function save(){
  try{
-  if(failed)throw Error();
+  if(failed||!totalBackup.mayWrite())throw Error();
   const stored=storedHub(),out={...db},updated={};
   for(const part of Object.keys(partDefaults)){
    const next=JSON.stringify(db[part]),prior=savedParts[part];
@@ -1648,9 +1685,13 @@ function save(){
     out[part]=actual;
    }else updated[part]=next;
   }
+  // Keep unknown and future fields, including fields added by another tab.
+  for(const id of Object.keys(stored))if(!Object.hasOwn(partDefaults,id))out[id]=stored[id];
   localStorage.setItem(key,JSON.stringify(out));
   Object.assign(savedParts,updated);
-  $('saveWarning')?.remove();return true;
+  $('saveWarning')?.remove();
+  if(updated.lists!==undefined)window.totalPush?.changed();
+  return true;
  }catch{
   if(!$('saveWarning')){
    const warning=document.createElement('div');
@@ -1746,7 +1787,14 @@ function ordered(){
  return list.sort((a,b)=>Number(pinned(b))-Number(pinned(a))||index(a)-index(b));
 }
 function recent(id){
- db.recent=[id,...db.recent.filter(r=>r!==id)].slice(0,3);save();
+ // A second open window may have launched another app in the meantime.
+ try{
+  const list=storedHub().recent??[];
+  if(Array.isArray(list)){db.recent=list;savedParts.recent=JSON.stringify(list)}
+ }catch{return}
+ const previous=db.recent;
+ db.recent=[id,...previous.filter(r=>r!==id)].slice(0,3);
+ if(!save())db.recent=previous;
 }
 function badge(t){
  if(t.id==='mylidl')return '<svg class="link-logo" viewBox="0 0 60 60" aria-hidden="true"><use href="#lidl-logo"/></svg>';
@@ -1835,18 +1883,18 @@ function render(nav=false){
  $('lastTab').disabled=!last;
  $('lastTab').title=last?.name||'Open another app first';
  $('notesTab').classList.toggle('active',p==='notes');
- document.querySelector('.settings').classList.toggle('selected',['settings','arrange','links','notifications','add-remove','appearance','photo-storage','camera-options'].includes(p));
+ document.querySelector('.settings').classList.toggle('selected',['settings','backup','arrange','links','notifications','add-remove','appearance','photo-storage','camera-options'].includes(p));
  frames.forEach(frame=>frame.hidden=true);
  $('tools').hidden=true;app.hidden=false;document.body.classList.remove('in-tool');
  app.className='width inner';
  if(p==='apple-reminders'&&appleSync){appleSync.settings();return}
  if(tool&&p.startsWith('tool-')){showTool(tool);return}
- if(['settings','arrange','links','notifications','add-remove','appearance','photo-storage','camera-options'].includes(p)){settingsPage(p);return}
+ if(['settings','backup','arrange','links','notifications','add-remove','appearance','photo-storage','camera-options'].includes(p)){settingsPage(p);return}
  if(['tasks','training','handover','history'].includes(p)){workPage(p,nav);return}
  if(p==='notes'){notesPage();return}
  if(p==='sales'){salesPage();return}
  if(p==='rota'){rota.render();return}
- app.className='width';home();showPhotoWarning();
+ app.className='width';home();showPhotoWarning();totalBackup.reminder();
 }
 
 ;
@@ -1863,7 +1911,8 @@ function appearance(){
  frames.forEach(applyFrame);
 }
 function changeAppearance(key,value){
- db[key]=value;save();appearance();
+ if(!commit(key,()=>{db[key]=value}))return;
+ appearance();
  for(const button of app.querySelectorAll('[data-setting="'+key+'"] button')){
   button.setAttribute('aria-pressed',String(button.value===value));
  }
@@ -1872,15 +1921,14 @@ function choice(key,title,options){
  return '<div class="panel"><h2>'+title+'</h2><div class="segments" data-setting="'+key+'">'+Object.entries(options).map(([id,label])=>'<button value="'+id+'" aria-pressed="'+(db[key]===id)+'" data-do="appearance '+key+'">'+label+'</button>').join('')+'</div></div>';
 }
 function toggleVisibility(index,show){
- db.hiddenApps[catalog()[index].id]=!show;save();
+ if(!commit('hiddenApps',()=>{db.hiddenApps[catalog()[index].id]=!show}))render();
 }
 function setAllApps(show){
- for(const t of catalog())db.hiddenApps[t.id]=!show;
- save();
+ if(!commit('hiddenApps',()=>{for(const t of catalog())db.hiddenApps[t.id]=!show}))return;
  for(const toggle of app.querySelectorAll('input.switch'))toggle.checked=show;
 }
 function saveArrangement(item,action){
- save();render();
+ render();
  // Keyboard users should stay on the moved row, even at either end of a group.
  if(!action)return;
  const row=[...app.querySelectorAll('.arr-row')].find(r=>r.dataset.item===item.id);
@@ -1893,7 +1941,7 @@ function saveArrangement(item,action){
 }
 function pinApp(index,action){
  const t=catalog()[index];
- db.pinnedApps=pinned(t)?db.pinnedApps.filter(id=>id!==t.id):[...db.pinnedApps,t.id];
+ if(!commit('pinnedApps',()=>{db.pinnedApps=pinned(t)?db.pinnedApps.filter(id=>id!==t.id):[...db.pinnedApps,t.id]}))return;
  saveArrangement(t,action);
 }
 function appGroups(includeHidden=false){
@@ -1908,7 +1956,7 @@ function reorder(group,from,to,action){
  // Refill only the visible positions. Hidden apps keep their exact slots.
  let next=0;
  lists[group]=lists[group].map(t=>visible(t)?list[next++]:t);
- db.order=lists.flat().map(t=>t.id);
+ if(!commit('order',()=>{db.order=lists.flat().map(t=>t.id)}))return;
  saveArrangement(moved,action);
 }
 function addOrdering(){
@@ -1949,9 +1997,11 @@ function settingsPage(p){
  if(!cameraEnabled&&p==='camera-options'){
   history.replaceState(null,'','#settings');p='settings';
  }
+ if(p==='backup'){totalBackup.screen();return}
  if(p==='photo-storage'){photoSettings();return}
  const allApps=catalog();
  const options=[
+  ['backup','save','Backup & Restore','Settings, full copies and recovery'],
   ['photo-storage','cloud','Storage & Cache','Storage usage, photos and offline files'],
   ['add-remove','apps','Add / Remove','Choose which apps appear'],
   ['arrange','arrange','Arrange apps','Pin favourites and change the order'],
@@ -1963,7 +2013,7 @@ function settingsPage(p){
   ['store','store','Store number',db.store?'Store '+db.store:'Set your store number']
  ];
  if(p==='settings'){
-  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.34 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
+  app.innerHTML=section('Settings')+'<div class="panel stack">'+options.map(([id,symbol,title,desc])=>`<button class="list-line" data-do="${id==='store'?'storeEdit':'go '+id}"><span class="mini">${icon(symbol)}</span><span class="copy"><strong>${title}</strong><small>${esc(desc)}</small></span>${icon('next')}</button>`).join('')+'</div><div class="panel row">'+icon('cloud')+'<span class="copy"><strong class="offline">'+esc(offline)+'</strong><small>Total v2.35 · Saved floor plans work offline. Rota imports, website links and push reminders need internet access.</small></span></div>';
   return;
  }
  app.innerHTML=section(options.find(o=>o[0]===p)[2],'settings');
@@ -2309,6 +2359,7 @@ function setPhotoCleanup(){
   toggle.checked=false;return;
  }
  try{
+  if(!totalBackup.mayWrite())throw Error();
   if(toggle.checked)localStorage.setItem(cleanupKey,String(Date.now()));
   else localStorage.removeItem(cleanupKey);
   result.textContent=toggle.checked?'On · No photos will be removed in the first 5 days.':'Off · Photos will be kept.';
@@ -2318,7 +2369,7 @@ function setPhotoCleanup(){
 // images. A different tab's changes or an active editor defer cleanup.
 function cleanCompletedPhotos(){
  const now=Date.now(),since=cleanupSince();
- if(!since||now-since<fiveDays||failed||document.querySelector('dialog[open]'))return;
+ if(!totalBackup.mayWrite()||!since||now-since<fiveDays||failed||document.querySelector('dialog[open]'))return;
  try{
   const latest=storedHub();
   if(JSON.stringify(latest.lists)!==savedParts.lists)return;
@@ -2657,7 +2708,7 @@ function editTask(t,i=-1){
  const list=listFor(t),task=list[i],origin=shiftList().routineDate;
  modal(task?'Edit task':t==='t'?'Add training':t==='r'?'Add routine task':'Add task',
   '<label class="field">'+(t==='t'?'Course or follow-up':'Task')+'<textarea name="text" rows="3" autofocus required maxlength="4000">'+esc(task?.text)+'</textarea></label>'+
-  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+taskDeadlines.fields(task)+(!appleSync?'<small class="due-hint">Shown in To Do only. No phone alert.</small>':'')+statusFields(task)+
+  (task?.photo?'<img class="todo-image" id="savedPhoto" alt="To-do photo">':'')+taskDeadlines.fields(task)+(!appleSync?'<small class="due-hint">For phone alerts, set up Notifications.</small>':'')+statusFields(task)+
   (page()==='tasks'&&!task?.photo?'<button class="plain" type="button" id="scheduleExtra">'+icon('calendar')+'Set a schedule</button>':'')+
   '<div class="error" role="alert" id="extraAlert"></div>'+actions(task?'Save changes':'Add task',task?'<button type="button" class="plain danger" data-do="deleteTask '+t+' '+i+'">Delete</button>':''),data=>{
     const v=taskInfo(data);
@@ -3690,7 +3741,7 @@ const smartRoutines=(()=>{
    '<label class="field">Task<textarea name="text" rows="2" required maxlength="4000">'+esc(task?.text??prefill?.text)+'</textarea></label>'+
    (thisShift?taskDeadlines.fields(occurrence,'Deadline for this shift (optional)'):'')+
    taskDeadlines.defaults(task)+
-   '<small class="due-hint">The default time follows the shift date. A deadline for this shift overrides it.'+(!appleSync?' No phone alert.':'')+'</small>'+
+   '<small class="due-hint">The default time follows the shift date. A deadline for this shift overrides it.'+(!appleSync?' Configure phone alerts in Notifications.':'')+'</small>'+
    '<strong>Repeat on</strong>'+schedulePicker(slots)+'<small>Leave all days clear to keep this task in the bank. Changes apply to each selected shift.</small>'+
    statusFields(task||prefill)+alertBox+
    '<div class="actions routine-actions">'+(task?'<button type="button" class="plain danger" id="routineDelete">Delete</button>':'')+
@@ -3803,7 +3854,7 @@ const smartRoutines=(()=>{
     ((active||!catalog())&&list?.r.some(matches)))return false;
   return {routineSeen:active?stamp:undefined};
  }
- return {panel,preview,editCurrent,scheduleExtra,repeated,noteTarget,active:()=>!!catalog()&&shiftList().routineDate===date()};
+ return {defaults,panel,preview,editCurrent,scheduleExtra,repeated,noteTarget,active:()=>!!catalog()&&shiftList().routineDate===date()};
 })();
 
 ;
@@ -3859,12 +3910,13 @@ const handoverPlans=(()=>{
  }
  function store(draft){
   try{
-   if(localStorage.getItem(draft.key)!==draft.raw){
+   if(window.totalBackup?.mayWrite()===false||localStorage.getItem(draft.key)!==draft.raw){
     draft.error='Another window changed this handover. Copy any unsaved text before loading the saved version.';
    }else{
     const raw=JSON.stringify(draft.data);
     localStorage.setItem(draft.key,raw);
     draft.raw=raw;
+    window.totalPush?.changed();
     draft.error='';
     unsaved.delete(draft.key);
     return true;
@@ -4189,7 +4241,7 @@ const handoverPlans=(()=>{
  function shareFinished(){
   if(current&&page()==='handover'&&$('hoChecks')&&$('hoPublish')&&checkDay())update();
  }
- return {render,noteFields,addNote,refreshHistory,shareFinished};
+ return {templates:()=>JSON.parse(JSON.stringify(sets)),render,noteFields,addNote,refreshHistory,shareFinished};
 })();
 
 ;
@@ -4384,6 +4436,58 @@ const trainingExchange=(()=>{
 })();
 
 ;
+// One directory over the existing stores. Training owns course identities and
+// specialist categories. Rota owns payroll details, position and shift rules.
+// Reading the directory never creates people or rewrites a historical record.
+const employeeDirectory=(()=>{
+ const keys={training:'total.training.v1',rota:'lidl.rota.v1'};
+ const normal=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ const member=p=>p&&typeof p.id==='string'&&p.id&&typeof p.name==='string'&&p.name.trim();
+ function snapshot(key){
+  try{
+   const raw=localStorage.getItem(key),data=JSON.parse(raw);
+   return {data,unchanged:()=>localStorage.getItem(key)===raw};
+  }catch{return {data:null,unchanged:()=>false}}
+ }
+ function directory(training,rota){
+  const t=training?{data:training}:snapshot(keys.training);
+  const r=rota?{data:rota}:snapshot(keys.rota);
+  const team=(value)=>Array.isArray(value)?value.filter(member):[];
+  const profiles=team(r.data?.profiles).filter(p=>!p.unverified);
+  const employees=team(t.data?.employees),inactive=team(t.data?.inactiveEmployees);
+  const all=employees.concat(inactive);
+  const byEmployee=new Map(),byProfile=new Map();
+  const byId=new Map(profiles.map(p=>[p.id,p]));
+  // Prefer an explicit association. New colleagues picked from the other
+  // app share an ID. A similar spelling, OCR result or alias never links.
+  function link(e,p){
+   if(!p||byEmployee.has(e.id)||byProfile.has(p.id))return;
+   byEmployee.set(e.id,p);byProfile.set(p.id,e);
+  }
+  for(const e of all)if(e.rotaId)link(e,byId.get(e.rotaId));
+  for(const e of all)if(!e.separateRota&&!e.rotaId)link(e,byId.get(e.id));
+  // Older files use independent IDs. Offer a unique exact match for review
+  // in the employee editor. Never silently join records or infer roles.
+  function suggested(e){
+   if(!e||e.rotaId||e.separateRota||byEmployee.has(e.id))return;
+   const name=normal(e.name);
+   if(all.filter(other=>normal(other.name)===name).length!==1)return;
+   const choices=profiles.filter(p=>!byProfile.has(p.id)&&normal(p.name)===name);
+   if(choices.length===1)return choices[0];
+  }
+  const position=e=>byEmployee.get(e.id)?.role||e.position||'';
+  const current=employees.filter(e=>!byEmployee.get(e.id)?.leaving);
+  return {
+   all,employees,inactive,profiles,byEmployee,byProfile,current,position,suggested,
+   availableProfiles:profiles.filter(p=>!byProfile.has(p.id)),
+   availableEmployees:current.filter(e=>!byEmployee.has(e.id)&&!e.rotaId&&!e.separateRota),
+   unchanged:()=>{try{return (!r.unchanged||r.unchanged())&&(!t.unchanged||t.unchanged())}catch{return false}}
+  };
+ }
+ return {directory,normal};
+})();
+
+;
 // Training uses its own atomic snapshot. Neither opening Training nor importing
 // a WhatsApp list can change a rota profile, a hub setting or an older follow-up.
 const trainingApp=(()=>{
@@ -4406,9 +4510,9 @@ const trainingApp=(()=>{
  const remaining=c=>c.people.filter(p=>!p.done);
  const active=()=>state.courses.filter(c=>!c.archived);
  const completed=()=>state.courses.filter(c=>c.archived);
- const teamCount=role=>state.employees.filter(p=>!role||p.roles.includes(role)).length;
+ const teamCount=role=>directory.current.filter(p=>!role||p.roles.includes(role)).length;
  const validLabel=(s,max)=>typeof s==='string'&&!!s.trim()&&s.trim().length<=max&&!/[\r\n*\u0000-\u001f]/.test(s);
- let state,base,review,paste='',reviewBase;
+ let state,base,directory,review,paste='',reviewBase;
  function roster(data){
   if(data?.format!=='total-training-team-v1'||!Array.isArray(data.employees)||!data.employees.length||data.employees.length>2000)throw Error('Choose the private Training team file.');
   const seen=new Set();
@@ -4421,13 +4525,15 @@ const trainingApp=(()=>{
  function read(){
   base=localStorage.getItem(storeKey);
   if(base===null){
+   if(window.totalBackup?.mayWrite()===false)throw Error();
    const initial={version:1,employees:seed?roster(seed):[],initialised:!!seed,templates:templates.slice(),courses:[],undo:null};
    base=JSON.stringify(initial);
    localStorage.setItem(storeKey,base);
   }
   const s=JSON.parse(base);
   if(s?.version!==1||!Array.isArray(s.employees)||!Array.isArray(s.courses)||!Array.isArray(s.templates)||
-     s.employees.some(p=>typeof p.id!=='string'||!validLabel(p.name,100)||!Array.isArray(p.roles))||
+     (s.inactiveEmployees!=null&&!Array.isArray(s.inactiveEmployees))||
+     [...s.employees,...(s.inactiveEmployees||[])].some(p=>typeof p.id!=='string'||!validLabel(p.name,100)||!Array.isArray(p.roles))||
      s.templates.some(t=>!validLabel(t,160))||s.courses.some(c=>!c.id||!c.title||!c.deadline||!Array.isArray(c.people)||!c.people.length||c.people.some(p=>!p.id||!p.name)))throw Error();
   return s;
  }
@@ -4439,12 +4545,15 @@ const trainingApp=(()=>{
  function unchanged(){return localStorage.getItem(storeKey)===base}
  function saveTraining(change){
   try{
+   if(window.totalBackup?.mayWrite()===false)return warn('Restoring Total. Reopen Training when the restore finishes.');
    if(!unchanged())return warn('Training changed in another window. Reopen this screen to use the latest records.');
    const next=JSON.parse(base);
    change(next);
    const raw=JSON.stringify(next);
    localStorage.setItem(storeKey,raw);
-   base=raw;state=next;return true;
+   base=raw;state=next;directory=employeeDirectory.directory(state);
+   try{window.totalPush?.changed()}catch{} // A scheduling issue cannot undo an already saved record.
+   return true;
   }catch(err){
    return warn(err instanceof DOMException?'Training was not saved. Check available storage and try again.':err.message||'Could not save training.');
   }
@@ -4457,7 +4566,7 @@ const trainingApp=(()=>{
  }
  function home(){
   const overdue=active().filter(c=>due(c)<0&&remaining(c).length).length;
-  const stats=[['Active',active().length],['Overdue',overdue],['Employees',state.employees.length],['Completed',completed().length]];
+  const stats=[['Active',active().length],['Overdue',overdue],['Employees',directory.current.length],['Completed',completed().length]];
   show(section('Training')+
    '<section class="tr-summary" aria-label="Training overview">'+stats.map(([label,value])=>'<div'+(label==='Overdue'&&value?' class="danger"':'')+'><strong>'+value+'</strong><span>'+label+'</span></div>').join('')+'</section>'+
    btn('new','New training','plus','btn primary tr-start')+
@@ -4465,30 +4574,50 @@ const trainingApp=(()=>{
    row('active','Active training','tasks','Update progress, publish or import')+
    row('archive','Completed training','history','Course history')+
    row('team','Manage employees','team','Names and specialist roles')+'</section>'+
-   (!state.initialised?setup():'')+
+   (needsSetup()?setup():'')+
    (db.training.length?'<section class="panel stack">'+row('previous','Previous follow-ups','note',db.training.length+' saved before the course update')+'</section>':'')+errorBox);
  }
+ const needsSetup=()=>!state.initialised&&!directory.all.length;
  function setup(){
   return '<div class="panel tr-setup"><strong>Set up your team</strong><small>Load your private Training team file once on this device, or add employees in Manage employees.</small>'+
    btn('setup','Load team file','file')+'<input hidden type="file" id="trFile" accept=".json,application/json"></div>';
  }
  async function loadTeam(input){
   const file=input.files[0],snapshot=base;
-  if(!file||state.initialised)return;
+  if(!file||!needsSetup())return;
   input.value='';
   try{
    if(file.size>500000||!file.name.toLowerCase().endsWith('.json'))throw Error('Choose a Training team JSON file under 500 KB.');
    const rows=roster(JSON.parse(await file.text()));
-   if(!input.isConnected||base!==snapshot||state.initialised)return;
+   if(!input.isConnected||base!==snapshot||!needsSetup())return;
    if(!confirm('Set up Training with '+rows.length+' employees on this device?'))return;
    if(saveTraining(s=>{s.employees=rows;s.initialised=true})){render();msg('Training team saved')}
   }catch(err){warn(err instanceof SyntaxError?'The file is not valid JSON. Choose the Training team file.':err.message)}
  }
  function team(){
+  const list=records=>'<div class="panel stack">'+records.map(p=>{
+   const linked=directory.byEmployee.get(p.id);
+   const detail=[directory.position(p),...p.roles,linked?.leaving?'Leaving on Rota':linked?'Linked to Rota':p.rotaId?'Rota profile unavailable':''].filter(Boolean);
+   return row('employee/'+p.id,p.name,'',detail.join(' · ')||'No specialist categories');
+  }).join('')+'</div>';
+  const inactive=directory.all.filter(p=>!directory.current.includes(p));
   show(heading('Manage employees')+errorBox+btn('employee','Add employee','plus','btn primary tr-start')+
-   (!state.initialised?setup():'')+
+   (needsSetup()?setup():'')+btn('requirements','Position requirements','training','plain')+
    '<div class="tr-totals">'+['',...roles].map(r=>'<span>'+text(r||'All employees')+' <b>'+teamCount(r)+'</b></span>').join('')+'</div>'+
-   (state.employees.length?'<div class="panel stack">'+state.employees.map(p=>row('employee/'+p.id,p.name,'',p.roles.join(' · ')||'No specialist categories')).join('')+'</div>':''));
+   (directory.current.length?list(directory.current):'')+
+   (inactive.length?'<details class="panel"><summary>Inactive · '+inactive.length+'</summary><small>These colleagues keep their course history and are excluded from new courses.</small>'+list(inactive)+'</details>':''));
+ }
+ function positionRequirements(){
+  const saved=state.positionRequirements||{};
+  const positions=[...new Set(['CA','ShM','DSM','SM',...directory.all.map(directory.position),...Object.keys(saved)].filter(Boolean))];
+  modal('Position requirements','<p>Record the training needed for each position. Launch courses separately to track completion.</p>'+
+   positions.map((name,i)=>'<label class="field">'+text(name)+'<textarea rows="2" name="req'+i+'" maxlength="2000">'+text(Object.hasOwn(saved,name)?saved[name]:'')+'</textarea></label>').join('')+
+   modalError+actions('Save'),data=>{
+    if(!saveTraining(s=>{
+     s.positionRequirements=Object.fromEntries(positions.map((name,i)=>[name,data.get('req'+i).trim()]).filter(([,v])=>v));
+    }))return;
+    dlg.close();team();
+   });
  }
  function roleInputs(checked,counts){
   return '<fieldset class="tr-group"><legend>Specialist categories</legend><div class="tr-roles">'+(counts?['All employees',...roles]:roles).map((r,i)=>
@@ -4496,30 +4625,84 @@ const trainingApp=(()=>{
  }
  const modalError='<div class="tr-error" id="trModalError" role="alert"></div>';
  function employee(id){
-  const original=state.employees.find(p=>p.id===id);
-  modal(original?'Edit employee':'Add employee',
+  const original=directory.all.find(p=>p.id===id);
+  const inactive=original&&directory.inactive.includes(original);
+  const linked=directory.byEmployee.get(id),suggestion=directory.suggested(original);
+  const available=[...(linked?[linked]:[]),...directory.availableProfiles];
+  const options=available.map(p=>'<option value="'+esc(p.id)+'"'+(p===linked?' selected':'')+'>'+text(p.name)+' · '+text(p.role)+(p.leaving?' · Leaving':'')+'</option>').join('');
+  const source=available.length||original?.rotaId?'<label class="field">Rota profile<select name="rotaId">'+
+   (original?.rotaId&&!linked?'<option selected value="'+esc(original.rotaId)+'">Keep unavailable profile link</option>':'')+
+   '<option value="">No link</option>'+options+'</select></label>'+
+   (suggestion?'<small>There is a rota profile named '+text(suggestion.name)+'. Select it above if it is the same person.</small>':''):'';
+  modal(original?'Edit employee':'Add employee',source+
    '<label class="field">Employee name<input name="name" maxlength="100" autocomplete="off" required value="'+esc(original?.name)+'"></label>'+
-   roleInputs(original?.roles||[],false)+modalError+actions(original?'Save changes':'Add employee',original?'<button type="button" class="plain danger" id="trRemove">Remove</button>':''),data=>{
+   '<label class="field">Position<input name="position" maxlength="100" autocomplete="off" value="'+esc(original?.position)+'" placeholder="Optional"></label>'+
+   '<small id="trLinkInfo"></small>'+
+   '<label class="option"><input type="checkbox" name="active" '+(inactive?'':'checked')+'>Active for new training</label>'+
+   roleInputs(original?.roles||[],false)+
+   '<details><summary>Training requirements</summary><small id="trPositionInfo"></small><label class="field">Individual requirements<textarea name="requirements" rows="3" maxlength="2000">'+text(original?.requirements)+'</textarea></label></details>'+
+   modalError+actions(original?'Save changes':'Add employee',original&&!inactive?'<button type="button" class="plain danger" id="trRemove">Remove</button>':''),data=>{
     const name=data.get('name').trim(),selected=data.getAll('roles');
+    const profile=available.find(p=>p.id===data.get('rotaId'));
+    const activeForTraining=profile?.leaving?activePreference:data.has('active');
+    const position=data.get('position').trim(),requirements=data.get('requirements').trim();
     if(!validLabel(name,100))return warn('Enter a name without asterisks.');
-    if(state.employees.some(p=>p.id!==id&&normal(p.name)===normal(name)))return warn('Use a distinct name for each employee.');
+    if(position&&(!validLabel(position,100)||['__proto__','constructor','prototype'].includes(position)))return warn('Choose another position name.');
+    if(!directory.unchanged())return warn('The rota changed. Reopen Manage employees to check the latest details.');
+    if(directory.all.some(p=>p.id!==id&&normal(p.name)===normal(name)))return warn('This name already exists. Check active and inactive employees.');
     if(original&&active().some(c=>c.people.some(p=>p.id===id)&&c.people.some(p=>p.id!==id&&normal(p.name)===normal(name))))return warn('This name already belongs to someone on the same course.');
     if(!saveTraining(s=>{
      s.initialised=true;
-     if(original){
-      const old=s.employees.find(p=>p.id===id);
-      old.name=name;old.roles=selected;
-      for(const c of s.courses.filter(c=>!c.archived)){
-       const p=c.people.find(p=>p.id===id);
-       if(p)p.name=name;
-      }
-     }else s.employees.push({id:uid(),name,roles:selected});
+     const reusable=profile&&!directory.all.some(p=>p.id===profile.id)&&!s.courses.some(c=>c.people.some(p=>p.id===profile.id));
+     const old=original?{...original}:{id:reusable?profile.id:uid()};
+     old.name=name;old.roles=selected;
+     if(profile){
+      old.rotaId=profile.id;delete old.separateRota;
+     }else if(!data.get('rotaId')){
+      if(old.rotaId||linked)old.separateRota=true;
+      delete old.rotaId;
+      if(position)old.position=position;else delete old.position;
+     }
+     if(requirements)old.requirements=requirements;else delete old.requirements;
+     const dest=activeForTraining?'employees':'inactiveEmployees',other=activeForTraining?'inactiveEmployees':'employees';
+     const list=s[dest]??=[],index=list.findIndex(p=>p.id===old.id);
+     if(index===-1)list.push(old);else list[index]=old;
+     if(s[other])s[other]=s[other].filter(p=>p.id!==old.id);
+     if(original)for(const c of s.courses.filter(c=>!c.archived)){
+      const p=c.people.find(p=>p.id===id);
+      if(p)p.name=name;
+     }
     }))return;
     dlg.close();team();
    });
-  if(original)$('trRemove').onclick=()=>{
-   if(!confirm('Remove '+original.name+' from the current team? Existing course records will be kept.'))return;
-   if(saveTraining(s=>{s.employees=s.employees.filter(p=>p.id!==id)})){dlg.close();team()}
+  const fields=$('editor').elements;
+  let unlinked=original?.position||'',lastName='',activePreference=!inactive;
+  const requirements=()=>{
+   const position=fields.position.value.trim(),rules=state.positionRequirements||{};
+   $('trPositionInfo').textContent=Object.hasOwn(rules,position)?position+' · '+rules[position]:'';
+  };
+  const refresh=()=>{
+   const profile=available.find(p=>p.id===fields.rotaId?.value);
+   if(!fields.position.readOnly)unlinked=fields.position.value;
+   fields.position.readOnly=!!profile;
+   fields.position.value=profile?profile.role:unlinked;
+   if(!original&&(!fields.name.value||fields.name.value===lastName))fields.name.value=profile?.name||'';
+   lastName=profile?.name||'';
+   if(!fields.active.disabled)activePreference=fields.active.checked;
+   fields.active.disabled=!!profile?.leaving;
+   fields.active.checked=activePreference&&!profile?.leaving;
+   $('trLinkInfo').textContent=profile?(profile.leaving?'Marked as leaving on Rota. Excluded from new courses.':'Position comes from Rota. Choose the specialist categories separately.'):'';
+   requirements();
+  };
+  if(fields.rotaId)fields.rotaId.onchange=refresh;
+  fields.position.oninput=requirements;
+  refresh();
+  if(original&&!inactive)$('trRemove').onclick=()=>{
+   if(!confirm('Move '+original.name+' to Inactive? Existing course records will be kept.'))return;
+   if(saveTraining(s=>{
+    (s.inactiveEmployees??=[]).push(s.employees.find(p=>p.id===id));
+    s.employees=s.employees.filter(p=>p.id!==id);
+   })){dlg.close();team()}
   };
  }
  function catalogue(){
@@ -4536,15 +4719,15 @@ const trainingApp=(()=>{
  function newCourse(index){
   const template=index!==undefined?state.templates[index]:null;
   const title=template||'';
-  if(!state.employees.length){
-   show(heading('New training',template?'templates':'')+'<div class="panel"><p>Add employees before launching a course.</p>'+btn('team','Manage employees','team','btn primary')+'</div>'+(!state.initialised?setup():'')+errorBox);return;
+  if(!directory.current.length){
+   show(heading('New training',template?'templates':'')+'<div class="panel"><p>Add active employees before launching a course.</p>'+btn('team','Manage employees','team','btn primary')+'</div>'+(needsSetup()?setup():'')+errorBox);return;
   }
   show(heading('New training',template?'templates':'')+
    '<form id="trNew"><div class="panel tr-fields"><label class="field">Training title<input required name="title" maxlength="160" autocomplete="off" value="'+esc(title)+'"'+(template?' readonly':'')+'></label>'+
    '<label class="field">Instructions <span>(optional)</span><textarea name="instructions" maxlength="4000" rows="2"></textarea></label>'+
    '<label class="field">Completion deadline<input type="date" name="deadline" min="0001-01-01" max="9999-12-31" required></label></div>'+
    '<div class="panel">'+roleInputs(template?['All employees']:[],true)+'<small>Select categories, then adjust individual names below.</small></div>'+
-   '<div class="panel stack"><h2 class="tr-people">Employees</h2>'+state.employees.map(p=>'<label class="list-line tr-person"><input type="checkbox" name="people" value="'+esc(p.id)+'"'+(template?' checked':'')+'><span class="copy"><strong>'+text(p.name)+'</strong><small>'+text(p.roles.join(' · '))+'</small></span></label>').join('')+'</div>'+
+   '<div class="panel stack"><h2 class="tr-people">Employees</h2>'+directory.current.map(p=>'<label class="list-line tr-person"><input type="checkbox" name="people" value="'+esc(p.id)+'"'+(template?' checked':'')+'><span class="copy"><strong>'+text(p.name)+'</strong><small>'+text(p.roles.join(' · '))+'</small></span></label>').join('')+'</div>'+
    '<div class="tr-launch">'+errorBox+'<strong id="trCount" aria-live="polite"></strong><button class="btn primary">Launch course</button></div></form>');
   const form=$('trNew'),staff=[...form.querySelectorAll('[name=people]')];
   const updateCount=()=>{$('trCount').textContent=staff.filter(i=>i.checked).length+' selected'};
@@ -4555,7 +4738,7 @@ const trainingApp=(()=>{
     if(e.target===boxes[0])boxes.slice(1).forEach(b=>b.checked=false);
     else boxes[0].checked=false;
     const cats=boxes.filter(b=>b.checked).map(b=>b.value);
-    staff.forEach((box,i)=>box.checked=cats.includes('All employees')||state.employees[i].roles.some(r=>cats.includes(r)));
+    staff.forEach((box,i)=>box.checked=cats.includes('All employees')||directory.current[i].roles.some(r=>cats.includes(r)));
    }
    updateCount();
   };
@@ -4566,7 +4749,8 @@ const trainingApp=(()=>{
    if(!/^\d{4}-\d\d-\d\d$/.test(deadline)||!Number.isFinite(Date.parse(deadline)))return warn('Choose a completion deadline.');
    if(!ids.size)return warn('Select at least one employee.');
    if(active().some(c=>courseName(c.title)===courseName(title)))return warn('This course is already active. Archive the completed course before launching it again.');
-   const people=state.employees.filter(p=>ids.has(p.id)).map(({id,name})=>({id,name,done:false,completedAt:null}));
+   if(!directory.unchanged())return warn('The rota changed. Reopen this course form to check the team.');
+   const people=directory.current.filter(p=>ids.has(p.id)).map(({id,name})=>({id,name,done:false,completedAt:null}));
    const course={id:uid(),title,deadline,people,instructions:fd.get('instructions').trim(),archived:false,createdAt:Date.now()};
    if(saveTraining(s=>s.courses.push(course)))nav('active');
   };
@@ -4686,7 +4870,7 @@ const trainingApp=(()=>{
  }
  function render(){
   try{
-   state=read();
+   state=read();directory=employeeDirectory.directory(state);
    const [,screen,id]=page().split('/');
    switch(screen){
     case 'templates':return catalogue();
@@ -4714,6 +4898,7 @@ const trainingApp=(()=>{
    case 'retry':return render();
    case 'setup':return $('trFile').click();
    case 'employee':return employee(id);
+   case 'requirements':return positionRequirements();
    case 'template':return addTemplate();
    case 'complete':return archiveCourse(id);
    case 'publish':case 'copy':return publish(id,button,action==='copy');
@@ -4735,7 +4920,8 @@ const trainingApp=(()=>{
 })();
 
 ;
-const noteTypes=['General note','Delivery','Equipment','Staffing','Other'];
+const noteTypes=[...new Set(['General note','Delivery','Equipment','Staffing','Other',
+ ...(Array.isArray(db.noteCategories)?db.noteCategories.filter(t=>typeof t==='string'&&t.trim()):[])])];
 let searchNotes='';
 const noteChanged='This note changed or was deleted in another tab. Keep any edits, then close and reopen Notes.';
 const editKey=note=>note.id?'id:'+note.id:'legacy:'+note.createdAt+':'+note.text;
@@ -4967,7 +5153,7 @@ function revealReminderField(field, savebar) {
 // Find the next real London minute, including on UK clock-change days.
 // Try BST first so the repeated autumn hour counts only once.
 function nextReminder(settings, names, now = Date.now()) {
-  if (settings.muteUntil === -1) return '';
+  if (settings.muteUntil === -1 || settings.rules?.enabled===false) return '';
   const earliest = Math.max(now, settings.muteUntil || 0);
   const zone = 'Europe/London';
   const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -4980,7 +5166,7 @@ function nextReminder(settings, names, now = Date.now()) {
   for (let day = firstDay; day <= firstDay + 2 * 86400000 && !candidates.length; day += 86400000) {
     for (const [id, name] of Object.entries(names)) {
       const entry = settings.preferences?.[id];
-      if (!entry?.enabled || entry.start === entry.end) continue;
+      if (!entry?.enabled || settings.rules?.windows?.[id]===false || entry.start === entry.end) continue;
       for (const kind of ['start', 'end']) {
         const time = entry[kind];
         if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) continue;
@@ -4988,7 +5174,7 @@ function nextReminder(settings, names, now = Date.now()) {
         for (const instant of [wall - 3600000, wall]) {
           const local = parts(instant);
           if (date(local) !== day || local.hour + ':' + local.minute !== time) continue;
-          if (instant > now && instant >= earliest) {
+          if (instant > now && instant >= earliest && !globalThis.totalPush?.quietAt(settings,instant)) {
             candidates.push({ instant, day, time, name: name + (kind === 'start' ? ' starts' : ' deadline') });
           }
           break;
@@ -5025,11 +5211,16 @@ function renderNotifications(container) {
     return;
   }
 
+  const push=window.totalPush;
+  const rules=push.cleanRules(saved.rules);
+  const installed=matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const root = document.createElement('div');
   root.className = 'reminders';
   root.innerHTML = `
     <fieldset class="rm-editor" aria-label="Notification settings">
       <div class="rm-panel rm-connection">
+        <label class="rm-toggle"><span>Enable reminders</span><input id="reminder-global" type="checkbox" role="switch"></label>
         <div class="rm-line">
           <span class="rm-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -5041,15 +5232,23 @@ function renderNotifications(container) {
         <div class="rm-status" id="reminder-next" role="status"></div>
         <button type="button" class="btn primary" id="reminder-activate" hidden>Save and activate</button>
         <button type="button" class="btn" id="reminder-discard" hidden>Discard changes</button>
+        <div class="rm-status" id="reminder-remote" role="status"></div>
+        <dl class="rm-device">
+          <dt>Web Push</dt><dd id="reminder-compat"></dd>
+          <dt>Home Screen</dt><dd id="reminder-install"></dd>
+          <dt>Permission</dt><dd id="reminder-permission"></dd>
+          <dt>Subscription</dt><dd id="reminder-sub"></dd>
+        </dl>
+        <p id="reminder-install-help" hidden></p>
         <div class="rm-tests">
-          <button type="button" class="btn" id="reminder-local-test">Test on this device</button>
-          <button type="button" class="btn" id="reminder-test">Test push service</button>
+          <button type="button" class="btn" id="reminder-local-test">Check device alerts</button>
+          <button type="button" class="btn" id="reminder-test">Send test push</button>
         </div>
         <p id="reminder-test-hint"></p>
         <div class="rm-status" id="reminder-test-status" role="status"></div>
         <p id="reminder-last-test"></p>
         <details id="reminder-setup">
-          <summary>Notification service</summary>
+          <summary>Set up phone notifications</summary>
           <p id="reminder-help"></p>
           <div class="rm-fields">
             <label>Service address<input id="reminder-server" type="url" placeholder="https://your-service.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -5058,6 +5257,12 @@ function renderNotifications(container) {
           <button type="button" class="btn primary" id="reminder-connect">Connect and save</button>
         </details>
         <div class="rm-status" id="reminder-connection-status" role="status"></div>
+        <details><summary>Troubleshoot notifications</summary>
+          <p>Use a Home Screen web app on iPhone with iOS 16.4 or later. Check notification permission, Focus or Do Not Disturb, and internet access. On Android, check browser notifications and battery settings.</p>
+          <p>Check device alerts only tests this browser. To test delivery while Total is closed, connect your service and tap Send test push. A provider acknowledgement alone cannot prove delivery. A receipt confirms the device processed a push. Check the lock screen separately.</p>
+          <p>Saved changes sync when Total is open online. Reopen it after working offline. A notification already in transit can still arrive.</p>
+        </details>
+        <details><summary>Recent push notifications</summary><div id="reminder-history"></div></details>
       </div>
       <div class="rm-panel rm-calendar">
         <button type="button" class="btn" id="reminder-calendar">Export to calendar</button>
@@ -5074,6 +5279,16 @@ function renderNotifications(container) {
         </select>
       </div>
       <section class="rm-panel">
+        <label class="rm-toggle"><span>Quiet hours</span>
+          <input id="reminder-quiet" type="checkbox" role="switch">
+        </label>
+        <div class="rm-fields" id="reminder-quiet-hours">
+          <label>From<input id="reminder-from" type="time" required></label>
+          <label>Until<input id="reminder-to" type="time" required></label>
+        </div>
+        <p>London time. Scheduled alerts in these hours are skipped.</p>
+      </section>
+      <section class="rm-panel">
         <label class="rm-toggle">
           <span>Rota checks</span>
           <input type="checkbox" role="switch" id="reminder-rota-enabled" aria-label="Rota notifications">
@@ -5081,8 +5296,8 @@ function renderNotifications(container) {
         <p>Alert this device if a saved rota needs review. Weekly checks stay visible in Rota.</p>
       </section>
       <div class="rm-schedule">
-        <h2>Daily reminders</h2>
-        <p>Choose a start and a deadline for each app. Both times repeat daily in London time.</p>
+        <h2>Reminders by app</h2>
+        <p>Turn on an app to choose its alerts. Daily windows send one start and one end reminder. Times follow London clock changes. Task deadlines use the time saved on your device.</p>
       </div>
       <div id="reminder-apps"></div>
       <div class="rm-actions">
@@ -5100,6 +5315,20 @@ function renderNotifications(container) {
   const isMuted = () => saved.muteUntil === -1 || saved.muteUntil > Date.now();
   const savebar = root.querySelector('.rm-savebar');
 
+  const extras=[];
+  const toggleHTML=(id,title)=>`<label class="rm-toggle"><span>${title}</span><input id="reminder-${id}" type="checkbox" role="switch"></label>`;
+  el('global').checked=!!saved.preferences&&rules.enabled;
+  el('quiet').checked=rules.quiet;
+  el('from').value=rules.from;el('to').value=rules.to;
+  const updateQuiet=()=>el('quiet-hours').hidden=!el('quiet').checked;
+  el('quiet').onchange=updateQuiet;updateQuiet();
+  el('compat').textContent=supported?'Supported':'Unavailable';
+  el('install').textContent=installed?'Launched from app':'Browser tab';
+  el('install-help').hidden=!(apple&&!installed);
+  el('install-help').textContent=phoneHelp;
+  el('remote').textContent=push.status;
+  push.history();
+  push.changed();
   for (const [id, name] of Object.entries(apps)) {
     const card = document.createElement('section');
     card.className = 'rm-panel rm-app';
@@ -5109,24 +5338,47 @@ function renderNotifications(container) {
         <span id="reminder-${id}-label">${name}</span>
         <input type="checkbox" role="switch" id="reminder-${id}-enabled" aria-label="${name} notifications">
       </label>
+      <div class="rm-specific" id="reminder-${id}-specific">
+       ${push.appIds.includes(id)?toggleHTML(id+'-window',id==='availability'?'Availability check window':'Daily start and end'):''}
       <div id="reminder-${id}-times" class="rm-fields">
         <label>Starts<input id="reminder-${id}-start" type="time" required aria-label="${name} start"></label>
         <label>Ends<input id="reminder-${id}-end" type="time" required aria-label="${name} end"></label>
       </div>
-      <p id="reminder-${id}-hint" hidden>Ends the following day.</p>`;
+      <p id="reminder-${id}-hint" hidden>Ends the following day.</p>
+      ${push.categories.filter(c=>c[0]===id).map(([,kind,label,time])=>`
+       <div class="rm-topic">${toggleHTML(kind,label)}
+       <div class="rm-fields" id="reminder-${kind}-config">
+       ${time?`<label>Time<input type="time" required aria-label="${label} time" id="reminder-${kind}-time"></label>`:
+          '<label>Minutes before deadline<input type="text" id="reminder-intervals" maxlength="55" placeholder="30, 10, 5"></label><small>Use up to eight different values between 1 and 1,440, separated by commas.</small>'}
+       ${kind==='weekly'?'<label>Day<select id="reminder-weekday">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>':''}
+       ${kind==='handoverDue'?'<small>Morning before 14:00, Close from 14:00.</small>':''}
+       ${kind==='analysisOpen'?'<small>Checks the weekly analysis day for a published report.</small>':''}
+       </div></div>`).join('')}
+      </div>`;
     el('apps').append(card);
+    const categories=push.categories.filter(c=>c[0]===id);
+    const windowToggle=el(id+'-window');
+    if(windowToggle)windowToggle.checked=rules.windows[id];
+    for(const [,kind,,time] of categories){
+      el(kind).checked=rules.categories[kind].enabled || (kind==='deadline'&&!saved.rules);
+      if(time)el(kind+'-time').value=rules.categories[kind].time;
+    }
+    if(id==='tasks')el('intervals').value=rules.intervals.join(', ');
+    if(id==='writeoffs')el('weekday').value=String(rules.weekday);
     const pref = saved.preferences?.[id];
     const toggle = el(id + '-enabled'), start = el(id + '-start'), end = el(id + '-end');
     toggle.checked = Boolean(pref?.enabled);
     start.defaultValue = pref?.start || (id === 'availability' ? '10:30' : '08:00');
     end.defaultValue = pref?.end || (id === 'availability' ? '11:30' : '09:00');
     const update = () => {
-      if (!toggle.checked) {
+      if (!toggle.checked || windowToggle?.checked===false) {
         if (!start.value) start.value = start.defaultValue;
         if (!end.value) end.value = end.defaultValue;
       }
-      el(id + '-times').hidden = !toggle.checked;
-      el(id + '-hint').hidden = !toggle.checked || !end.value || start.value <= end.value;
+      el(id+'-specific').hidden=!toggle.checked;
+      el(id+'-times').hidden=!toggle.checked||windowToggle?.checked===false;
+      for(const [,kind] of categories)el(kind+'-config').hidden=!el(kind).checked;
+      el(id + '-hint').hidden = el(id+'-times').hidden || !end.value || start.value <= end.value;
     };
     card.oninput = card.onchange = update;
     update();
@@ -5138,7 +5390,7 @@ function renderNotifications(container) {
   el('rota-enabled').checked = rotaOn();
   const testKey = 'lidl.reminder-test.v1';
   const draftKey = 'lidl.reminder-draft.v1';
-  const activeFields = [el('mute'),el('rota-enabled'),...root.querySelectorAll('.rm-app input')];
+  const activeFields = [el('mute'),el('rota-enabled'),el('global'),el('quiet'),el('from'),el('to'),...root.querySelectorAll('.rm-app input,.rm-app select')];
   const values = () => activeFields.map(f => f.type === 'checkbox' ? f.checked : f.value);
   let baseline, refreshTimer, generation = 0;
   let delivery = connected() ? 'checking' : 'local';
@@ -5167,7 +5419,8 @@ function renderNotifications(container) {
     const fresh = !saved.preferences;
     const dirty = savebar.classList.contains('rm-pending');
     const muted = isMuted();
-    const none = !hasTimes(saved.preferences) && !rotaOn();
+    const off=saved.rules?.enabled===false;
+    const none = off || (!hasTimes(saved.preferences) && !rotaOn());
     const repair = active && delivery === 'expired';
     const state = {
       checking: 'Checking phone alerts…', local:'In-app reminders', offline:'Offline · in-app reminders',
@@ -5177,7 +5430,7 @@ function renderNotifications(container) {
       : 'Muted until ' + new Date(saved.muteUntil).toLocaleString('en-GB', { timeZone:zone, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' (London).';
     const mode = delivery === 'push' ? 'Phone alerts need internet access.'
       : delivery === 'checking' ? '' : 'Daily alerts run while Total is open and visible.';
-    el('state').textContent = fresh ? 'Reminders are off' : state[delivery];
+    el('state').textContent = fresh || none ? 'Reminders are off' : state[delivery];
     el('summary').textContent = [
       fresh ? (dirty ? 'Save your changes to start.' : 'Start with KPI 08:00–09:00, Availability 10:30–11:30 and Rota checks, or choose below.')
         : muted ? until : none ? 'All reminders are off.' : !hasTimes(saved.preferences) ? 'Only Rota checks are on.' : '',
@@ -5187,12 +5440,14 @@ function renderNotifications(container) {
     el('activate').hidden = !fresh || dirty;
     el('discard').hidden = !dirty;
     el('disable-hint').textContent = (active ? 'Disconnects phone alerts. ' : '') + 'Keeps saved times. Calendar events stay active.';
-    el('test').hidden = !active;
-    el('test').disabled = delivery !== 'push';
+    el('test').hidden = false;
+    el('permission').textContent=canNotify?Notification.permission:'Unavailable';
+    el('sub').textContent=active?(delivery==='push'?'Connected':delivery==='expired'?'Missing':delivery==='checking'?'Checking':'Unverified'):'Not connected';
+    el('test').disabled = !active || delivery !== 'push';
     el('test-hint').textContent = !canNotify ? phoneHelp
       : Notification.permission === 'denied' ? permissionHelp
       : delivery === 'push' ? 'Tests bypass mute. Allow 30 seconds between push tests.'
-      : 'This checks notification permission on this device.';
+      : 'Set up phone notifications below to send a real push test.';
     el('help').textContent = active && !repair ? 'To change service, turn off all reminders first.'
       : (repair ? 'The push subscription is missing. Enter the setup code to reconnect.'
         : 'For alerts when Total is closed, enter the address and code from your deployed notification service.') +
@@ -5250,10 +5505,11 @@ function renderNotifications(container) {
       if (field.type === 'checkbox') field.checked = entries[index];
       else field.value = entries[index];
     });
-    root.querySelectorAll('.rm-app').forEach(card => card.oninput());
+    updateQuiet();root.querySelectorAll('.rm-app').forEach(card => card.oninput());
   }
   function markChanged(event) {
     if (event?.target.closest('#reminder-setup')) return;
+    if(!saved.preferences && !el('global').checked && event?.target.checked && event.target.id.endsWith('-enabled'))el('global').checked=true;
     const fields = values();
     const changed = fields.some((value,i) => value !== baseline[i]);
     const previous = savebar.classList.contains('rm-pending');
@@ -5295,7 +5551,7 @@ function renderNotifications(container) {
     for (const [id, name] of Object.entries(apps)) {
       const enabled = el(id + '-enabled').checked;
       const start = el(id + '-start').value, end = el(id + '-end').value;
-      if (!start || !end || (enabled && start === end)) {
+      if (!start || !end || (enabled && el(id+'-window')?.checked!==false && start === end)) {
         throw Error('Choose different start and end times for ' + name + '.');
       }
       preferences[id] = { enabled, start, end, mode: 'time' };
@@ -5312,12 +5568,34 @@ function renderNotifications(container) {
       const hour = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', hourCycle: 'h23' });
       muteUntil = next - Number(hour.format(next)) * 3600000;
     }
-    return { preferences, muteUntil, rotaEnabled: el('rota-enabled').checked };
+    const next=push.cleanRules(saved.rules);
+    next.enabled=el('global').checked;
+    next.quiet=el('quiet').checked;
+    next.from=el('from').value;next.to=el('to').value;
+    if(next.quiet&&(!next.from||!next.to||next.from===next.to))throw Error('Choose a start and a different end for quiet hours.');
+    for(const id of push.appIds)next.windows[id]=el(id+'-window').checked;
+    next.weekday=Number(el('weekday').value);
+    const offsets=el('intervals').value.split(',').map(x=>x.trim());
+    const valid=offsets.length<=8 && offsets.every(n=>/^\d+$/.test(n)&&Number(n)>=1&&Number(n)<=1440);
+    if(valid)next.intervals=[...new Set(offsets.map(Number))].sort((a,b)=>b-a);
+    else if(next.enabled&&preferences.tasks.enabled&&el('deadline').checked)throw Error('Use 1 to 8 reminder intervals between 1 and 1440 minutes.');
+    for(const [id,kind,label,time] of push.categories){
+      const enabled=el(kind).checked;
+      const value=time?el(kind+'-time').value:'';
+      if(time&&enabled&&preferences[id].enabled&&!value)throw Error('Choose a time for '+label+'.');
+      next.categories[kind]={enabled,time:value||time};
+    }
+    return { preferences, muteUntil, rotaEnabled: el('rota-enabled').checked,rules:push.cleanRules(next) };
+  }
+  function ensureCurrent(){
+    if(window.totalBackup?.mayWrite?.()===false)throw Error('Restore in progress or settings replaced. Reopen Total after restore.');
+    if(JSON.stringify(JSON.parse(localStorage.getItem(key))||{})!==JSON.stringify(saved))throw Error('Notification settings changed in another window. Reopen to review.');
   }
   function store(settings, retainEdits = false) {
     const changed = !saved.preferences || settings.id !== saved.id || settings.muteUntil !== saved.muteUntil
       || JSON.stringify(settings.preferences) !== JSON.stringify(saved.preferences);
-    if (changed) settings.scheduleSince = Date.now();
+    ensureCurrent();
+    if (changed || JSON.stringify(settings.rules)!==JSON.stringify(saved.rules)) settings.scheduleSince = Date.now();
     localStorage.setItem(key, JSON.stringify(settings));
     saved = settings;
     const muteChoice = el('mute').value;
@@ -5354,7 +5632,7 @@ function renderNotifications(container) {
       if (token && data?.error && [404, 410].includes(response.status)) {
         // A missing subscription is already removed, which fulfils a disconnect request.
         if (method === 'DELETE') return;
-        store({ server: saved.server, preferences: saved.preferences, muteUntil: saved.muteUntil, rotaEnabled: rotaOn() }, true);
+        store({ server: saved.server, preferences: saved.preferences, muteUntil: saved.muteUntil, rotaEnabled: rotaOn(),rules:saved.rules }, true);
         el('setup').open = true;
         throw Error('This device registration has expired. Connect the notification service again.');
       }
@@ -5387,23 +5665,27 @@ function renderNotifications(container) {
       throw Error(permissionHelp);
     }
     const server = url.origin;
-    const { publicKey } = await api(server, '/config', undefined, null, 'GET');
+    const { publicKey,protocol } = await api(server, '/config', undefined, null, 'GET');
+    if(protocol!==2)throw Error('Upgrade the notification service before connecting.');
     if (!publicKey) throw Error('The service did not provide a notification key.');
     const bytes = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const { pushManager } = await registration();
     const previous = await pushManager.getSubscription();
-    if (previous) await previous.unsubscribe();
-    const sub = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+    const existingKey=previous?.options?.applicationServerKey;
+    const reuse=existingKey&&existingKey.byteLength===bytes.length&&new Uint8Array(existingKey).every((byte,i)=>byte===bytes[i])&&
+      (previous.expirationTime==null||previous.expirationTime>Date.now());
+    if(previous&&!reuse)await previous.unsubscribe();
+    const sub = reuse?previous:await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
     try {
-      const { id, token } = await api(server, '/subscribe', { subscription: sub.toJSON(), setupCode, ...settings });
+      const { id, token } = await api(server, '/subscribe', { subscription: sub.toJSON(), setupCode, ...push.plan(settings) });
       if (!id || !token) throw Error('The service did not confirm your registration.');
       store({ server, id, token, ...settings });
     } catch (error) {
-      await sub.unsubscribe().catch(() => {});
+      if(!reuse)await sub.unsubscribe().catch(() => {});
       throw error;
     }
     el('setup').open = false;
-    return 'Service connected. Tap Test push service to check delivery.';
+    return 'Service connected. Tap Send test push to check delivery.';
   }
 
   async function testDevice() {
@@ -5442,6 +5724,7 @@ function renderNotifications(container) {
       status.classList.remove('rm-error');
       status.textContent = pending;
       try {
+        ensureCurrent();
         status.textContent = await handler();
         if (test) recordTest(id, status.textContent, false);
         if (root.isConnected && ['save','disable','activate'].includes(id)) window.msg?.(status.textContent);
@@ -5460,17 +5743,19 @@ function renderNotifications(container) {
   action('connect', 'Connecting…', connect);
   action('local-test', 'Checking notifications…', testDevice);
   action('test', 'Sending test…', async () => {
-    await api(saved.server, '/test', { id: saved.id }, saved.token);
-    return 'Test accepted by the push service. Check this device for the reminder.';
+    const result=await api(saved.server, '/test', { id: saved.id }, saved.token);
+    push.watchTest(result.receipt);
+    return 'Test accepted by the provider. Waiting for a receipt from this device.';
   });
   async function saveSchedule() {
     const settings = schedule();
     const active = connected();
-    if (active) await api(saved.server, '/preferences', { id: saved.id, ...settings }, saved.token);
     store({ ...saved, ...settings });
+    if(active)return navigator.onLine?'Saved locally. Check schedule status above.':'Saved offline. Reopen online to sync.';
+    if(!settings.rules.enabled)return 'Saved. Reminders are off.';
     if (settings.muteUntil === -1 || settings.muteUntil > Date.now()) return 'Saved. Scheduled reminders are muted.';
     if (!hasTimes(settings.preferences)) return settings.rotaEnabled ? 'Saved. Only Rota checks are on.' : 'Saved. No reminders scheduled.';
-    return active ? 'Schedule saved to your notification service.' : 'Saved on this device. Alerts run while Total is open.';
+    return 'Saved on this device. Alerts run while Total is open.';
   }
   action('save', 'Saving…', saveSchedule);
   action('activate', 'Saving…', async () => {
@@ -5479,6 +5764,7 @@ function renderNotifications(container) {
       toggle.checked = true;
       toggle.closest('.rm-app').oninput();
     }
+    el('global').checked=true;
     el('rota-enabled').checked = true;
     markChanged();
     return saveSchedule();
@@ -5500,7 +5786,10 @@ function renderNotifications(container) {
       toggle.closest('.rm-app').oninput();
     }
     el('rota-enabled').checked = false;
-    store({ server: saved.server || '', preferences: schedule().preferences, muteUntil: 0, rotaEnabled: false });
+    el('global').checked=false;
+    const reset=push.cleanRules(saved.rules);
+    reset.enabled=false;
+    store({ server: saved.server || '', preferences: Object.fromEntries(Object.entries(saved.preferences||{}).map(([k,v])=>[k,{...v,enabled:false}])), muteUntil: 0, rotaEnabled: false,rules:reset });
     return 'All reminders turned off.';
   });
 }
@@ -5522,7 +5811,7 @@ function renderNotifications(container) {
     catch { return {}; }
   }
   function muted(settings) {
-    return settings.muteUntil === -1 || settings.muteUntil > Date.now();
+    return settings.muteUntil === -1 || settings.muteUntil > Date.now() || window.totalPush?.quietAt(settings);
   }
   function rotaEnabled(settings) {
     // Older saves predate the switch. Preserve it for active users, including
@@ -5558,7 +5847,7 @@ function renderNotifications(container) {
     const list = [], valid = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
     builtin.forEach((app, i) => {
       const pref = settings.preferences?.[app.id];
-      if (!pref?.enabled || !valid.test(pref.start) || !valid.test(pref.end) || pref.start === pref.end) return;
+      if (settings.rules?.enabled===false || settings.rules?.windows?.[app.id]===false || !pref?.enabled || !valid.test(pref.start) || !valid.test(pref.end) || pref.start === pref.end) return;
       const route = '#' + (app.route || ('external-' + i));
       for (const edge of ['start','end']) {
         const start = edge === 'start';
@@ -5630,7 +5919,9 @@ function renderNotifications(container) {
     if (document.hidden) return;
     const settings = read(settingsKey);
     const enabled = events(settings);
-    if (muted(settings) || !enabled.length) {
+    let wire;
+    try{wire=window.totalPush?.plan(settings)}catch{}
+    if (muted(settings) || (!enabled.length&&!wire?.jobs.length)) {
       banner?.remove();
       return;
     }
@@ -5641,7 +5932,11 @@ function renderNotifications(container) {
     const candidates = [];
     for (let offset = 5; offset >= 0; offset--) {
       const at = minute - offset * 60000;
-      if (at < since) continue;
+      if (at < since || window.totalPush?.quietAt(settings,at)) continue;
+      if(wire)for(const item of window.totalPush.due(wire,at)){
+        const app=builtin.find(a=>a.id===item.id);
+        if(app)candidates.push({...item,app,route:'#'+app.route,body:'Open '+app.name+' to review.',missed:offset>0});
+      }
       const {day, time} = london(new Date(at));
       for (const e of enabled) {
         if (e.time !== time) continue;
@@ -5658,6 +5953,10 @@ function renderNotifications(container) {
     const mode = await window.reminderDelivery(settings);
     if (current !== revision || document.hidden || mode === 'push') return;
     const seen = read(seenKey);
+    // Keep one marker for each absolute task reminder inside the catch-up window.
+    for(const records of [seen,last])for(const key of Object.keys(records)){
+      if(key.startsWith('deadline-')&&+records[key]<minute-5*60000)delete records[key];
+    }
     const due = candidates.filter(e => seen[e.key] !== e.stamp && last[e.key] !== e.stamp);
     if (!due.length) return;
     for (const e of due) {
@@ -5733,6 +6032,265 @@ function renderNotifications(container) {
       msg('Open Total-reminders.ics and add the alerts to your calendar.');
     } catch { msg('Calendar export failed. Try opening Total in your browser.'); }
   });
+})();
+
+;
+// Only saved state drives scheduling. Keep the latest desired state in existing
+// stores and replace the entire remote schedule, including an empty schedule.
+// Credentials, delivery history and sync checkpoints belong to this device.
+;window.totalPush=(()=>{
+ const key='lidl.reminders.v2', queueKey='total.push.sync.v1', testKey='total.push.test.v1';
+ const zone='Europe/London', clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const valid=t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
+ const categories=[
+  ['tasks','deadline','Task deadlines',''],
+  ['tasks','pending','Outstanding tasks','17:00'],
+  ['tasks','routine','Routine reminder','06:00'],
+  ['tasks','upcoming','Tasks due in the next 24 hours','08:00'],
+  ['training','courseDue','Course due in the next 7 days','09:00'],
+  ['training','courseOverdue','Overdue training','10:00'],
+  ['training','coursePending','Outstanding employee training','12:00'],
+  ['training','courseCustom','Custom training reminder','16:00'],
+  ['handover','handoverDue','Complete handover','13:30'],
+  ['handover','handoverOpen','Outstanding actions','20:00'],
+  ['kpi','kpiMissing','Missing actual units or hours','09:00'],
+  ['writeoffs','weekly','Weekly analysis','09:00'],
+  ['writeoffs','analysisOpen','Outstanding analysis','15:00']
+ ];
+ const names=Object.fromEntries(categories.map(([app,kind,label])=>[kind,{app,label}]));
+ const appIds=[...new Set([...categories.map(c=>c[0]),'availability'])];
+ function cleanRules(value){
+  const obj=value||{}, offsets=Array.isArray(obj.intervals)?obj.intervals:[];
+  const intervals=[...new Set(offsets.filter(m=>Number.isInteger(m)&&m>=1&&m<=1440))].sort((a,b)=>b-a).slice(0,8);
+  const result={enabled:obj.enabled!==false,quiet:obj.quiet===true,from:valid(obj.from)?obj.from:'22:00',to:valid(obj.to)?obj.to:'06:00',
+   intervals:intervals.length?intervals:[30,10,5],weekday:Number.isInteger(obj.weekday)&&obj.weekday>=0&&obj.weekday<=6?obj.weekday:1,
+   windows:{},categories:{}};
+  for(const app of appIds)result.windows[app]=obj.windows?.[app]!==false;
+  for(const [,kind,,time] of categories){
+   const c=obj.categories?.[kind];
+   result.categories[kind]={enabled:c?.enabled===true||(!c&&kind==='deadline'&&!!value),time:time&&valid(c?.time)?c.time:time};
+  }
+  return result;
+ }
+ function stamp(time){
+  const p=Object.fromEntries(clock.formatToParts(new Date(time)).map(x=>[x.type,x.value]));
+  return {date:p.year+'-'+p.month+'-'+p.day,time:p.hour+':'+p.minute};
+ }
+ function quietAt(settings,at=Date.now()){
+  const r=settings?.rules;
+  if(r?.enabled===false)return true;
+  if(!r?.quiet)return false;
+  const t=stamp(at).time;
+  return r.from<r.to?t>=r.from&&t<r.to:t>=r.from||t<r.to;
+ }
+ const read=(key,fallback={})=>JSON.parse(localStorage.getItem(key))??fallback;
+ const advance=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+ function isoWeekStart(year,week){
+  if(!Number.isInteger(year)||year<1900||year>9000||!Number.isInteger(week)||week<1||week>53)return null;
+  const jan4=new Date(Date.UTC(year,0,4));
+  return advance(jan4.toISOString().slice(0,10),(week-1)*7-((jan4.getUTCDay()+6)%7));
+ }
+ function daily(settings){
+  const preferences={};
+  for(const [id,p] of Object.entries(settings.preferences||{})){
+   if(!['kpi','availability','training','tasks','handover','writeoffs','plu','mylidl','internal','dayforce','external'].includes(id))continue;
+   preferences[id]={enabled:!!p?.enabled&&settings.rules?.enabled!==false&&settings.rules?.windows?.[id]!==false,
+    start:valid(p?.start)?p.start:'08:00',end:valid(p?.end)?p.end:'09:00',mode:'time'};
+  }
+  return preferences;
+ }
+ // All dates in the schedule are London calendar dates. Individual task
+ // deadlines are absolute instants, including when the user travels.
+ function plan(settings,now=Date.now()){
+  const r=cleanRules(settings.rules), date=stamp(now).date;
+  const jobs=[], wire={preferences:daily(settings),muteUntil:settings.muteUntil||0,quiet:r.quiet?[r.from,r.to]:null,jobs};
+  const enabled=k=>r.enabled&&r.categories[k].enabled&&!!settings.preferences?.[names[k].app]?.enabled;
+  const add=(kind,filter={})=>{if(enabled(kind))jobs.push({kind,time:r.categories[kind].time,...filter})};
+  if(!Object.keys(names).some(enabled))return wire;
+  const hub=read('total.store.v2'),lists=hub.lists||{},definitions=lists.routineBook?.catalog, deadlines=new Set();
+  let outstanding=false;
+  if(settings.preferences?.tasks?.enabled){
+   for(const [name,list] of Object.entries(lists)){
+    const slot=name.split('@').at(-1);
+    if(!/^[0-6](Morning|Close)$/.test(slot))continue;
+    for(const field of ['r','a'])for(const task of list[field]||[]){
+     if(task.done||task.resolved)continue;
+     if(field==='r'&&definitions&&!definitions.some(d=>d.id===task.taskId&&d.slots.includes(slot)))continue;
+     if(!name.startsWith('day@')&&(!task.routineSeen||task.routineSeen<=date))outstanding=true;
+     if(Number.isSafeInteger(task.deadline)&&task.deadline>now)deadlines.add(Math.floor(task.deadline/60000)*60000);
+    }
+   }
+   if(enabled('deadline')){
+    const at=[...new Set([...deadlines].flatMap(d=>r.intervals.map(m=>d-m*60000)))].filter(t=>t>=now-300000).sort((a,b)=>a-b);
+    if(at.length)jobs.push({kind:'deadline',at});
+   }
+   if(outstanding)add('pending');
+   const slots=definitions?.flatMap(d=>d.slots||[]).filter(id=>/^[0-6](Morning|Close)$/.test(id));
+   if(!definitions||slots.length)add('routine',slots?{days:[...new Set(slots.map(id=>(+id[0]+1)%7))]}:{});
+   if(enabled('upcoming')){
+    const at=r.categories.upcoming.time;
+    add('upcoming',{only:[...new Set([...deadlines].map(d=>{const s=stamp(d);return s.time>at?s.date:advance(s.date,-1)}))]});
+   }
+  }
+  if(settings.preferences?.training?.enabled){
+   const open=(read('total.training.v1').courses||[]).filter(c=>!c.archived&&c.people?.some(p=>!p.done));
+   const deadlines=open.map(c=>c.deadline).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort();
+   if(deadlines.length){
+    add('courseDue',{only:[...new Set(deadlines.flatMap(d=>Array.from({length:8},(_,i)=>advance(d,-i))))]});
+    add('courseOverdue',{from:advance(deadlines[0],1)});
+   }
+   if(open.length)add('coursePending');
+   add('courseCustom');
+  }
+  if(enabled('handoverDue')){
+   const shift=r.categories.handoverDue.time<'14:00'?'Morning':'Close';
+   add('handoverDue',{except:[...new Set((hub.handovers||[]).filter(h=>h.shift===shift&&Number.isFinite(Date.parse(h.date))).map(h=>stamp(Date.parse(h.date)).date).filter(d=>d>=date))]});
+  }
+  if(enabled('handoverOpen')){
+   const dates=[];
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i), match=/^total\.handoverDrafts\.v2:(\d{4}-\d\d-\d\d):(Morning|Close|PAM)$/.exec(k);
+    if(!match||match[1]<date)continue;
+    if(read(k).rows?.some(row=>row.status?.some(s=>['Partial','Not done','Outstanding','Not checked'].includes(s))))dates.push(match[1]);
+   }
+   add('handoverOpen',{only:[...new Set(dates)]});
+  }
+  if(enabled('kpiMissing')){
+   const values=read('kpi-app-current-draft-v1').values||[],week=values[1],except=[];
+   const monday=isoWeekStart(+week?.isoYear,+week?.value);
+   // The KPI sheet stores store/week then plan units, actual units, plan hours, actual hours by day.
+   for(let i=0;monday&&i<7;i++){
+    if([3+4*i,5+4*i].every(j=>String(values[j]?.value??'').trim()))except.push(advance(monday,i));
+   }
+   add('kpiMissing',{except});
+  }
+  add('weekly',{days:[r.weekday]});
+  if(enabled('analysisOpen')){
+   const entry=read('writeoff-analysis-v1'),except=[];
+   for(const report of entry.history||[]){
+    if(report.store!==entry.store)continue;
+    const monday=isoWeekStart(+report.year,+report.week);
+    if(monday&&advance(monday,6)>=date)for(let i=0;i<7;i++)except.push(advance(monday,i));
+   }
+   add('analysisOpen',{days:[r.weekday],except:[...new Set(except)]});
+  }
+  return wire;
+ }
+ function due(wire,at){
+  const s=stamp(at);
+  return wire.jobs.filter(j=>j.at?j.at.includes(at):j.time===s.time&&(!j.from||j.from<=s.date)&&
+   (!j.days||j.days.includes(new Date(s.date).getUTCDay()))&&(!j.only||j.only.includes(s.date))&&!j.except?.includes(s.date)
+  ).map(j=>({id:names[j.kind].app,key:j.at?j.kind+'-'+at:j.kind,stamp:j.at?String(at):s.date+s.time,title:names[j.kind].label}));
+ }
+ let status='',running,scheduled,retryTime=0,retryVersion;
+ function statusText(message){
+  status=message;
+  const el=document.getElementById('reminder-remote');
+  if(el)el.textContent=message;
+  return message;
+ }
+ function address(server){
+  const url=new URL(server);
+  if(url.protocol!=='https:'||url.origin!==server||url.username||url.password)throw Error();
+  return url.origin;
+ }
+ async function sync(){
+  try{
+   if(localStorage.getItem('total.backup.pending.v1')||window.totalBackup?.mayWrite?.()===false)return statusText('Schedule paused during restore. Reopen Total to sync.');
+   const settings=read(key);
+   if(!settings.id||!settings.server||!settings.token)return statusText(settings.preferences?
+     'Preferences saved on this device. Connect the notification service here to enable push.':'No phone alerts scheduled.');
+   const wire=plan(settings),version=JSON.stringify([settings.id,wire]);
+   const entry=read(queueKey);
+   if(entry.confirmed===version&&!entry.waiting)return statusText('Schedule confirmed by the service. Delivery needs internet and phone permission.');
+   // Credentials stay in the device registration. Rebuild from the saved data on every retry.
+   const sequence=Math.max(Date.now(),(Number.isSafeInteger(entry.sequence)?entry.sequence:0)+1);
+   if(entry.waiting&&!navigator.onLine)return statusText('Saved offline. Open Total online to sync. Older reminders may still arrive.');
+   if(entry.waiting&&retryVersion===version&&retryTime>Date.now())return status;
+   retryTime=Date.now()+30000;
+   retryVersion=version;
+   localStorage.setItem(queueKey,JSON.stringify({waiting:true,sequence}));
+   if(!navigator.onLine)return statusText('Saved offline. Open Total online to sync. Older reminders may still arrive.');
+   statusText('Saved locally. Updating the notification service…');
+   const res=await fetch(address(settings.server)+'/preferences',{method:'POST',headers:{Authorization:'Bearer '+settings.token,'Content-Type':'application/json'},
+    body:JSON.stringify({...wire,id:settings.id,sequence}),credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000)});
+   const reply=await res.json();
+   if(read(queueKey).sequence!==sequence)return;
+   if(res.status===409&&Number.isSafeInteger(reply.sequence)&&reply.sequence>=sequence&&reply.sequence<Number.MAX_SAFE_INTEGER){
+    retryTime=0;
+    localStorage.setItem(queueKey,JSON.stringify({waiting:true,sequence:reply.sequence}));scheduled=true;return;
+   }
+   if([401,404,410].includes(res.status)){
+    return statusText('Registration unavailable. Turn off all while online, then reconnect this device.');
+   }
+   if(!res.ok||reply?.protocol!==2||reply.sequence!==sequence||!reply.ok)throw Error();
+   if(JSON.stringify([read(key).id,plan(read(key))])!==version){scheduled=true;return}
+   retryTime=0;
+   localStorage.setItem(queueKey,JSON.stringify({confirmed:version,sequence}));
+   return statusText('Schedule confirmed by the service. Delivery needs internet and phone permission.');
+  }catch{return statusText('Saved locally. Schedule unconfirmed. Check your service version and connection. Older reminders may still arrive.')}
+ }
+ function changed(){
+  scheduled=true;
+  if(!running){
+   async function flush(){
+    do{
+     scheduled=false;
+     if(navigator.locks?.request)await navigator.locks.request('total-push-update',sync);else await sync();
+    }while(scheduled);
+    return status;
+   }
+   running=new Promise(resolve=>setTimeout(resolve,120)).then(flush).catch(()=>statusText('Schedule unconfirmed. Reopen Total online.')).finally(()=>{running=null});
+  }
+  return running;
+ }
+ function readHistory(){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('total-push-v1',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('log');
+   req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{
+    const db=req.result;
+    const tx=db.transaction('log'),all=tx.objectStore('log').get('recent');
+    tx.oncomplete=()=>{db.close();resolve(all.result||[])};
+    tx.onabort=()=>{db.close();reject(tx.error)};
+   };
+  });
+ }
+ async function history(){
+  const list=document.getElementById('reminder-history');
+  if(!list)return;
+  try{
+   const rows=await readHistory();
+   list.textContent='';
+   for(const row of rows){
+    const item=document.createElement('p');
+    item.textContent=new Date(row.time).toLocaleString('en-GB')+' · '+row.title;
+    list.append(item);
+   }
+   if(!rows.length)list.textContent='No Web Push messages recorded on this device yet.';
+   const test=read(testKey);
+   if(test.receipt&&rows.some(row=>row.receipt===test.receipt)){
+    const label='Test push received on this device. Check the banner and Focus settings.';
+    document.getElementById('reminder-test-status').textContent=label;
+    localStorage.setItem('lidl.reminder-test.v1','Push test received · '+new Date().toLocaleString('en-GB'));
+    localStorage.removeItem(testKey);
+   }
+  }catch{list.textContent='Notification history unavailable on this device.'}
+ }
+ function watchTest(receipt){
+  if(typeof receipt!=='string'||!receipt)return;
+  localStorage.setItem(testKey,JSON.stringify({receipt}));
+  setTimeout(history,50);
+ }
+ window.addEventListener('storage',e=>{
+  if(e.key==null||[key,'total.store.v2','total.training.v1','kpi-app-current-draft-v1','writeoff-analysis-v1'].includes(e.key)||e.key.startsWith('total.handoverDrafts.v2:'))changed();
+ });
+ for(const event of ['online','pageshow','lidl-reminders-changed'])window.addEventListener(event,()=>{retryTime=0;changed()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){changed();history()}});
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='total-push-received')history()});
+ setInterval(()=>{if(!document.hidden)changed()},60000);
+ return {cleanRules,daily,quietAt,plan,due,changed,history,watchTest,categories,appIds,get status(){return status}};
 })();
 
 ;
@@ -6444,7 +7002,10 @@ const rota=(()=>{
   const draft=JSON.parse(storedDraft);
   if(draft?.photo&&draft.plans?.length===7){
    if(!draft.monday){draft.unknownDate=true;draft.monday=state.selected||thisWeek()}
-   review=draft;review.preview=true;cleanScan(draft);assignNames(draft);rebuildDraft();
+   review=draft;review.preview=true;cleanScan(draft);assignNames(draft);
+   // Rebuild the view in memory. An update or interrupted restore must
+   // never rewrite a saved photo review simply by opening the app.
+   review.plans=createPlans(draftList(),review.scheduled);
    selectedDay=firstDay(draft,draft.monday);
   }
  }catch{}
@@ -6474,7 +7035,7 @@ const rota=(()=>{
  function storeDraft(newScan=false){
   if(!review?.photo)return;
   try{
-   if(unavailable)throw Error();
+   if(unavailable||window.totalBackup?.mayWrite()===false)throw Error();
    // A fresh import in a second tab owns the current offline copy.
    // An earlier review can still be saved, but must never overwrite that copy.
    if(!newScan&&localStorage.getItem(draftKey)!==storedDraft){
@@ -6498,7 +7059,7 @@ const rota=(()=>{
  });
  function clearDraft(){
   try{
-   if((review?.photo||originalScan)&&storedDraft!=null&&localStorage.getItem(draftKey)===storedDraft){
+   if(window.totalBackup?.mayWrite()!==false&&(review?.photo||originalScan)&&storedDraft!=null&&localStorage.getItem(draftKey)===storedDraft){
     localStorage.removeItem(draftKey);storedDraft=null;
    }
   }catch{}
@@ -6644,6 +7205,7 @@ const rota=(()=>{
   return false;
  }
  function persist(notify=false,changed=false){
+  if(window.totalBackup?.mayWrite()===false)return saveProblem('Restoring Total. Reopen Rota when the restore finishes.');
   const previous=notify&&!unavailable&&storedRota?JSON.parse(storedRota):null;
   if(changed||notify)for(const w of Object.values(state.weeks))w.plans=createPlans(rows(w),w.scheduled);
   else if(week()&&!week().plans)week().plans=createPlans(rows(),week().scheduled);
@@ -7213,11 +7775,17 @@ const rota=(()=>{
  function edit(i=-1,focusDay=-1){
   const p=staff()[i],w=week(),r=w.rows.find(r=>r.id===p?.id);
   const personId=p?.id,weekKey=state.selected;
+  const directory=employeeDirectory.directory(null,state),training=p&&directory.byProfile.get(p.id);
+  const choices=p?[]:directory.availableEmployees.filter(e=>!staff().some(o=>o.id===e.id));
+  const shared=training?'<small>Training · '+esc(training.name)+' · '+esc(directory.inactive.includes(training)?'Inactive':training.roles.join(' · ')||'No categories')+'</small>':
+   choices.length?'<label class="field">Training employee<select name="trainingId"><option value="">New colleague</option>'+
+    choices.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('')+'</select></label>':'';
   const values=r?.days||dayArray(()=>'');
   const options=['CA','ShM','DSM','SM'].map(role=>`<option ${role===p?.role?'selected':''}>${role}</option>`).join('');
   const skills=Object.entries(window.rotaSkills).map(([k,label])=>`<label class="option"><input type="checkbox" name="skills" value="${k}" ${p?.skills.includes(k)?'checked':''}>${label}${p?.emergency.includes(k)?' (backup)':''}</label>`).join('');
   modal(p?p.name:'Add colleague',`
    <div class="rt-profile-fields">
+   ${shared}
    <div class="pair"><label class="field">Display name<input required name="name" value="${esc(p?.name)}" maxlength="70"></label><label class="field">Role<select name="role">${options}</select></label></div>
    <div class="pair"><label class="field">Weekly hours<input name="paid" type="number" inputmode="decimal" min="0" max="168" step="0.01" placeholder="As printed" value="${r?.hours??''}"></label><label class="field">Contract minimum<input name="min" type="number" inputmode="decimal" min="0" max="168" step="0.01" placeholder="Unset" value="${p?.minimum??''}"></label></div>
    <div class="rt-options"><label class="option"><input type="checkbox" name="requiredShift" ${p?.required?'checked':''}>Needs shifts every week</label><label class="option"><input type="checkbox" name="leaving" ${p?.leaving?'checked':''}>Leaving · exclude from cover</label></div>
@@ -7247,6 +7815,9 @@ const rota=(()=>{
      field.focus();
      field.scrollIntoView({block:'center'});
     };
+    const linked=choices.find(e=>e.id===data.get('trainingId'));
+    if(linked&&!directory.unchanged())return error('Training changed. Reopen this form to choose the latest employee.');
+    if(linked&&staff().some(o=>o.id===linked.id))return error('This employee already has a profile.');
     const candidate={...p,name,aliases,unverified:false};
     if(!normal(name)||conflictsWithTeam({...candidate,aliases:[]},others))return error('Use distinct names for each colleague.');
     if(conflictsWithTeam(candidate,others))return error('This report name could refer to another colleague. Use a unique name.',fields.aliases);
@@ -7258,6 +7829,7 @@ const rota=(()=>{
     if(!data.has('listed')&&r&&!confirm('Remove this person’s row for this week? The team profile stays.'))return;
     const updated=formatProfile({...(p||profileFrom({name})),name,aliases,unverified:false,role:data.get('role'),required:data.has('requiredShift'),leaving:data.has('leaving'),minimum,skills:data.getAll('skills')});
     const copy=JSON.stringify(state);
+    if(linked)updated.id=linked.id;
     if(p)state.profiles[index]=updated;else state.profiles.push(updated);
     if(data.has('listed')){
      const record={id:updated.id,days:times,hours:paid,duties:dayArray(j=>shiftFormat.test(times[j])?r?.duties?.[j]||'':'')};
@@ -7283,6 +7855,16 @@ const rota=(()=>{
     if(line){line.focus({preventScroll:true});line.scrollIntoView({block:'nearest'})}
    });
   const fields=$('editor').elements;
+  if(fields.trainingId){
+   let before;
+   fields.trainingId.onchange=()=>{
+    const linked=choices.find(e=>e.id===fields.trainingId.value);
+    if(!before)before={name:fields.name.value,role:fields.role.value};
+    fields.name.value=linked?linked.name.slice(0,70):before.name;
+    fields.role.value=['CA','ShM','DSM','SM'].includes(linked?.position)?linked.position:before.role;
+    if(!linked)before=null;
+   };
+  }
   $('editor').oninput=e=>{
    if(e.target.hasAttribute('aria-invalid')){
     e.target.removeAttribute('aria-invalid');
@@ -7296,11 +7878,12 @@ const rota=(()=>{
   else if(focusDay>=0)fields['s'+focusDay].focus();
  }
  function team(){
-  const list=rows(),issuesNow=issues();
+  const list=rows(),issuesNow=issues(),directory=employeeDirectory.directory(null,state);
   const line=(p,i)=>{
-   const r=list.find(r=>r.id===p.id),alert=issuesNow.find(n=>n.id===p.id);
+   const r=list.find(r=>r.id===p.id),alert=issuesNow.find(n=>n.id===p.id),training=directory.byProfile.get(p.id);
+   const source=training?'<small>Training · '+esc(training.name)+(directory.inactive.includes(training)?' · Inactive':'')+'</small>':'';
    return `<button id="rt-person-${i}" class="list-line" data-do="rota.edit ${i}"><span class="copy"><strong>${esc(p.name)} <span class="rt-role">${p.role}</span></strong>
-   <small class="${alert?'danger':''}">${alert?esc(alert.text):p.leaving?'Leaving':p.required?'Shifts covered':r?'On rota':'Off rota'}</small></span><span class="rt-num">${r?hours(r.hours):'—'}<small>${p.minimum!=null?fmt(p.minimum)+' h min':'No minimum'}</small></span>${icon('next')}</button>`;
+   <small class="${alert?'danger':''}">${alert?esc(alert.text):p.leaving?'Leaving':p.required?'Shifts covered':r?'On rota':'Off rota'}</small>${source}</span><span class="rt-num">${r?hours(r.hours):'—'}<small>${p.minimum!=null?fmt(p.minimum)+' h min':'No minimum'}</small></span>${icon('next')}</button>`;
   };
   return `<div class="section-title"><h2>Team & contracts</h2>${btn('Add','edit','plain','plus')}</div>
    ${btn('Load team','select team','plain','file')}
@@ -7632,6 +8215,1225 @@ const rota=(()=>{
 })();
 
 ;
+// Portable schema 1. Storage keys are private implementation details and
+// never come from a file. All edits are staged before the caller journals
+// and commits them. Master settings deliberately omit dated work and drafts.
+const backupData=(()=>{
+ const labels=Object.freeze({
+  store:'Store details',apps:'Apps & display',employees:'Employees',training:'Training',
+  tasks:'To Do',handover:'Handover',notifications:'Notifications',kpi:'KPI',
+  availability:'Availability',writeoffs:'Write-off analysis',rota:'Rota',notes:'Quick Notes',sales:'Sales Check'
+ });
+ const key={
+  hub:'total.store.v2',team:'total.training.v1',rota:'lidl.rota.v1',review:'lidl.rota.draft.v1',
+  plans:'total.handoverPlans.v1',notifications:'lidl.reminders.v2',backup:'total.backup.preferences.v1',
+  cleanup:'total.completedPhotos.since.v1',current:'availability-app-v2',previous:'availability-app-v2-before-reset',
+  products:'writeoff-products-v1',extensions:'writeoff-extensions-v11',analysis:'writeoff-analysis-v1',area:'writeoff-area-v1',
+  sheet:'kpi-app-current-draft-v1',older:'kpi_v32_sheet_draft',editor:'kpi_v32_editor_draft',widget:'kpiWidgetProdSettings',
+  weeks:'kpi_v33_week_bank',months:'kpi_v35_month_history'
+ };
+ const sales=['total.sales.v1',...['12:00','16:00','22:00'].map(s=>'total.sales.v1.'+s)];
+ const draftPrefix='total.handoverDrafts.v2:';
+ const dated=/^\d{4}-\d{2}-\d{2}:(Morning|Close|PAM)$/;
+ const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ const has=(o,k)=>Object.hasOwn(o,k);
+ const own=(obj,names)=>Object.fromEntries(names.filter(k=>has(obj,k)).map(k=>[k,obj[k]]));
+ const drop=(obj,names)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!names.includes(k)));
+ const allowed=k=>typeof k==='string'&&(Object.values(key).includes(k)||sales.includes(k)||k.startsWith(draftPrefix)&&dated.test(k.slice(draftPrefix.length)));
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const norm=v=>String(v??'').toLowerCase().trim().replace(/\s+/g,' ');
+ const canonical=v=>norm(v).replace(/^6 monthly refresher$/,'six monthly refresher');
+ const product=p=>norm(p.code)?'code:'+norm(p.code):'name:'+norm(p.name||p.description)+'|'+norm(p.department);
+ const ids=v=>[...new Set(v)];
+ const join=(a=[],b=[],by=v=>v)=>{
+  const seen=new Set(a.map(v=>by(v)));
+  return [...a,...b.filter(v=>!seen.has(by(v))&&seen.add(by(v)))];
+ };
+ const defaults=['Six monthly refresher','Bullying and harassment','Modern slavery'];
+ const appKeys=['hiddenApps','links','pinnedApps','order','recent','theme','size','phoneCamera'];
+ const storeKeys=['store','storeConfig'];
+ const peopleKeys=['employees','inactiveEmployees','initialised'];
+ const trainingKeys=['templates','positionRequirements','categories','defaultAssignments','settings'];
+ const taskKeys=['catalog','dailyAM','routineSetup','carryover','preferences'];
+ const legacyKeys=['note','draft','handoverDate'];
+ const notesKeys=['notes','noteDraft','noteEdits'];
+ const time=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+ const string=v=>typeof v==='string';
+ const title=v=>string(v)&&!!v.trim();
+ const validId=v=>string(v)&&/^[a-zA-Z0-9_.:-]{1,180}$/.test(v)&&!['constructor','prototype','__proto__'].includes(v);
+ const date=v=>string(v)&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v);
+ const pair=v=>record(v)&&string(v.value)&&string(v.raw);
+ const slots=/^(?:[0-6](?:Morning|Close)|routineBook)$/;
+ const listKey=k=>slots.test(k)||/^day@\d{4}-\d\d-\d\d@[0-6](Morning|Close)$/.test(k);
+ const role=['SM','DSM','ShM','CA'];
+ const trainingRoles=['SM','CAT 5','ShM','Baker','SCO','Non Food','Night shift','Caretaker'];
+ function check(ok,part){
+  if(!ok)throw Error('Invalid '+part+' in the backup. Nothing was changed.');
+ }
+ function read(k,fallback){
+  const raw=localStorage.getItem(k);
+  if(raw===null)return fallback;
+  try{return JSON.parse(raw)}catch{throw Error('A saved record could not be read ('+k+'). The original is unchanged.')}
+ }
+ function drafts(){
+  const data={};
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k?.startsWith(draftPrefix)&&allowed(k))data[k.slice(draftPrefix.length)]=read(k);
+  }
+  return data;
+ }
+ function config(saved){
+  const result=own(saved,['rotaEnabled','muteUntil']);
+  if(saved.preferences)result.preferences=Object.fromEntries(Object.entries(saved.preferences).map(([id,p])=>
+   [id,own(p,['enabled','start','end','mode'])]));
+  if(saved.rules){
+   const rules=window.totalPush?.cleanRules?.(saved.rules)??saved.rules;
+   result.rules=own(rules,['enabled','quiet','from','to','intervals','weekday']);
+   result.rules.windows=own(rules.windows||{},['tasks','training','handover','kpi','writeoffs','availability']);
+   result.rules.categories=Object.fromEntries(Object.entries(rules.categories||{}).map(([id,c])=>[id,own(c,['enabled','time'])]));
+  }
+  return result;
+ }
+ function capture(full){
+  const hub=read(key.hub,{}),team=read(key.team,{}),rota=read(key.rota,{}),plans=read(key.plans,{});
+  const sheet=read(key.sheet),av=read(key.current),lists=hub.lists||{};
+  const a={
+   store:own(hub,storeKeys),
+   apps:{...own(hub,appKeys),backupReminder:read(key.backup),photoCleanup:!!read(key.cleanup)},
+   employees:{...own(team,peopleKeys),profiles:rota.profiles},
+   training:{...own(team,trainingKeys),categories:team.categories||trainingRoles},
+   tasks:{routineBook:own(lists.routineBook||{},taskKeys)},
+   handover:{templates:handoverPlans.templates(),plans:own(plans,['templates','preferences','categories'])},
+   notifications:config(read(key.notifications,{})),
+   kpi:{periods:sheet?.periods,widget:read(key.widget)},
+   availability:av?own(av,['store','preferences','settings']):{},
+   writeoffs:{products:read(key.products),extensions:read(key.extensions)},
+   rota:own(rota,['target','preferences']),
+   notes:{categories:hub.noteCategories||noteTypes}
+  };
+  if(!a.tasks.routineBook.catalog){
+   // Unopened To Do has no saved book. Include its reference defaults for
+   // portability, without creating a shift, a missed day or new database IDs.
+   a.tasks.defaults=smartRoutines.defaults();
+   if(!full){
+    const legacy={};
+    for(const [slot,list] of Object.entries(lists))if(slots.test(slot)&&list.r?.length){
+     legacy[slot]=list.r.map(task=>own(task,['text','assigned','priority','deadlineTime','remindDefault']));
+    }
+    if(Object.keys(legacy).length)a.tasks.legacyRoutines=legacy;
+   }
+  }
+  if(full){
+   Object.assign(a.training,{courses:team.courses,undo:team.undo,legacy:hub.training});
+   a.tasks.lists={};a.tasks.backup=hub.backup;
+   a.handover.legacy={};
+   for(const [slot,list] of Object.entries(lists)){
+    a.tasks.lists[slot]=drop(list,[...legacyKeys,...(slot==='routineBook'?taskKeys:[])]);
+    const fields=own(list,legacyKeys);
+    if(Object.keys(fields).length)a.handover.legacy[slot]=fields;
+   }
+   Object.assign(a.handover,{plans,drafts:drafts(),history:hub.handovers});
+   Object.assign(a.rota,{weeks:rota.weeks,selected:rota.selected,draft:read(key.review)});
+   Object.assign(a.notes,own(hub,notesKeys));
+   for(const name of ['sheet','older','editor','weeks','months'])a.kpi[name]=name==='sheet'?sheet:read(key[name]);
+   Object.assign(a.availability,{current:av,previous:read(key.previous)});
+   Object.assign(a.writeoffs,{analysis:read(key.analysis),area:read(key.area)});
+   a.sales=Object.fromEntries(sales.map(k=>[k,read(k)]));
+  }
+  const categories=clone(a);
+  validate(categories,full);
+  return categories;
+ }
+ // Reject unexpected top-level fields, prototype keys and binary/device
+ // credentials before presenting the file as restorable.
+ function safeTree(v,depth=0){
+  check(depth<40,'record nesting');
+  if(typeof v==='number')check(Number.isFinite(v),'number');
+  if(!v||typeof v!=='object')return;
+  for(const [k,x] of Object.entries(v)){
+   check(!['__proto__','prototype','constructor'].includes(k),'field name');
+   safeTree(x,depth+1);
+  }
+ }
+ const all=(xs,fn)=>Array.isArray(xs)&&xs.every(fn);
+ const validTask=t=>record(t)&&string(t.text||'')&&(title(t.text)||title(t.photo))&&(!t.photo||validId(t.photo))&&
+   (!t.taskId||validId(t.taskId))&&(t.deadline==null||Number.isFinite(t.deadline))&&(t.done===undefined||typeof t.done==='boolean');
+ const validSlot=s=>slots.test(s);
+ function people(list,profile=false){
+  check(all(list,p=>record(p)&&validId(p.id)&&title(p.name)&&!/[\r\n\x00-\x1F]/.test(p.name)),'employee');
+  check(ids(list.map(p=>p.id)).length===list.length,'duplicate employee identifiers');
+  for(const p of list){
+   if(profile){
+    check(!p.role||role.includes(p.role),'rota role');
+    for(const k of ['skills','emergency','aliases','groups'])if(p[k]!=null)check(all(p[k],s=>string(s)&&!/[<>"]/.test(s)),'rota details');
+    if(p.earliest)check(/^([01]?\d|2[0-3]):[0-5]\d$/.test(p.earliest),'earliest time');
+    if(p.minimum!=null)check(Number.isFinite(+p.minimum)&&+p.minimum>=0&&+p.minimum<=168,'contract hours');
+    if(p.priority!=null)check(record(p.priority)&&Object.values(p.priority).every(Number.isFinite),'priority');
+   }else{
+    check(p.name.length<=100&&!p.name.includes('*')&&all(p.roles,r=>trainingRoles.includes(r)),'employee roles');
+    if(p.position!=null)check(string(p.position)&&p.position.length<=100,'employee position');
+    if(p.requirements!=null)check(string(p.requirements)&&p.requirements.length<=2000,'employee requirements');
+    if(p.rotaId!=null)check(validId(p.rotaId),'rota identifier');
+    if(p.separateRota!=null)check(typeof p.separateRota==='boolean','employee link preference');
+   }
+  }
+ }
+ function validate(categories,full){
+  check(record(categories)&&Object.keys(categories).length,'categories');
+  safeTree(categories);
+  const basic={
+   store:storeKeys,apps:[...appKeys,'backupReminder','photoCleanup'],employees:[...peopleKeys,'profiles'],training:trainingKeys,
+   tasks:['routineBook','defaults','legacyRoutines'],handover:['templates','plans'],notifications:['preferences','muteUntil','rotaEnabled','rules'],
+   kpi:['periods','widget'],availability:['store','preferences','settings'],writeoffs:['products','extensions'],
+   rota:['target','preferences'],notes:['categories']
+  };
+  const extra={training:['courses','undo','legacy'],tasks:['lists','backup'],handover:['legacy','history','drafts'],
+   kpi:['sheet','older','editor','weeks','months'],availability:['current','previous'],writeoffs:['analysis','area'],
+   rota:['selected','weeks','draft'],notes:notesKeys,sales};
+  for(const [slug,part] of Object.entries(categories)){
+   const keys=[...(basic[slug]||[]),...(full?extra[slug]||[]:[])];
+   check(keys.length&&record(part)&&Object.keys(part).every(k=>keys.includes(k)),labels[slug]||'category');
+  }
+  const {store={},apps={},employees={},training={},tasks={},handover={},notifications={},kpi={},availability={},writeoffs={},rota={},notes={},sales:figures={}}=categories;
+  for(const raw of [store.store,availability.store])if(raw!=null&&raw!=='')check(/^\d{1,4}$/.test(String(raw)),'store number');
+  if(apps.theme!=null)check(['light','dark','system'].includes(apps.theme),'appearance');
+  if(apps.size!=null)check(['normal','compact','large'].includes(apps.size),'text size');
+  if(apps.backupReminder!==undefined)check(record(apps.backupReminder)&&[0,7,14,30].includes(apps.backupReminder.days),'backup reminder');
+  if(apps.photoCleanup!==undefined)check(typeof apps.photoCleanup==='boolean','photo preference');
+  for(const field of ['order','recent','pinnedApps'])if(has(apps,field))check(all(apps[field],validId),'app order');
+  if(has(apps,'hiddenApps'))check(record(apps.hiddenApps)&&Object.entries(apps.hiddenApps).every(([k,v])=>validId(k)&&typeof v==='boolean'),'app visibility');
+  if(has(apps,'links'))check(all(apps.links,l=>record(l)&&validId(l.id)&&title(l.name)&&safeLink(l.url)&&
+   Object.keys(l).every(f=>['id','name','url'].includes(f))),'website link');
+  if(has(employees,'profiles'))people(employees.profiles,true);
+  const staff=[employees.employees,employees.inactiveEmployees].filter(v=>v!==undefined);
+  check(staff.every(Array.isArray),'employee list');people(staff.flat());
+  if(has(training,'templates'))check(all(training.templates,t=>title(t)&&t.length<=160&&!/[\x00-\x1f*]/.test(t)),'training template');
+  if(has(training,'categories'))check(all(training.categories,title),'training categories');
+  if(has(training,'positionRequirements'))check(record(training.positionRequirements)&&Object.entries(training.positionRequirements).every(([k,v])=>title(k)&&k.length<=100&&string(v)&&v.length<=2000),'training requirements');
+  if(has(training,'courses'))check(all(training.courses,c=>record(c)&&validId(c.id)&&title(c.title)&&date(c.deadline)&&
+   all(c.people,p=>record(p)&&validId(p.id)&&title(p.name)&&typeof p.done==='boolean')&&c.people.length>0&&ids(c.people.map(p=>p.id)).length===c.people.length),'course assignments');
+  if(training.undo!=null)check(all(training.undo,r=>validId(r?.course)&&validId(r?.employee)&&record(r.before)&&record(r.after)),'training history');
+  if(has(training,'legacy'))check(all(training.legacy,validTask),'training follow-ups');
+  if(has(tasks,'routineBook')){
+   const book=tasks.routineBook;
+   check(record(book)&&Object.keys(book).every(k=>taskKeys.includes(k)),'routine book');
+   if(has(book,'catalog'))check(all(book.catalog,t=>validTask(t)&&validId(t.id)&&all(t.slots,validSlot)&&(!t.deadlineTime||time(t.deadlineTime)))&&
+    ids(book.catalog.map(t=>t.id)).length===book.catalog.length,'scheduled routine');
+  }
+  if(has(tasks,'legacyRoutines'))check(record(tasks.legacyRoutines)&&Object.entries(tasks.legacyRoutines).every(([slot,rows])=>slots.test(slot)&&all(rows,validTask)),'previous routines');
+  if(has(tasks,'lists'))check(record(tasks.lists)&&Object.entries(tasks.lists).every(([slot,list])=>listKey(slot)&&record(list)&&
+   all(list.r,validTask)&&all(list.a,validTask)&&(!list.routineDate||date(list.routineDate))&&
+   ![...legacyKeys,'catalog'].some(k=>has(list,k))),'shift records');
+  if(tasks.backup!=null)check(all(tasks.backup.tasks,validTask),'last task reset');
+  if(has(handover,'legacy'))check(record(handover.legacy)&&Object.entries(handover.legacy).every(([slot,list])=>listKey(slot)&&record(list)&&Object.keys(list).every(k=>legacyKeys.includes(k))),'previous handovers');
+  if(has(handover,'plans'))check(record(handover.plans)&&(full||!has(handover.plans,'shifts')),'handover plans');
+  if(has(handover,'history'))check(all(handover.history,h=>record(h)&&string(h.text)&&Number.isFinite(Date.parse(h.date))),'handover history');
+  if(has(handover,'drafts')){
+   check(record(handover.drafts),'handover drafts');
+   for(const [k,d] of Object.entries(handover.drafts)){
+    const definitions=handoverPlans.templates()[k.slice(11)];
+    check(dated.test(k)&&date(k.slice(0,10))&&record(d)&&string(d.info)&&Array.isArray(d.rows)&&d.rows.length===definitions.length&&
+     all(d.rows,(r,i)=>record(r)&&string(r.comment)&&string(r.context)&&all(r.status,v=>definitions[i].options.includes(v))&&
+      ids(r.status).length===r.status.length&&(r.status.length<2||definitions[i].multiple&&!r.status.includes('N/A'))),'handover draft');
+   }
+  }
+  if(notifications.preferences!==undefined){
+   check(record(notifications.preferences),'notification schedule');
+   for(const [id,pref] of Object.entries(notifications.preferences))check(validId(id)&&record(pref)&&typeof pref.enabled==='boolean'&&time(pref.start)&&time(pref.end)&&(!pref.mode||pref.mode==='time')&&Object.keys(pref).every(s=>['start','end','mode','enabled'].includes(s)),'notification time');
+  }
+  if(has(notifications,'muteUntil'))check(Number.isFinite(notifications.muteUntil),'mute time');
+  if(has(notifications,'rotaEnabled'))check(typeof notifications.rotaEnabled==='boolean','rota notification setting');
+  if(has(notifications,'rules')){
+   const r=notifications.rules;
+   check(record(r)&&Object.keys(r).every(k=>['enabled','quiet','from','to','intervals','categories','weekday','windows'].includes(k))&&
+    (!has(r,'weekday')||Number.isInteger(r.weekday)&&r.weekday>=0&&r.weekday<=6)&&(!has(r,'windows')||record(r.windows)&&Object.entries(r.windows).every(([app,on])=>validId(app)&&typeof on==='boolean'))&&
+    typeof r.enabled==='boolean'&&typeof r.quiet==='boolean'&&time(r.from)&&time(r.to)&&all(r.intervals,v=>Number.isInteger(v)&&v>0)&&
+    record(r.categories)&&Object.entries(r.categories).every(([id,p])=>validId(id)&&record(p)&&typeof p.enabled==='boolean'&&(!p.time||time(p.time))&&Object.keys(p).every(k=>['enabled','time'].includes(k))),'notification rules');
+  }
+  const fields=v=>all(v,pair)&&v.length===35;
+  const optionalKpi=v=>v===undefined||string(v)&&v.length<90;
+  if(has(kpi,'sheet'))check(record(kpi.sheet)&&kpi.sheet.schema===1&&fields(kpi.sheet.values),'KPI sheet');
+  if(has(kpi,'periods'))check(record(kpi.periods)&&Object.values(kpi.periods).every(v=>typeof v==='boolean'),'KPI display');
+  if(has(kpi,'weeks'))check(all(kpi.weeks,w=>record(w)&&validId(w.id)&&fields(w.fields)&&string(w.savedAt)&&string(w.store)&&string(w.week)&&
+   all(w.days,d=>record(d)&&['day','pu','au','ph','ah'].every(k=>string(d[k])||Number.isFinite(d[k])))&&w.days.length===7&&
+   (w.issues===undefined||Array.isArray(w.issues))&&optionalKpi(w.cir)&&optionalKpi(w.wo)),'KPI weeks');
+  if(has(kpi,'months'))check(all(kpi.months,m=>validId(m?.id)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m.month)&&
+   string(m.savedAt)&&/^\d{3,4}$/.test(m.store)&&['mtd','ytd','wo'].every(k=>string(m[k])&&optionalKpi(m[k]))&&optionalKpi(m.cir)),'KPI months');
+  if(has(availability,'current'))check(record(availability.current)&&all(availability.current.history||[],record),'availability count');
+  if(has(availability,'previous'))check(record(availability.previous)&&record(availability.previous.count),'availability reset');
+  if(has(writeoffs,'products'))check(all(writeoffs.products,p=>record(p)&&title(p.name)&&(!p.code||string(p.code)||Number.isFinite(p.code))&&(p.price==null||Number.isFinite(+p.price))),'remembered products');
+  if(has(writeoffs,'analysis'))check(record(writeoffs.analysis)&&all(writeoffs.analysis.entries,record)&&all(writeoffs.analysis.history,record),'write-off records');
+  if(has(writeoffs,'area'))check(record(writeoffs.area)&&all(writeoffs.area.snapshots||[],record),'write-off archive');
+  if(has(writeoffs,'extensions'))check(record(writeoffs.extensions),'write-off preferences');
+  if(has(rota,'target'))check(Number.isFinite(rota.target)&&rota.target>0,'rota target');
+  if(has(rota,'selected'))check(rota.selected===''||date(rota.selected),'selected week');
+  if(has(rota,'weeks')){
+   check(record(rota.weeks),'rota weeks');
+   for(const [monday,w] of Object.entries(rota.weeks)){
+    check(date(monday)&&record(w)&&all(w.rows,r=>record(r)&&validId(r.id)&&all(r.days,s=>string(s)&&/^(?:Away|[0-2]\d:[0-5]\d-[0-2]\d:[0-5]\d)?$/.test(s))&&r.days.length===7&&
+     (!r.role||role.includes(r.role))&&(r.hours==null||Number.isFinite(r.hours))),'rota shifts');
+    for(const field of ['units','scheduled'])check(all(w[field],v=>v==null||Number.isFinite(v))&&w[field].length===7,'daily figures');
+   }
+  }
+  if(has(rota,'draft'))check(record(rota.draft)&&all(rota.draft.rows,r=>record(r)&&all(r.days,string)&&r.days.length===7),'rota draft');
+  if(has(notes,'notes'))check(all(notes.notes,n=>record(n)&&(!n.id||validId(n.id))&&string(n.text)&&string(n.type)&&Number.isFinite(Date.parse(n.createdAt))),'saved notes');
+  if(has(notes,'categories'))check(all(notes.categories,title),'note categories');
+  if(has(notes,'noteDraft'))check(record(notes.noteDraft)&&string(notes.noteDraft.text),'note draft');
+  if(has(notes,'noteEdits'))check(record(notes.noteEdits)&&Object.values(notes.noteEdits).every(d=>record(d)&&string(d.text)&&string(d.base)),'note edits');
+  for(const data of Object.values(figures))check(record(data)&&date(data.date),'sales update');
+  return true;
+ }
+ // Match a stable identifier first. When different devices have generated
+ // different IDs for the same name, retain the destination ID and rewrite
+ // incoming references. Never guess when both matches disagree.
+ function linkRows(local,incoming,field,apply,merge,combine,part){
+  const byId=new Map(local.map(p=>[p.id,p])),byName=new Map();
+  const links=new Map(),out=apply&&!merge?[]:local.slice();
+  for(const row of local){
+   const name=norm(row[field]);
+   byName.set(name,byName.has(name)?null:row);
+  }
+  for(const p of incoming){
+   const name=norm(p[field]),idMatch=byId.get(p.id),nameMatch=byName.get(name);
+   if(nameMatch===null&&!idMatch||nameMatch&&idMatch&&nameMatch.id!==idMatch.id)
+    throw Error('Two '+part+' records match different identifiers. Check the names before importing.');
+   const ref=idMatch||nameMatch;
+   const id=ref?.id||p.id;
+   links.set(p.id,id);
+   if(!apply)continue;
+   const index=out.findIndex(r=>r.id===id);
+   if(index===-1)out.push({...p,id});
+   else out[index]=combine(out[index],p);
+   const result=index===-1?out.at(-1):out[index];
+   byId.set(id,result);byName.set(name,result);
+  }
+  return {rows:out,links};
+ }
+ function peopleAndCourses(parts,selected,merge,warnings,write){
+  const employee=parts.employees||{},training=parts.training||{},rota=parts.rota||{};
+  const staff=selected.has('employees'),courses=selected.has('training'),schedule=selected.has('rota');
+  if(!staff&&!courses&&!schedule)return;
+  const tr=read(key.team),rt=read(key.rota);
+  if(tr!==undefined)check(tr.version===1&&Array.isArray(tr.employees)&&Array.isArray(tr.courses),'saved training');
+  if(rt!==undefined)check(Array.isArray(rt.profiles)&&record(rt.weeks),'saved rota');
+  const t=tr||{version:1,employees:[],initialised:false,templates:defaults,courses:[],undo:null};
+  const r=rt||{weeks:{},profiles:[],selected:'',target:242};
+  const profiles=linkRows(r.profiles,employee.profiles||[],'name',staff,merge,(local,other)=>({
+   ...other,...local,aliases:ids([...(local.aliases||[]),...(other.aliases||[])]),
+   skills:ids([...(local.skills||[]),...(other.skills||[])])
+  }),'rota');
+  if(staff&&employee.profiles){
+   // A settings-only replacement must not strand shifts in a saved week.
+   const retained=new Set();
+   if(merge||!schedule||!rota.weeks)for(const w of Object.values(r.weeks))for(const row of w.rows)retained.add(row.id);
+   if(merge||!employee.employees)for(const p of [...t.employees,...(t.inactiveEmployees||[])])if(p.rotaId)retained.add(p.rotaId);
+   for(const profile of r.profiles){
+    if(retained.has(profile.id)&&!profiles.rows.some(p=>p.id===profile.id)){
+     profiles.rows.push(profile);
+     warnings.add('Profiles needed by existing shifts or employees will be kept.');
+    }
+   }
+   r.profiles=profiles.rows;
+  }
+  const list=source=>[...(source.employees||[]).map(p=>({...p,active:true})),...(source.inactiveEmployees||[]).map(p=>({...p,active:false}))];
+  const incoming=list(employee).map(p=>{
+   if(p.rotaId)p.rotaId=profiles.links.get(p.rotaId)||p.rotaId;
+   else if(!p.separateRota&&profiles.links.has(p.id)&&p.id!==profiles.links.get(p.id))p.rotaId=profiles.links.get(p.id);
+   return p;
+  });
+  const people=linkRows(list(t),incoming,'name',staff,merge,(prev,next)=>({
+   ...next,...prev,roles:ids([...prev.roles,...next.roles])
+  }),'employee');
+  if(staff&&(employee.employees||employee.inactiveEmployees)){
+   const saved=people.rows;
+   for(const person of saved){
+    if(person.separateRota)delete person.rotaId;
+    if(person.rotaId&&!r.profiles.some(p=>p.id===person.rotaId)){
+     warnings.add('An employee link refers to an unavailable rota profile. Review Manage employees after restoring.');
+    }
+   }
+   const linked=saved.map(p=>p.rotaId).filter(Boolean);
+   check(ids(linked).length===linked.length,'duplicate rota links');
+   t.employees=saved.filter(p=>p.active).map(p=>drop(p,['active']));
+   if(t.inactiveEmployees||employee.inactiveEmployees)t.inactiveEmployees=saved.filter(p=>!p.active).map(p=>drop(p,['active']));
+   t.initialised=!!(saved.length||employee.initialised||merge&&t.initialised);
+  }
+  if(courses){
+   if(training.templates)t.templates=join(merge&&tr?t.templates:[],training.templates,canonical);
+   for(const field of trainingKeys.filter(k=>k!=='templates')){
+    if(!has(training,field))continue;
+    const value=training[field];
+    if(field==='categories'&&!t.categories&&JSON.stringify(value)===JSON.stringify(trainingRoles))continue;
+    t[field]=merge&&has(t,field)?record(value)?{...value,...t[field]}:Array.isArray(value)?join(t[field],value):t[field]:value;
+   }
+   if(training.courses){
+    const mapPerson=id=>people.links.get(id)||id;
+    const imported=training.courses.map(c=>({...c,people:c.people.map(p=>({...p,id:mapPerson(p.id)}))}));
+    for(const c of imported){
+     check(ids(c.people.map(p=>p.id)).length===c.people.length,'ambiguous assignment');
+    }
+    // Course ID identifies a particular run. An independent launch with
+    // the same title, deadline and people still owns separate progress.
+    const local=merge?t.courses:[];
+    const session=c=>c.createdAt==null?c.id:[canonical(c.title),c.deadline,c.createdAt,c.people.map(p=>p.id).sort().join(',')].join('|');
+    const known=new Set(local.map(session));
+    const incoming=imported.filter(c=>!known.has(session(c))||local.some(item=>item.id===c.id));
+    t.courses=join(local,incoming,c=>c.id);
+    if(merge&&t.courses.length<local.length+imported.length)
+     warnings.add('Existing course progress wins for matching courses. Replace Training to restore the file’s progress.');
+    if(!merge||!local.length)t.undo=training.undo?.map(edit=>({...edit,employee:mapPerson(edit.employee)}))||null;
+   }
+  }
+  if(staff&&(employee.employees||employee.inactiveEmployees)||courses&&trainingKeys.concat('courses').some(name=>has(training,name)&&has(t,name)))write(key.team,t);
+  if(schedule){
+   if(has(rota,'target')&&(!merge||!rt?.target))r.target=rota.target;
+   if(has(rota,'preferences'))r.preferences=merge?{...rota.preferences,...r.preferences}:rota.preferences;
+   if(rota.weeks){
+    const weeks={};
+    for(const [monday,w] of Object.entries(rota.weeks)){
+     const rows=w.rows.map(row=>({...row,id:profiles.links.get(row.id)||row.id}));
+     if(merge&&r.weeks[monday]){
+      if(JSON.stringify(w)!==JSON.stringify(r.weeks[monday]))warnings.add('Existing rota weeks are kept when both copies have the same date.');
+      continue;
+     }
+     if(ids(rows.map(v=>v.id)).length!==rows.length||rows.some(row=>!r.profiles.some(p=>p.id===row.id)))
+      throw Error('Select Employees together with Rota so every saved shift has a matching employee.');
+     weeks[monday]={...w,rows};
+    }
+    r.weeks=merge?{...weeks,...r.weeks}:weeks;
+    if(!merge||!r.selected||!r.weeks[r.selected])r.selected=rota.selected&&r.weeks[rota.selected]?rota.selected:Object.keys(r.weeks).sort().pop()||'';
+   }
+   if(rota.draft&&(!merge||!read(key.review)))write(key.review,rota.draft);
+  }
+  if(staff&&employee.profiles||schedule&&['weeks','target','preferences'].some(k=>has(rota,k)))write(key.rota,r);
+ }
+ function taskData(hub,part,merge,warnings){
+  const incoming=part.routineBook||{};
+  if(!part.lists&&!part.legacyRoutines&&!Object.keys(incoming).length)return;
+  const lists=hub.lists??={},book=lists.routineBook||{};
+  const defs=incoming.catalog||[];
+  const result=linkRows(book.catalog||[],defs,'text',true,merge,
+   (local,next)=>({...next,...local,slots:ids([...local.slots,...next.slots])}),'routine');
+  const map=task=>task.taskId&&result.links.has(task.taskId)?{...task,taskId:result.links.get(task.taskId)}:task;
+  const unique=t=>t.photo?'photo:'+t.photo:t.taskId?'task:'+t.taskId:'text:'+norm(t.text);
+  if(part.lists){
+   const incomingLists={};
+   for(const [id,row] of Object.entries(part.lists)){
+    const imported={...row,r:row.r.map(map),a:row.a.map(map)};
+    if(!merge){incomingLists[id]=imported;continue}
+    // Different dated shifts are two snapshots. Never apply Monday's tick
+    // or deadline to another Monday simply because they share a slot.
+    const other=lists[id];
+    if(other?.routineDate&&row.routineDate&&other.routineDate!==row.routineDate){
+     const archive='day@'+row.routineDate+'@'+id.split('@').at(-1);
+     if(!lists[archive])lists[archive]={...imported,note:''};
+     continue;
+    }
+    if(!other){lists[id]={...imported,note:''};continue}
+    lists[id]={...imported,...other,r:join(other.r,imported.r,unique),a:join(other.a,imported.a,unique)};
+   }
+   if(!merge){
+    // Preserve earlier Handover fields when only the To Do box is ticked.
+    for(const [id,old] of Object.entries(lists)){
+     const keep=own(old,legacyKeys);
+     if(!incomingLists[id]&&Object.values(keep).some(Boolean))incomingLists[id]={r:[],a:[]};
+     if(incomingLists[id])Object.assign(incomingLists[id],keep);
+    }
+    hub.lists=incomingLists;
+    delete hub.backup;
+   }
+  }
+  const out=hub.lists??={};
+  if(Object.keys(incoming).length){
+   const row=out.routineBook??={r:[],a:[],note:''};
+   Object.assign(row,merge?{...incoming,...own(book,taskKeys)}:incoming);
+   if(incoming.catalog)row.catalog=result.rows;
+   if(!part.lists&&!merge&&incoming.catalog){
+    for(const [name,list] of Object.entries(out)){
+     if(!slots.test(name)||name==='routineBook')continue;
+     const current=new Set(result.rows.filter(t=>t.slots.includes(name)).map(t=>t.id));
+     const keep=list.r.filter(t=>!current.has(t.taskId));
+     if(keep.length){
+      // Without this move, the normal routine synchroniser would discard
+      // old ticks on removal of a task from its schedule.
+      list.a=join(list.a,keep.map(t=>({...t,instanceOnly:true})),unique);
+      list.r=list.r.filter(t=>current.has(t.taskId));
+      warnings.add('Existing tasks removed from a routine will stay on their shift as one-off tasks.');
+     }
+    }
+   }
+  }
+  if(part.legacyRoutines){
+   for(const [id,tasks] of Object.entries(part.legacyRoutines)){
+    const list=out[id]??={r:[],a:[],note:''};
+    if(out.routineBook?.catalog){
+     for(const t of tasks){
+      const old=out.routineBook.catalog.find(d=>norm(d.text)===norm(t.text));
+      if(old)old.slots=ids([...old.slots,id]);
+      else out.routineBook.catalog.push({...t,id:uid(),slots:[id]});
+     }
+    }else list.r=join(list.r,tasks.map(t=>({...t,done:false})),unique);
+   }
+  }
+  if(part.backup&&(!merge||!hub.backup))hub.backup={...part.backup,tasks:part.backup.tasks.map(map)};
+ }
+ function prepare(input,full,mode,selection=Object.keys(input)){
+  validate(input,full);
+  const parts=clone(input),selected=new Set(selection),merge=mode==='merge',writes={},warnings=new Set();
+  check(merge||mode==='replace','import mode');
+  check(selected.size&&[...selected].every(k=>has(parts,k)),'selection');
+  const hub=read(key.hub,{});
+  check(record(hub),'saved settings');
+  const before=JSON.stringify(hub);
+  function write(k,v){
+   check(allowed(k),'destination');
+   const raw=v===undefined?null:JSON.stringify(v);
+   if(localStorage.getItem(k)!==raw)writes[k]=raw;
+  }
+  function put(k,v){
+   if(!merge||localStorage.getItem(k)===null)write(k,v);
+   else if(JSON.stringify(v)!==localStorage.getItem(k))warnings.add('Existing drafts or settings are kept where both copies have a value.');
+  }
+  function setFields(obj,src,keys){
+   for(const k of keys)if(has(src,k)&&(!merge||!has(obj,k)||obj[k]===''))obj[k]=src[k];
+  }
+  peopleAndCourses(parts,selected,merge,warnings,write);
+  if(selected.has('store'))setFields(hub,parts.store,storeKeys);
+  if(selected.has('apps')){
+   const apps=parts.apps;
+   setFields(hub,apps,['theme','size','phoneCamera']);
+   const remap=new Map();
+   if(apps.links){
+    const links=merge?[...hub.links||[]]:[];
+    for(const link of apps.links){
+     const old=links.find(l=>l.id===link.id||safeLink(l.url)===safeLink(link.url));
+     if(old)remap.set(link.id,old.id);
+     else links.push(link);
+    }
+    hub.links=links;
+   }
+   const id=k=>remap.get(k)||k;
+   for(const k of ['order','recent','pinnedApps'])if(apps[k])hub[k]=ids([...(merge?hub[k]||[]:[]),...apps[k].map(id)]);
+   if(apps.hiddenApps)hub.hiddenApps={...Object.fromEntries(Object.entries(apps.hiddenApps).map(([k,v])=>[id(k),v])),...(merge?hub.hiddenApps:{})};
+   if(apps.backupReminder)put(key.backup,apps.backupReminder);
+   if(has(apps,'photoCleanup')){
+    if(!apps.photoCleanup&&!merge)write(key.cleanup,undefined);
+    // Never import an expired timer that would delete photos on restart.
+    if(apps.photoCleanup&&!read(key.cleanup)&&merge){
+     warnings.add('Automatic photo cleanup is off on this device and will stay off when merging.');
+    }else if(apps.photoCleanup&&!read(key.cleanup)){
+     write(key.cleanup,Date.now());
+     warnings.add('Photo cleanup will be on. Completed photos get at least five days before removal.');
+    }
+   }
+  }
+  if(selected.has('tasks'))taskData(hub,parts.tasks,merge,warnings);
+  if(selected.has('handover')){
+   const {plans,drafts:incoming,history,legacy}=parts.handover;
+   if(history)hub.handovers=join(merge?hub.handovers:[],history,row=>JSON.stringify([row.date,row.shift,row.text,row.savedAt]));
+   if(plans&&Object.keys(plans).length){
+    const current=read(key.plans,{});
+    const next={...current,...plans};
+    if(merge)for(const k of ['templates','shifts','preferences'])if(record(plans[k]))next[k]={...plans[k],...current[k]};
+    write(key.plans,next);
+   }
+   if(incoming){
+    if(!merge)for(const k of Object.keys(drafts()))if(!has(incoming,k))write(draftPrefix+k,undefined);
+    for(const [k,v] of Object.entries(incoming))put(draftPrefix+k,v);
+   }
+   if(legacy){
+    const lists=hub.lists??={};
+    if(!merge)for(const item of Object.values(lists))for(const k of legacyKeys)delete item[k];
+    for(const [slot,fields] of Object.entries(legacy)){
+     const item=lists[slot]??={r:[],a:[]};
+     setFields(item,fields,legacyKeys);
+    }
+   }
+  }
+  if(selected.has('training')&&parts.training.legacy)hub.training=join(merge?hub.training:[],parts.training.legacy,JSON.stringify);
+  if(selected.has('notifications')&&Object.keys(parts.notifications).length){
+   // Keep this installation's private registration exclusively on this device.
+   const old=read(key.notifications,{}),prefs=config(parts.notifications);
+   const previous=config(old),next=merge?{...prefs,...previous}:{...prefs};
+   if(merge&&prefs.preferences)next.preferences={...prefs.preferences,...previous.preferences};
+   const changed=JSON.stringify(previous)!==JSON.stringify(next);
+   if(changed){
+    write(key.notifications,{...drop(old,['preferences','muteUntil','rotaEnabled','rules']),...next,scheduleSince:Date.now()});
+    warnings.add('Push setup stays on this device. On a new phone, open Notifications to enable delivery.');
+   }
+  }
+  if(selected.has('notes')){
+   const notes=parts.notes;
+   if(has(notes,'categories')&&JSON.stringify(notes.categories)!==JSON.stringify(noteTypes))hub.noteCategories=join(merge?hub.noteCategories:[],notes.categories,norm);
+   if(has(notes,'notes')){
+    hub.notes=join(merge?hub.notes:[],notes.notes,n=>n.id||JSON.stringify(n));
+    if(!merge){delete hub.noteDraft;delete hub.noteEdits}
+   }
+   if(notes.noteDraft&&(!merge||!hub.noteDraft))hub.noteDraft=notes.noteDraft;
+   if(notes.noteEdits)hub.noteEdits=merge?{...notes.noteEdits,...hub.noteEdits}:notes.noteEdits;
+  }
+  if(selected.has('kpi')){
+   const kpi=parts.kpi;
+   for(const name of ['sheet','older','editor','widget'])if(has(kpi,name))put(key[name],kpi[name]);
+   if(kpi.periods&&!kpi.sheet){
+    const current=read(key.sheet);
+    if(!merge||!current?.periods){
+     // The existing KPI app persists display preferences beside 35 cells.
+     const blank={schema:1,values:Array.from({length:35},()=>({value:'',raw:''}))};
+     write(key.sheet,{...(current||blank),periods:kpi.periods});
+    }
+   }
+   if(kpi.weeks)write(key.weeks,join(merge?read(key.weeks,[]):[],kpi.weeks,w=>w.id));
+   if(kpi.months)write(key.months,join(merge?read(key.months,[]):[],kpi.months,w=>w.store+'|'+w.month));
+  }
+  if(selected.has('availability')){
+   const a=parts.availability,old=read(key.current);
+   if(a.current)put(key.current,a.current);
+   else if(Object.keys(a).length){
+    const current=old||{};setFields(current,a,['store','preferences','settings']);write(key.current,current);
+   }
+   if(a.previous)put(key.previous,a.previous);
+  }
+  if(selected.has('writeoffs')){
+   const w=parts.writeoffs;
+   if(w.products)write(key.products,join(merge?read(key.products,[]):[],w.products,product));
+   if(w.extensions)write(key.extensions,{...w.extensions,...(merge?read(key.extensions,{}):{})});
+   if(w.analysis){
+    const current=merge&&read(key.analysis);
+    if(current){
+     current.history=join(current.history,w.analysis.history,JSON.stringify);
+     if(current.store===w.analysis.store&&current.week===w.analysis.week&&read(key.area)?.year===w.area?.year){
+      current.entries=join(current.entries,w.analysis.entries,JSON.stringify);
+     }else if(w.analysis.entries.length)warnings.add('The active write-off week differs. The current draft will be kept.');
+    }
+    write(key.analysis,current||w.analysis);
+   }
+   if(w.area){
+    const current=merge&&read(key.area);
+    if(current)current.snapshots=join(current.snapshots,w.area.snapshots,JSON.stringify);
+    write(key.area,current||w.area);
+   }
+  }
+  if(selected.has('sales'))for(const [k,v] of Object.entries(parts.sales))put(k,v);
+  if(JSON.stringify(hub)!==before)write(key.hub,hub);
+  return {writes,warnings:[...warnings]};
+ }
+ // Only convert formats that actually shipped. Never interpret an unknown
+ // version of a whole-app export as a legacy, single-app document.
+ function migrate(file){
+  check(record(file),'document');
+  if(has(file,'schemaVersion')||['Total-Settings','Total-Full-Backup'].includes(file.format))return file;
+  let categories,full=false,store='';
+  if(file.format==='total-training-team-v1'){
+   check(all(file.employees,p=>record(p)&&title(p.name)&&Array.isArray(p.roles))&&file.employees.length>0&&file.employees.length<=2000,'training team');
+   const employees=file.employees.map(p=>({id:uid(),name:p.name.trim(),roles:ids(p.roles)}));
+   check(ids(employees.map(p=>norm(p.name))).length===employees.length,'duplicate team members');
+   categories={employees:{employees,initialised:true}};
+  }else if(['KPI-V3.3-Previous-Weeks','KPI-V3.5-History','KPI-V3.5-Archive'].includes(file.type)){
+   const kpi={weeks:file.weeks};
+   if(file.type!=='KPI-V3.3-Previous-Weeks')kpi.months=file.months;
+   const stores=ids([kpi.weeks,kpi.months].flat().map(row=>row?.store).filter(Boolean));
+   if(stores.length===1)store=String(stores[0]);
+   categories={kpi};full=true;
+  }else if(file.format==='writeoff-backup-v11'){
+   const writeoffs={analysis:file.data,products:file.productHistory};
+   if(file.extensions)writeoffs.extensions=file.extensions;
+   if(file.areaExtra)writeoffs.area=file.areaExtra;
+   categories={writeoffs};full=true;store=String(file.data?.store||'');
+  }else throw Error('Choose a Total file or a supported Training, KPI or write-off export.');
+  validate(categories,full);
+  const date=file.exportedAt||file.created;
+  return {format:full?'Total-Full-Backup':'Total-Settings',schemaVersion:1,store,
+   createdAt:Number.isFinite(Date.parse(date))?new Date(date).toISOString():'',categories};
+ }
+ function summary(categories){
+  const count=(a,label)=>a==null?'':(Array.isArray(a)?a.length:Object.keys(a).length)+' '+label;
+  const stats={
+   store:p=>[p.store?'Store '+p.store:'No store set'],
+   apps:p=>[count(p.links,'links'),count(p.pinnedApps,'pinned')],
+   employees:p=>[count(p.employees,'active'),count(p.inactiveEmployees,'inactive'),count(p.profiles,'rota profiles')],
+   training:p=>[count(p.templates,'templates'),count(p.courses,'courses')],
+   tasks:p=>[count(p.routineBook?.catalog||p.defaults,'routine tasks'),count(p.lists,'lists')],
+   handover:p=>[count(p.templates,'templates'),count(p.drafts,'drafts'),count(p.history,'saved')],
+   notifications:p=>[count(p.preferences,'apps'),count(p.rules?.categories,'notification types')],
+   kpi:p=>[count(p.weeks,'weeks'),count(p.months,'months')],
+   availability:p=>[count(p.current?.history,'records')],
+   writeoffs:p=>[count(p.products,'products'),count(p.analysis?.history,'weeks')],
+   rota:p=>[count(p.weeks,'weeks')],
+   notes:p=>[count(p.categories,'categories'),count(p.notes,'notes')],
+   sales:p=>[count(p,'saved entries')]
+  };
+  return Object.fromEntries(Object.entries(categories).map(([k,p])=>[k,stats[k](p).filter(Boolean).join(' · ')||'Preferences']));
+ }
+ return {labels,allowed,validate,capture,prepare,migrate,summary};
+})();
+
+;
+// Settings and records keep their existing storage identifiers. Only the
+// portable, allow-listed projection can leave this device. The raw transaction
+// journal is private to this installation and never becomes an export.
+const totalBackup=(()=>{
+ const settings='Total-Settings',full='Total-Full-Backup',formatVersion=1;
+ const marker='total.backup.pending.v1',epoch='total.backup.generation.v1';
+ const preferences='total.backup.preferences.v1',last='total.backup.confirmed.v1';
+ const success='total.backup.result.v1',MiB=1024*1024;
+ let screenId=0,working=false,initialEpoch='',autoProblem=false;
+ const read=(name,fallback=null)=>{try{return localStorage.getItem(name)??fallback}catch{return fallback}};
+ const mayWrite=()=>!read(marker)&&initialEpoch===read(epoch,'');
+ const stamp=date=>new Date(date).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+ const changed='Records changed during review. Reopen the file to check the latest data.';
+ const assert=(ok,message)=>{if(!ok)throw new Error(message)};
+ const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
+ const shown=id=>id===screenId&&page()==='backup'&&!!$('bkView');
+ const exclusive=fn=>navigator.locks?.request?navigator.locks.request('total-data-protection',fn):fn();
+ const bytesLabel=size=>size<MiB?Math.ceil(size/1024)+' KB':(size/MiB).toFixed(1)+' MB';
+ const json=(value,def)=>{try{return JSON.parse(value)||def}catch{return def}};
+ // v1 provided the recovery copies. v2 adds a temporary, durable rollback log.
+ function vault(callback,write=false){
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open('total-data-protection',2);
+   open.onupgradeneeded=e=>{
+    if(e.oldVersion<1)open.result.createObjectStore('copies');
+    if(e.oldVersion<2)open.result.createObjectStore('journal');
+   };
+   open.onblocked=()=>reject(Error('Close older Total tabs and retry.'));
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const base=open.result;
+    const tx=base.transaction(['copies','journal'],write?'readwrite':'readonly');
+    base.close();
+    tx.onabort=()=>reject(tx.error||Error('Recovery storage is unavailable.'));
+    try{
+     const request=callback(tx.objectStore('copies'),tx.objectStore('journal'));
+     tx.oncomplete=()=>resolve(request?.result);
+    }catch(error){tx.abort();reject(error)}
+   };
+  });
+ }
+ const savedCopy=name=>vault(c=>c.get(name));
+ // WebKit may reject a File inside an IndexedDB record. Store each original
+ // byte buffer separately, then atomically publish its index with the journal.
+ const photoKeys=id=>IDBKeyRange.bound([id],[id,[]]);
+ async function saveSafety(content,tx,progress,snapshot){
+  const previous=await savedCopy('safety');
+  const photoIds=await photoStore('getAllKeys');
+  try{
+   for(const [i,name] of photoIds.entries()){
+    progress('Protecting photo '+(i+1)+' of '+photoIds.length+'…');
+    const bytes=await photoStore('get',name);
+    assert(bytes?.byteLength,'A photo could not be read. Retry before making changes.');
+    await vault(c=>c.put(bytes,[tx.id,name]),true);
+   }
+   assert(mayWrite()&&unchanged(snapshot),changed);
+   await vault((c,j)=>{
+    c.put({id:tx.id,content,createdAt:content.createdAt,photoIds},'safety');
+    j.put(tx,'active');
+    if(previous?.id)c.delete(photoKeys(previous.id));
+   },true);
+  }catch(error){
+   await vault(c=>c.delete(photoKeys(tx.id)),true).catch(()=>{});
+   throw error;
+  }
+ }
+ async function openSafety(copy){
+  if(copy.file)return parse(copy.file,true);
+  const photos=new Map();
+  for(const name of copy.photoIds){
+   const bytes=await savedCopy([copy.id,name]);
+   assert(bytes?.byteLength,'A recovery photo could not be read. Keep your external copy.');
+   photos.set(name,new Blob([bytes]));
+  }
+  return {doc:copy.content,hasPhotos:true,photos};
+ }
+ function rawState(){
+  const pairs=[];
+  for(let i=0;i<localStorage.length;i++){
+   const name=localStorage.key(i);
+   if(backupData.allowed(name))pairs.push([name,localStorage.getItem(name)]);
+  }
+  return Object.fromEntries(pairs.sort(([a],[b])=>a<b?-1:a>b?1:0));
+ }
+ const unchanged=snapshot=>JSON.stringify(snapshot)===JSON.stringify(rawState());
+ function capture(all){
+  const categories=backupData.capture(all);
+  const store=String(categories.store?.store??db.store??'');
+  return {format:all?full:settings,schemaVersion:formatVersion,createdAt:new Date().toISOString(),store,categories};
+ }
+ async function checkpoint(){
+  if(!read(key)&&!Object.keys(rawState()).length)return;
+  const release='2.35';
+  const content=capture(true);
+  await vault(copies=>{
+   const r=copies.get('baseline');
+   r.onsuccess=()=>{
+    if(r.result?.release!==release)copies.put({release,content},'baseline');
+   };
+  },true);
+ }
+ function dataURL(blob){
+  return new Promise((resolve,reject)=>{
+   const r=new FileReader();
+   r.onload=()=>resolve(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>reject(r.error);
+   r.readAsDataURL(blob);
+  });
+ }
+ function checkPhotoLinks(doc,ids){
+  const tasks=doc.categories.tasks;
+  if(!tasks)return;
+  const rows=[...(tasks.backup?.tasks||[])];
+  for(const list of Object.values(tasks.lists||{}))rows.push(...list.r,...list.a);
+  assert(rows.every(t=>!t.photo||ids.has(t.photo)),'A task refers to a missing photo. Check the original copy. Existing records are unchanged.');
+ }
+ // Put each photo on its own line. A large export can be read incrementally
+ // on a phone, without building a single string containing the whole roll.
+ async function fileFor(doc,withPhotos,progress=()=>{}){
+  const name=doc.format+'-'+(doc.store.replace(/[^0-9]/g,'')||'no-store')+'-'+localDay()+'.json';
+  const head=JSON.stringify(doc),parts=[head];
+  if(withPhotos){
+   const ids=await photoStore('getAllKeys');
+   checkPhotoLinks(doc,new Set(ids));
+   parts[0]=head.slice(0,-1)+',"photos":[\n';
+   for(const [index,id] of ids.entries()){
+    progress('Preparing photo '+(index+1)+' of '+ids.length+'…');
+    const bytes=await photoStore('get',id);
+    assert(bytes&&bytes.byteLength>0,'A photo could not be read. Retry before making changes.');
+    const data=await dataURL(new Blob([bytes]));
+    parts.push(new Blob([JSON.stringify({id,data}),index+1<ids.length?',\n':'\n']));
+   }
+   parts.push(']}');
+  }
+  return new File(parts,name,{type:'application/json'});
+ }
+ function decodePhoto(item,photos){
+  assert(plain(item)&&typeof item.id==='string'&&/^[A-Za-z0-9_.:-]{1,180}$/.test(item.id)&&
+   typeof item.data==='string'&&item.data.length>0&&item.data.length<=48*MiB&&!photos.has(item.id),'Invalid or repeated photo in the backup.');
+  let bytes;
+  try{bytes=Uint8Array.from(atob(item.data),c=>c.charCodeAt(0))}catch{throw Error('A photo is damaged.')}
+  assert(bytes.byteLength>0,'Empty photo in backup.');
+  photos.set(item.id,new Blob([bytes]));
+ }
+ async function readDocument(file){
+  const photos=new Map();
+  let doc,hasPhotos=false;
+  if(file.size<=24*MiB){
+   doc=JSON.parse(await file.text());
+   if(Object.hasOwn(doc||{},'photos')){
+    hasPhotos=true;
+    assert(Array.isArray(doc.photos),'Invalid photo list.');
+    for(const photo of doc.photos)decodePhoto(photo,photos);
+    delete doc.photos;
+   }
+  }else{
+   hasPhotos=true;
+   const decoder=new TextDecoder('utf-8',{fatal:true});
+   let rest='',expect='header';
+   const ending=',"photos":[';
+   for(let start=0;start<file.size;start+=MiB){
+    const chunk=await file.slice(start,start+MiB).arrayBuffer();
+    rest+=decoder.decode(chunk,{stream:start+MiB<file.size});
+    let end;
+    while((end=rest.indexOf('\n'))>=0){
+     const row=rest.slice(0,end).trimEnd();
+     rest=rest.slice(end+1);
+     if(expect==='header'){
+      assert(row.endsWith(ending),'For large backups use the original JSON file from Total.');
+      doc=JSON.parse(row.slice(0,-ending.length)+'}');expect='first';
+     }else{
+      assert(expect!=='end','Invalid photo list.');
+      const more=row.endsWith(',');
+      decodePhoto(JSON.parse(more?row.slice(0,-1):row),photos);
+      expect=more?'more':'end';
+     }
+    }
+    assert(rest.length<=49*MiB,'A backup entry is too large for this device.');
+   }
+   assert(doc&&['first','end'].includes(expect)&&rest.trim()===']}', 'Incomplete backup file.');
+  }
+  return {doc,photos,hasPhotos};
+ }
+ async function parse(file,wantFull){
+  assert(file&&file.size,'Choose a non-empty JSON file.');
+  const raw=await readDocument(file);
+  assert(plain(raw.doc),'Choose a Total backup.');
+  const doc=backupData.migrate(raw.doc);
+  assert(plain(doc)&&[settings,full].includes(doc.format),'Unknown backup format.');
+  assert(doc.schemaVersion===formatVersion,'This backup uses an unsupported schema. Update Total first.');
+  assert(doc.format===(wantFull?full:settings),wantFull?'Use Import settings for a settings file.':'Use Restore full backup for a full file.');
+  assert(!raw.photos.size||wantFull,'Photos belong in a full backup.');
+  assert(typeof doc.store==='string'&&/^(?:[0-9]{3,4})?$/.test(doc.store),'Invalid store number.');
+  assert(!doc.categories?.store?.store||doc.store===doc.categories.store.store,'The store numbers inside the file disagree.');
+  assert(Object.keys(doc.categories||{}).length>0,'No supported categories in this file.');
+  backupData.validate(doc.categories,wantFull);
+  if(raw.hasPhotos)checkPhotoLinks(doc,raw.photos);
+  return {doc,photos:raw.photos,hasPhotos:raw.hasPhotos};
+ }
+ function writePhotoBatch(put,remove){
+  if(!put.size&&!remove.length)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open('total-task-photos',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('images');
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const db=open.result,tx=db.transaction('images','readwrite'),images=tx.objectStore('images');
+    db.close();tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Photo restore failed.'));
+    try{
+     for(const id of remove)images.delete(id);
+     for(const [id,bytes] of put)images.put(bytes,id);
+    }catch(err){tx.abort();reject(err)}
+   };
+  });
+ }
+ // localStorage itself offers no multi-key transaction. Evict shrinking
+ // entries first to leave room for larger ones, then verify every write.
+ function applyRaw(values){
+  const entries=Object.entries(values);
+  const delta=([k,v])=>(v||'').length-(localStorage.getItem(k)||'').length;
+  entries.sort((a,b)=>delta(a)-delta(b));
+  for(const [name,value] of entries){
+   assert(backupData.allowed(name)||name===epoch,'Unexpected storage key.');
+   if(localStorage.getItem(name)===value)continue;
+   if(value===null)localStorage.removeItem(name);else localStorage.setItem(name,value);
+   assert(localStorage.getItem(name)===value,'A record could not be verified.');
+  }
+ }
+ async function undoTransaction(tx){
+  const restore={};
+  for(const [name,old] of Object.entries(tx.before)){
+   const current=localStorage.getItem(name);
+   if(current===old)continue;
+   assert(current===tx.after[name],'Another tab changed data during recovery. Close the other tab and retry.');
+   restore[name]=old;
+  }
+  applyRaw(restore);
+  if(tx.photos.length){
+   const copy=await savedCopy('safety');
+   assert(copy?.file||copy?.id===tx.id,'The recovery copy does not match this import.');
+   const {photos}=await openSafety(copy);
+   const prior=new Map(),remove=[];
+   for(const id of tx.photos){
+    if(photos.has(id))prior.set(id,await photos.get(id).arrayBuffer());else remove.push(id);
+   }
+   await writePhotoBatch(prior,remove);
+  }
+  localStorage.removeItem(marker);
+  await vault((c,j)=>j.delete('active'),true).catch(()=>{});
+ }
+ function planFor(review,mode,chosen){
+  assert(chosen.length,'Choose at least one category.');
+  const {doc}=review;
+  const plan=backupData.prepare(doc.categories,doc.format===full,mode,chosen);
+  assert(plain(plan.writes)&&Object.entries(plan.writes).every(([name,value])=>backupData.allowed(name)&&(value===null||typeof value==='string')),'Restore plan contains invalid data.');
+  return plan;
+ }
+ async function apply(review,mode,chosen,progress){
+  return exclusive(async()=>{
+   assert(mayWrite()&&unchanged(review.snapshot),changed);
+   const {writes}=planFor(review,mode,chosen);
+   const after=Object.fromEntries(Object.entries(writes).filter(([k,v])=>localStorage.getItem(k)!==v));
+   const put=new Map(),remove=[];
+   if(review.hasPhotos&&review.doc.format===full&&chosen.includes('tasks')){
+    if(review.photos.size&&cleanupSince()&&writes[cleanupKey]!==null){
+     after[cleanupKey]=String(Date.now());
+    }
+    const ids=new Set(await photoStore('getAllKeys'));
+    for(const [id,blob] of review.photos){
+     const bytes=await blob.arrayBuffer();
+     if(ids.has(id)){
+      const previous=new Uint8Array(await photoStore('get',id)),next=new Uint8Array(bytes);
+      if(previous.length===next.length&&previous.every((b,i)=>b===next[i]))continue;
+      assert(mode==='replace','Two different photos have the same identifier. Review the file before replacing photos.');
+     }
+     put.set(id,bytes);
+    }
+    if(mode==='replace'&&Object.keys(backupData.labels).every(name=>chosen.includes(name))){
+     for(const id of ids)if(!review.photos.has(id))remove.push(id);
+    }
+   }
+   progress('Saving a recovery copy on this device…');
+   const current=capture(true);
+   const id=uid();
+   after[epoch]=id;
+   const before=Object.fromEntries(Object.keys(after).map(k=>[k,localStorage.getItem(k)]));
+   const tx={id,before,after,photos:[...put.keys(),...remove]};
+   assert(mayWrite()&&unchanged(review.snapshot),changed);
+   await saveSafety(current,tx,progress,review.snapshot);
+   let photosWritten=false;
+   try{
+    assert(mayWrite()&&unchanged(review.snapshot),changed);
+    localStorage.setItem(marker,id);
+    if(tx.photos.length){
+     progress('Restoring photos…');await writePhotoBatch(put,remove);photosWritten=true;
+    }
+    assert(unchanged(review.snapshot),changed);
+    applyRaw(after);
+    localStorage.removeItem(marker);
+   }catch(err){
+    if(read(marker)===id){
+     if(!photosWritten)tx.photos=[];
+     await undoTransaction(tx);
+    }
+    throw err;
+   }
+   initialEpoch=id;
+   await vault((c,j)=>j.delete('active'),true).catch(()=>{});
+   if(tx.photos.length)try{localStorage.removeItem(sizeKey)}catch{}
+   try{
+    if('kpi_v32_editor_draft' in writes)sessionStorage.removeItem('kpi_v32_editor_draft');
+    if(chosen.includes('notifications'))sessionStorage.removeItem('lidl.reminder-draft.v1');
+    sessionStorage.setItem(success,JSON.stringify({count:chosen.length,notifications:chosen.includes('notifications')}));
+   }catch{}
+   try{window.totalPush?.changed()}catch{} // A push outage must not mask a committed restore.
+  });
+ }
+ function setStatus(text,error=false){
+  const target=$('bkStatus');
+  if(!target)return;
+  target.classList.toggle('error',error);target.textContent=text;
+  if(error)target.scrollIntoView({block:'center'});
+ }
+ const button=(id,label,ico='',primary=false)=>'<button type="button" id="'+id+'" class="btn'+(primary?' primary':'')+'">'+(ico?icon(ico):'')+esc(label)+'</button>';
+ const errorText=e=>e instanceof SyntaxError?'File is not valid JSON. Choose the original file.':
+   e?.name==='QuotaExceededError'?'Storage is full. Make room on this device and retry.':
+   (e.message||'Unable to read this file. Check storage and retry.');
+ function flagBusy(flag){
+  working=flag;
+  if($('bkView'))$('bkView').inert=flag;
+  if($('bkStatus'))$('bkStatus').setAttribute('aria-busy',String(flag));
+ }
+ function show(content){
+  app.innerHTML=section('Backup &amp; Restore','settings')+
+   '<div class="bk"><div id="bkStatus" role="status" aria-live="polite"></div><div id="bkView">'+content+'</div></div>';
+  window.scrollTo(0,0);
+ }
+ async function run(operation){
+  if(working)return;
+  flagBusy(true);
+  try{await operation()}
+  catch(e){
+   if(read(marker))return interrupted();
+   setStatus(errorText(e),true);
+  }finally{flagBusy(false)}
+ }
+ const confirmed=()=>json(read(last),{});
+ const interval=()=>json(read(preferences),{}).days||0;
+ const due=()=>interval()>0&&(!confirmed().full||Date.now()-Date.parse(confirmed().full)>=interval()*86400000);
+ function reminder(){
+  if(!due()||$('bkReminder'))return;
+  app.querySelector('.hero')?.insertAdjacentHTML('afterend','<button id="bkReminder" class="panel row" data-do="go backup">'+icon('save')+'Time for a full backup'+icon('next')+'</button>');
+ }
+ function screen(){
+  const seq=++screenId,dates=confirmed(),days=interval();
+  const recent=kind=>dates[kind]?'Last confirmed · '+esc(stamp(dates[kind])):'No confirmed export on this device';
+  show(`<section class="panel bk-main"><div class="bk-title"><span class="mini">${icon('save')}</span><h2>Full backup</h2></div>
+   <p>Settings, team, current work, history and task photos. Save a copy in Files or another private location.</p>
+   ${button('bkExportFull','Export full backup','save',true)}
+   ${button('bkImportFull','Restore full backup','history')}
+   <small>${recent('full')}</small></section>
+   <section class="panel"><div class="bk-title"><span class="mini">${icon('settings')}</span><h2>Settings only</h2></div>
+   <p>Store, employees, routines, templates, products, display and reminder preferences. Leaves out activity history and photos.</p>
+   ${button('bkExportSettings','Export settings','save')}
+   ${button('bkImportSettings','Import settings','file')}
+   <small>${recent('settings')}</small></section>
+   <section class="panel"><h2>Backup reminders</h2>
+   <label class="field">Remind me on Home<select id="bkDays">${[[0,'Off'],[7,'Every 7 days'],[14,'Every 14 days'],[30,'Every 30 days']].map(([d,name])=>'<option '+(d===days?'selected':'')+' value="'+d+'">'+name+'</option>').join('')}</select></label>
+   <small id="bkDue">${due()?'A full backup is due.':'Measured from your last confirmed full backup.'}</small></section>
+   <section class="panel"><h2>Device storage</h2>
+   <p id="bkPersistState">Checking storage protection…</p>
+   ${button('bkPersist','Request persistent storage','cloud')}
+   <small>Clearing website data or losing this device can remove both the app records and its recovery copies. Keep an external backup.</small>
+   <div id="bkPrevious"></div></section>
+   <input type="file" id="bkPicker" accept=".json,application/json" hidden>`);
+  const saved=json(sessionStorageSafe(),{});
+  if(saved.recovered)setStatus('Recovered the original records after an interrupted import.');
+  else if(saved.count){
+   setStatus('Restored '+saved.count+' categories. A recovery copy is available under Device storage.'+(saved.notifications?' Open Notifications to check or enable push on this device.':''));
+   if(saved.notifications)$('bkStatus').insertAdjacentHTML('beforeend','<button class="plain" data-do="go notifications">Open Notifications</button>');
+  }else if(autoProblem)setStatus('The local safety copy was unavailable. Save an external backup and check storage.',true);
+  $('bkDays').onchange=e=>{
+   try{
+    assert(mayWrite(),changed);
+    localStorage.setItem(preferences,JSON.stringify({days:+e.target.value}));
+    $('bkDue').textContent=due()?'A full backup is due.':interval()?'Reminder saved.':'Reminders are off.';
+   }catch{e.target.value=String(interval());setStatus('Could not save the reminder.',true)}
+  };
+  const storageInfo=async request=>{
+   let persistent=false;
+   try{persistent=request?await navigator.storage.persist():await navigator.storage?.persisted?.()}catch{}
+   if(!shown(seq))return;
+   $('bkPersist').hidden=persistent||!navigator.storage?.persist;
+   $('bkPersistState').textContent=persistent?'Persistent storage granted on this device.':
+    !navigator.storage?.persist?'Storage protection is managed by this browser.':
+    request?'The browser did not grant protection. Keep an external copy.':'Ask the browser to reduce the risk of automatic removal.';
+  };
+  $('bkPersist').onclick=()=>storageInfo(true);storageInfo(false);
+  const picker=$('bkPicker');
+  for(const all of [false,true]){
+   const type=all?'Full':'Settings';
+   $('bkExport'+type).onclick=()=>run(async()=>{
+    setStatus('Preparing file…');
+    const snapshot=rawState(),doc=capture(all);
+    backupData.validate(doc.categories,all);
+    const file=await fileFor(doc,all,setStatus);
+    assert(unchanged(snapshot),'Saved records changed while exporting. Prepare the file again.');
+    if(shown(seq))offerFile(file,all,seq);
+   });
+   $('bkImport'+type).onclick=()=>{picker.value='';picker.dataset.full=String(all);picker.click()};
+  }
+  picker.onchange=()=>{if(picker.files[0])reviewFile(picker.files[0],picker.dataset.full==='true',seq)};
+  savedCopy('safety').then(copy=>{
+   if(!copy||!shown(seq)||!$('bkPrevious'))return;
+   $('bkPrevious').innerHTML='<h3>Before the last import</h3><small>'+esc(stamp(copy.createdAt))+'</small>'+button('bkUndo','Review recovery copy','history');
+   $('bkUndo').onclick=()=>run(async()=>{
+    const value=await openSafety(copy);
+    if(shown(seq))reviewScreen({...value,snapshot:rawState()},seq);
+   });
+  }).catch(()=>{});
+  savedCopy('baseline').then(copy=>{
+   if(!copy||!shown(seq)||!$('bkPrevious'))return;
+   const row=document.createElement('div');
+   row.innerHTML='<h3>Before this version</h3><small>'+esc(stamp(copy.content.createdAt))+' · Saved records only. Photos stay on this device.</small>'+button('bkBaseline','Review earlier records','history');
+   $('bkPrevious').after(row);
+   $('bkBaseline').onclick=()=>run(async()=>{
+    const file=await fileFor(copy.content,false);
+    const value=await parse(file,true);
+    if(shown(seq))reviewScreen({...value,snapshot:rawState()},seq);
+   });
+  }).catch(()=>{});
+ }
+ function sessionStorageSafe(){
+  try{const value=sessionStorage.getItem(success);sessionStorage.removeItem(success);return value}catch{return null}
+ }
+ function offerFile(file,all,seq){
+  const share=!!navigator.share&&!!navigator.canShare?.({files:[file]});
+  show(`<section class="panel"><h2>File ready</h2><p class="bk-name">${esc(file.name)}</p>
+   <small>${bytesLabel(file.size)} · JSON · Schema ${formatVersion}</small>
+   <p>Contains private store and employee information. The file is not encrypted. Save it somewhere only authorised people can access.</p>
+   ${share?button('bkShare','Save to Files or share','share',true):''}
+   ${button('bkDownload','Download JSON','save',!share)}
+   <div id="bkVerify" hidden><p>Check that the file is in your chosen location before confirming.</p>${button('bkConfirm','I saved the file','check',true)}</div>
+   ${button('bkCancel','Back')}</section>`);
+  const verify=()=>{if(shown(seq)&&$('bkVerify'))$('bkVerify').hidden=false};
+  if(share)$('bkShare').onclick=()=>run(async()=>{
+   try{await navigator.share({files:[file]});verify()}
+   catch(e){if(e.name!=='AbortError')setStatus('File sharing is unavailable. Choose Download JSON instead.',true)}
+  });
+  $('bkDownload').onclick=()=>{
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(file);a.download=file.name;
+   a.hidden=true;app.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   verify();
+  };
+  $('bkCancel').onclick=screen;
+  $('bkConfirm').onclick=()=>{
+   try{
+    assert(mayWrite(),changed);
+    localStorage.setItem(last,JSON.stringify({...confirmed(),[all?'full':'settings']:new Date().toISOString()}));
+    screen();setStatus('Backup date saved on this device.');
+   }catch{setStatus('The backup date could not be saved. Keep your external copy.',true)}
+  };
+ }
+ function reviewFile(file,all,seq){
+  run(async()=>{
+   setStatus('Checking the file…');
+   const value=await parse(file,all);
+   if(shown(seq))reviewScreen({...value,snapshot:rawState()},seq);
+  });
+ }
+ function reviewScreen(review,seq){
+  const {doc,photos}=review,labels=backupData.labels,stats=backupData.summary(doc.categories);
+  const names=Object.keys(doc.categories),here=String(storedHub().store||'');
+  const differs=here&&doc.store&&doc.store!==here;
+  const fileDate=Number.isFinite(Date.parse(doc.createdAt))?stamp(doc.createdAt):'Date unavailable';
+  show(`<form id="bkReview"><section class="panel"><h2>Review import</h2>
+   <p>${esc(doc.format)} · Schema ${doc.schemaVersion}<br>${esc(fileDate)}<br>Store ${esc(doc.store||'not specified')}</p>
+   ${differs?'<label class="bk-check bk-warn"><input id="bkMismatch" type="checkbox" required><span>Different store. I have checked that I want to use store '+esc(doc.store)+' data on store '+esc(here)+'.</span></label>':''}
+   <small>Choose what to import. Push access stays with this device.</small>
+   <button type="button" class="plain" id="bkSelect">Deselect all</button>
+   ${names.map(name=>'<label class="bk-check"><input type="checkbox" name="category" value="'+esc(name)+'" checked><span>'+esc(labels[name])+'<small>'+esc(stats[name]||'')+(name==='tasks'&&review.hasPhotos?' · '+photos.size+' photos':'')+'</small></span></label>').join('')}</section>
+   <section class="panel"><h2>How to import</h2>
+   <label class="bk-check"><input name="mode" type="radio" value="merge" checked><span>Merge<small>Add missing items. Keep current values in a conflict.</small></span></label>
+   <label class="bk-check"><input name="mode" type="radio" value="replace"><span>Replace<small>Use the file for selected categories. This can remove existing records.</small></span></label>
+   <label class="bk-check bk-warn" id="bkConsent" hidden><input type="checkbox" id="bkReplace"><span>I understand that replacing selected data can remove local entries.</span></label>
+   <p id="bkWarnings" role="status"></p>
+   <small>First, Total saves a recovery copy here. Close other tabs and finish any edits before importing. This screen will reload.</small>
+   <div id="bkReviewError" class="error" role="alert"></div>
+   <div class="actions">${button('bkCancel','Cancel')}<button type="submit" class="btn primary" id="bkApply">Confirm import</button></div></section></form>`);
+  const form=$('bkReview'),checkboxes=[...form.querySelectorAll('[name=category]')];
+  const selected=()=>checkboxes.filter(c=>c.checked).map(c=>c.value);
+  function update(){
+   const mode=form.elements.mode.value,names=selected();
+   $('bkApply').disabled=true;$('bkReviewError').textContent='';
+   $('bkConsent').hidden=mode!=='replace';
+   $('bkReplace').required=mode==='replace';
+   $('bkSelect').textContent=names.length===checkboxes.length?'Deselect all':'Select all';
+   try{
+    const {warnings=[]}=planFor(review,mode,names);
+    const removePhotos=review.hasPhotos&&mode==='replace'&&Object.keys(labels).every(name=>names.includes(name));
+    const grace=names.includes('tasks')&&review.photos.size&&cleanupSince();
+    $('bkWarnings').textContent=[...warnings,...(removePhotos?['This replaces all task photos with the photos in the file.']:[]),...(grace?['If cleanup stays on, completed photos get five days from this import.']:[])].join(' ');
+    $('bkApply').disabled=false;
+   }catch(error){$('bkReviewError').textContent=errorText(error)}
+  }
+  form.onchange=e=>{if(e.target!==$('bkReplace'))$('bkReplace').checked=false;update()};
+  $('bkSelect').onclick=()=>{
+   const check=selected().length!==checkboxes.length;
+   checkboxes.forEach(el=>el.checked=check);$('bkReplace').checked=false;update();
+  };
+  $('bkCancel').onclick=screen;
+  form.onsubmit=e=>{
+   e.preventDefault();
+   if(!shown(seq)||!form.reportValidity()||!selected().length)return;
+   run(async()=>{
+    $('bkReviewError').textContent='';
+    try{
+     await apply(review,form.elements.mode.value,selected(),setStatus);
+     location.reload();
+    }catch(err){
+     if(read(marker))throw err;
+     $('bkReviewError').textContent=errorText(err)+' Import stopped. Previous records kept.';
+     $('bkReviewError').scrollIntoView({block:'center'});setStatus('');
+    }
+   });
+  };
+  update();
+ }
+ function interrupted(){
+  document.querySelectorAll('header,nav,#tools').forEach(el=>el.hidden=true);
+  app.hidden=false;
+  show('<section class="panel"><h2>Recovering saved records</h2><p>Keep this window open while Total restores the previous copy.</p>'+button('bkRetry','Retry recovery')+'</section>');
+  $('bkRetry').onclick=()=>location.reload();
+  exclusive(async()=>{
+   const id=read(marker);
+   if(id){
+    const tx=await vault((c,j)=>j.get('active'));
+    assert(tx?.id===id,'Recovery data is unavailable. Keep site data and your external backup.');
+    await undoTransaction(tx);
+    try{sessionStorage.setItem(success,JSON.stringify({recovered:true}))}catch{}
+   }
+   location.reload();
+  }).catch(err=>setStatus(errorText(err),true));
+ }
+ function boot(){
+  initialEpoch=read(epoch,'');
+  if(read(marker)){interrupted();return false}
+  window.addEventListener('storage',e=>{
+   if(e.key===epoch&&initialEpoch!==read(epoch,'')){
+    if($('bkReload'))return;
+    const note='<p>Another window restored saved data. Keep a copy of any unsaved text before reloading.</p>'+button('bkReload','Reload Total','history',true);
+    if(dlg.open)dlg.insertAdjacentHTML('afterbegin','<div role="alert">'+note+'</div>');
+    else modal('Total was restored',note);
+    $('bkReload').onclick=()=>location.reload();
+   }
+  });
+  checkpoint().catch(()=>{autoProblem=true});
+  return true;
+ }
+ return {screen,boot,mayWrite,reminder};
+})();
+window.totalBackup=totalBackup;
+
+;
 if(cameraEnabled)$('cameraTab').hidden=false;
 else $('cameraTab').remove();
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -7681,7 +9483,7 @@ function checkOffline(){
  channel.port1.onmessage=({data})=>{
   if(!data?.ready)return finish(offlineHelp);
   // Do not reload an active editor when a worker takes control.
-  finish(data.release==='2.34'?'Ready offline':'Ready offline · Save your work and reload for the update.');
+  finish(data.release==='2.35'?'Ready offline':'Ready offline · Save your work and reload for the update.');
  };
  try{worker.postMessage('check-total',[channel.port2])}
  catch{finish(offlineHelp)}
@@ -7709,6 +9511,7 @@ async function setupOffline(){
   if(sw.controller)checkOffline();else setOfflineStatus(offlineHelp);
  }
 }
+if(totalBackup.boot()){
 scheme.addEventListener('change',appearance);
 window.addEventListener('hashchange',route);
 window.addEventListener('pageshow',refreshShift);
@@ -7737,6 +9540,8 @@ navigator.serviceWorker?.addEventListener('message',e=>{
   history.pushState(null,'',e.data.route);route();
  }
 });
+
+}
 
 </script>
 </body>
